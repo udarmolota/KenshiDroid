@@ -52,6 +52,26 @@ android {
         }
     }
 
+    // A debug keystore of your own choosing, for a phone that already has the app signed with another debug key
+    // (Android refuses to install over a different signature, and uninstalling deletes the game files the app
+    // holds). local.properties: debugKeystore=<path> (not committed); alias androiddebugkey, passwords "android",
+    // as every Android debug keystore has. Without it: the machine's usual debug keystore.
+    def debugKeystore = {
+        def f = rootProject.file("local.properties")
+        if (!f.isFile()) return null
+        def p = new Properties(); f.withInputStream { p.load(it) }; return p.getProperty("debugKeystore")
+    }()
+    if (debugKeystore != null && file(debugKeystore).isFile()) {
+        signingConfigs {
+            debug {
+                storeFile file(debugKeystore)
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false

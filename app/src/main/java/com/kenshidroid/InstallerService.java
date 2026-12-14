@@ -354,6 +354,15 @@ public class InstallerService extends Service {
     // INSTALL DEPS FROM ASSETS (libs.tar.xz)
     // =========================================================================
 
+    /** Whether this APK carries an asset (a file in assets/, by its path there). */
+    private boolean hasAsset(String path) {
+        try (InputStream in = getAssets().open(path)) {
+            return true;
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
     /** TASK_INSTALL_DEPS entry point: extract the bundle, then signal completion to the UI. */
     private void installDepsFromAssets() throws Exception {
         ensureDepsExtracted();
@@ -367,6 +376,12 @@ public class InstallerService extends Service {
      * sub-step of another install task.
      */
     private void ensureDepsExtracted() throws Exception {
+        // KenshiDroid's APK has no bundle: it holds box64 and the x86-64 libraries of RimWorld 1.6, which a
+        // .NET game does not use. Nothing to extract; marked done so the launcher does not ask again.
+        if (!hasAsset(C.assets.BUNDLES_LIBS)) {
+            prefs.setDependenciesInstalled(true);
+            return;
+        }
         broadcastProgress("Installing renderer libraries from assets...");
         File depsDir = new File(storage.getHomePath(), C.deps.ROOT);
         depsDir.mkdirs();

@@ -15,11 +15,11 @@
         android:layout_height="104dp">
 
     <!-- The instance picture as a slightly see-through background: the card's surface shows through,
-         so the picture stays calm in both the light and the dark theme. -->
-    <ImageView
+         so the picture stays calm in both the light and the dark theme. Its top edge is the card's top
+         edge (TopCropImageView): the moons and the figure's head stay in, the ground is cut. -->
+    <com.kenshidroid.widget.TopCropImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
         android:alpha="0.6"
         android:src="@drawable/instance_card"
         android:contentDescription="@null" />

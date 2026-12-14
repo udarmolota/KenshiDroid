@@ -317,7 +317,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             List<String[]> props = DotnetEngine.propertiesFor(this, gi);
             String[] keys = new String[props.size()], values = new String[props.size()];
             for (int i = 0; i < props.size(); i++) { keys[i] = props.get(i)[0]; values[i] = props.get(i)[1]; }
-            String coreclr = new File(getApplicationInfo().nativeLibraryDir, "libcoreclr.so").getAbsolutePath();
+            String coreclr = DotnetEngine.coreclrPath(this);
             // Canonical game path, like DotnetEngine.propertiesFor (the engine compares paths as strings).
             String gamePath = new File(gi.getGamePath()).getCanonicalPath();
             boolean kenshi = com.kenshidroid.game.KenshiEngine.isKenshi(gi);

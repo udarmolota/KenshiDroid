@@ -589,4 +589,6 @@ In the cloud: %2$s
     <string name="mods_update_current_one">This mod is up to date.</string>
     <string name="mods_update_found">Updates for %1$d mod(s)</string>
     <string name="mods_update_download">Download</string>
+    <string name="language_label">Game language</string>
+    <string name="language_hint">The game\'s own translations from your copy of Kenshi. Takes effect the next time the game starts.</string>
 </resources>

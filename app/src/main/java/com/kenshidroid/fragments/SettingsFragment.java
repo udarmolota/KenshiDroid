@@ -375,6 +375,8 @@ public class SettingsFragment extends Fragment {
             inst.setTexTier(tier);
         });
 
+        bindLanguage(view, engineInstance);
+
         // Text size (RimWorld 1.7 only): 100 / 120 / 130 / 140 %. Takes effect on the next launch.
         boolean waylith = engineInstance != null && com.kenshidroid.game.DotnetEngine.isWaylith(engineInstance);
         view.findViewById(R.id.card_text_scale).setVisibility(waylith ? View.VISIBLE : View.GONE);
@@ -453,5 +455,39 @@ public class SettingsFragment extends Fragment {
     public void onDestroyView() {
         setToolbarSubtitle(null);
         super.onDestroyView();
+    }
+
+    /**
+     * Game language (Kenshi only): the install's languages (KenshiLanguage), written to its settings.cfg.
+     * Takes effect on the next launch.
+     */
+    private void bindLanguage(View view, GameInstance gi) {
+        boolean kenshi = gi != null && com.kenshidroid.game.KenshiEngine.isKenshi(gi);
+        view.findViewById(R.id.card_language).setVisibility(kenshi ? View.VISIBLE : View.GONE);
+        if (!kenshi) return;
+
+        java.io.File game = new java.io.File(gi.getGamePath());
+        final List<String> codes = com.kenshidroid.game.KenshiLanguage.available(game);
+        String current = com.kenshidroid.game.KenshiLanguage.current(game);
+        if (!codes.contains(current)) codes.add(current);
+        String[] labels = new String[codes.size()];
+        for (int i = 0; i < codes.size(); i++) labels[i] = com.kenshidroid.game.KenshiLanguage.label(codes.get(i));
+
+        Spinner spinner = view.findViewById(R.id.sp_language);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setSelection(codes.indexOf(current));
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
+                String code = codes.get(position);
+                if (!code.equals(com.kenshidroid.game.KenshiLanguage.current(game)))
+                    com.kenshidroid.game.KenshiLanguage.set(game, code);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
     }
 }

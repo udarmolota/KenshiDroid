@@ -82,6 +82,28 @@ public final class DotnetEngine {
         }
     }
 
+    /** The runtime's libraries that must sit next to System.Private.CoreLib.dll (see {@link #coreclrPath}). */
+    private static final String[] RUNTIME_LIBS = { "libcoreclr.so", "libclrjit.so" };
+
+    /**
+     * The libcoreclr.so to start. The runtime looks for System.Private.CoreLib.dll in its own folder only
+     * (.NET 11; .NET 10 also found it in the trusted platform assemblies), and Android puts libraries and
+     * assemblies in different folders: copies of the runtime's libraries go into the framework folder, once
+     * per APK install, and the runtime is started from there. Loading a library from the app's own data
+     * folder is allowed; only executing files from it is not.
+     */
+    public static String coreclrPath(Context context) throws IOException {
+        File framework = frameworkDir(context);
+        File nativeDir = new File(context.getApplicationInfo().nativeLibraryDir);
+        for (String name : RUNTIME_LIBS) {
+            File from = new File(nativeDir, name), to = new File(framework, name);
+            if (to.isFile() && to.length() == from.length() && to.lastModified() >= from.lastModified()) continue;
+            java.nio.file.Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Log.i(TAG, name + " copied next to System.Private.CoreLib.dll");
+        }
+        return new File(framework, "libcoreclr.so").getCanonicalPath();
+    }
+
     /** The framework assemblies, copied out of the APK once per APK install (they must be files). */
     static File frameworkDir(Context context) throws IOException {
         return extracted(context, ASSETS);

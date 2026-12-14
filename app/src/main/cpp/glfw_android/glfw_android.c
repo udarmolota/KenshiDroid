@@ -568,12 +568,8 @@ API uint64_t glfwGetX11Adapter(void* m) { (void)m; return 0; }
 API uint64_t glfwGetX11Monitor(void* m) { (void)m; return 0; }
 API void glfwSetX11SelectionString(const char* s) { (void)s; }
 API const char* glfwGetX11SelectionString(void) { return NULL; }
-API void* glfwGetWaylandDisplay(void) { return NULL; }
-API void* glfwGetWaylandWindow(void* w) { (void)w; return NULL; }
-API void* glfwGetWaylandMonitor(void* m) { (void)m; return NULL; }
-API const char* glfwGetWin32Adapter(void* m) { (void)m; return NULL; }
-API const char* glfwGetWin32Monitor(void* m) { (void)m; return NULL; }
-API void* glfwGetWin32Window(void* w) { (void)w; return NULL; }
-API uint32_t glfwGetCocoaMonitor(void* m) { (void)m; return 0; }
-API void* glfwGetCocoaWindow(void* w) { (void)w; return NULL; }
-API void* glfwGetCocoaView(void* w) { (void)w; return NULL; }
+// No Win32, Cocoa or Wayland native-window functions: Silk.NET (MeitouClient's GLFW binding) tells the platform
+// by which of them the library EXPORTS, not by what they return. With glfwGetWin32Window present it took the
+// window for a Windows one and called user32.dll (GetDC), which does not exist here; real Linux GLFW builds have
+// none of them either. X11 and EGL stay: Silk.NET only uses those when they return a handle, and they return
+// none. (RimDroid's engine, RimWorld 1.7, imported all of these; MeitouClient does not.)
