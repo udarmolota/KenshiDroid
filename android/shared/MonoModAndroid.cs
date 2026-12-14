@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 
-namespace KenshiDroid.Spike;
+namespace KenshiDroid;
 
 /// <summary>
 /// Makes MonoMod (the detour engine merged into Harmony's <c>0Harmony.dll</c>) work on Android, where it has Linux arm64 support

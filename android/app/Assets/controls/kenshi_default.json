@@ -1,0 +1,284 @@
+[
+ {
+  "alpha": 156,
+  "bindings": [],
+  "centerXRelative": 0.105,
+  "centerYRelative": 0.5,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 1.0,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "STICK_WASD"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_Q"
+  ],
+  "centerXRelative": 0.035,
+  "centerYRelative": 0.27,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.7,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_CIRCLE",
+  "text": "Q"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_E"
+  ],
+  "centerXRelative": 0.175,
+  "centerYRelative": 0.27,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.7,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_CIRCLE",
+  "text": "E"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_ESCAPE"
+  ],
+  "centerXRelative": 0.045,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "Esc"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_TAB"
+  ],
+  "centerXRelative": 0.115,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "Tab"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_GRAVE_ACCENT"
+  ],
+  "centerXRelative": 0.185,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "All"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_F"
+  ],
+  "centerXRelative": 0.255,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "Focus"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_R"
+  ],
+  "centerXRelative": 0.325,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "Stop"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_SPACE"
+  ],
+  "centerXRelative": 0.395,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "Pause"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "UI_TOGGLE_OVERLAY"
+  ],
+  "centerXRelative": 0.5,
+  "centerYRelative": 0.045,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.5,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "Hide"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "MOUSE_BUTTON_RIGHT"
+  ],
+  "centerXRelative": 0.955,
+  "centerYRelative": 0.2,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.9,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_CIRCLE",
+  "text": "RMB"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_LEFT_SHIFT"
+  ],
+  "centerXRelative": 0.955,
+  "centerYRelative": 0.36,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.8,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_CIRCLE",
+  "text": "Shift"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_LEFT_CONTROL"
+  ],
+  "centerXRelative": 0.955,
+  "centerYRelative": 0.5,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.8,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_CIRCLE",
+  "text": "Ctrl"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "KEY_LEFT_ALT"
+  ],
+  "centerXRelative": 0.955,
+  "centerYRelative": 0.64,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.8,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_CIRCLE",
+  "text": "Alt"
+ },
+ {
+  "alpha": 156,
+  "bindings": [
+   "UI_TOGGLE_KEYBOARD"
+  ],
+  "centerXRelative": 0.6,
+  "centerYRelative": 0.065,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 0.64,
+  "sensitivity": 2.0,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "BUTTON_RECT",
+  "text": "KB"
+ }
+]

@@ -6,7 +6,10 @@
        reads "kdlc", which the host resolves to libkdlc.so (natives/monomod). Same length, so it is a 4-byte change in the metadata
        string heap; no code of Harmony or MonoMod is touched and the NuGet package stays as downloaded.
 
-       Import from an Android app project in place of a PackageReference to Lib.Harmony. -->
+       Two ways to use it, from an Android app project:
+       - the app owns the Harmony reference (android/spike): import this file in place of a PackageReference to Lib.Harmony;
+       - Harmony arrives through a project reference (the game, android/app): set KdHarmonyReplace=true before importing; the
+         package's 0Harmony.dll is then swapped for the copy wherever the build resolved it. -->
 
   <PropertyGroup>
     <KdHarmonyVersion Condition="'$(KdHarmonyVersion)' == ''">3.0.0-rc.7</KdHarmonyVersion>
@@ -15,7 +18,7 @@
     <KdHarmonyPatched>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)harmony-android\0Harmony.dll</KdHarmonyPatched>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(KdHarmonyReplace)' != 'true'">
     <!-- Downloaded by restore, not referenced: the reference below is the patched copy. -->
     <PackageDownload Include="Lib.Harmony" Version="[$(KdHarmonyVersion)]" />
     <Reference Include="0Harmony">
@@ -60,6 +63,29 @@
       ]]></Code>
     </Task>
   </UsingTask>
+
+  <!-- Replace mode: every item the SDK resolved to the package's 0Harmony.dll (compile reference, copy-local, publish list, which
+       is what the Android packaging reads) points at the copy instead; metadata is kept. -->
+  <Target Name="KdReplaceHarmonyReferences" Condition="'$(KdHarmonyReplace)' == 'true'" DependsOnTargets="KdPatchHarmony"
+          AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_KdHarmonyRef Include="@(ReferencePath)" Condition="'%(Filename)%(Extension)' == '0Harmony.dll'" />
+      <ReferencePath Remove="@(_KdHarmonyRef)" />
+      <ReferencePath Include="$(KdHarmonyPatched)" Condition="'@(_KdHarmonyRef)' != ''" />
+      <_KdHarmonyCopy Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == '0Harmony.dll'" />
+      <ReferenceCopyLocalPaths Remove="@(_KdHarmonyCopy)" />
+      <ReferenceCopyLocalPaths Include="@(_KdHarmonyCopy->'$(KdHarmonyPatched)')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="KdReplaceHarmonyPublish" Condition="'$(KdHarmonyReplace)' == 'true'" DependsOnTargets="KdPatchHarmony"
+          AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_KdHarmonyPublish Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == '0Harmony.dll'" />
+      <ResolvedFileToPublish Remove="@(_KdHarmonyPublish)" />
+      <ResolvedFileToPublish Include="@(_KdHarmonyPublish->'$(KdHarmonyPatched)')" />
+    </ItemGroup>
+  </Target>
 
   <Target Name="KdPatchHarmony" BeforeTargets="ResolveAssemblyReferences;ResolveLockFileReferences"
           Inputs="$(KdHarmonySource);$(MSBuildThisFileFullPath)" Outputs="$(KdHarmonyPatched)">

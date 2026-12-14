@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged with what the C# attributes generate (the game activity and the application are declared in MainActivity.cs).
+     Here: what the Java side needs. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Optional vibration on a control press (off by default). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <!-- The on-screen controls editor (java/com/kenshidroid/ControlsEditorActivity.java). -->
+        <activity
+            android:name="com.kenshidroid.ControlsEditorActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/AppTheme" />
+    </application>
+</manifest>

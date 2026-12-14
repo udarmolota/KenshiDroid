@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Android app head: hosts MeitouClient (the meitou/ checkout) on CoreCLR. The game's projects are referenced as they are
+       (plain net11.0 libraries); what Android needs lives here: the window platform (Windowing/), the entry (MainActivity), the
+       native libraries built by natives/, and Harmony's Android copy (android/build/HarmonyAndroid.targets). -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>KenshiDroid</RootNamespace>
+    <ApplicationId>com.kenshidroid</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.1</ApplicationDisplayVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Meitou.Game references Microsoft.AspNetCore.App for the dedicated server's admin site (Administration/), and there is no
+         ASP.NET Core for Android. The reference must not flow into the app; the admin site is only reached from the headless
+         server loop, which does not run here. -->
+    <DisableTransitiveFrameworkReferences>true</DisableTransitiveFrameworkReferences>
+
+    <!-- The game is an executable project (MeitouClient) that we load as a library: skip the SDK's check that an executable
+         reference is self-contained like this app. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+
+    <!-- Harmony and mod loading reflect over everything: no trimming, in any configuration. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <!-- GCSettings.LatencyMode cannot be set while the SDK's start-up no-GC region is open. -->
+    <_AndroidEnableStartupNoGCRegion>false</_AndroidEnableStartupNoGCRegion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The game is built as on desktop, without the app's runtime identifier (the SDK would pass it on because the game is an
+         executable project, and the game's restore has no android-arm64 target). -->
+    <ProjectReference Include="..\..\meitou\src\Meitou.Game\Meitou.Game.csproj" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" UndefineProperties="RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\shared\MonoModAndroid.cs" Link="MonoModAndroid.cs" />
+    <!-- natives/out: libshaderc_shared.so, libopenal.so (no Android build in Silk.NET's native packages), libkdlc.so and
+         libkdexhelper.so (MonoMod). FreeType comes with FreeTypeSharp's Android target, SDL2 with Silk.NET.Windowing.Sdl's. -->
+    <AndroidNativeLibrary Include="..\..\natives\out\arm64-v8a\*.so" Abi="arm64-v8a" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GoogleGson" Version="2.15.0" />
+    <PackageReference Include="Xamarin.AndroidX.AppCompat" Version="1.8.0" />
+    <PackageReference Include="Xamarin.AndroidX.ConstraintLayout" Version="2.2.2" />
+    <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The on-screen controls and their editor: Java, ported from ValDroid (which has them from Zomdroid, MIT). Compiled into the
+         app as they are (the SDK already includes every .java file as AndroidJavaSource and would generate C# bindings for them:
+         Bind=false turns that off, and lets them see the app's R class); MainActivity reaches them by name through JNI. Their libraries are the AndroidX/Material/Gson packages above. -->
+    <AndroidJavaSource Update="java\**\*.java" Bind="false" />
+  </ItemGroup>
+
+  <!-- The game brings Lib.Harmony; the app ships the copy whose "libc" imports go to libkdlc.so. -->
+  <PropertyGroup>
+    <KdHarmonyReplace>true</KdHarmonyReplace>
+  </PropertyGroup>
+  <Import Project="..\build\HarmonyAndroid.targets" />
+
+</Project>
