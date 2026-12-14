@@ -33,3 +33,13 @@ local.properties
 
 # Working clone of MeitouClient (its own repository; becomes a submodule of our fork later).
 /meitou/
+
+# Gradle / Android Studio (the launcher project at the repository root, from RimDroid)
+*.iml
+.gradle
+/.idea/
+/build
+app/build
+/captures
+.externalNativeBuild
+.cxx

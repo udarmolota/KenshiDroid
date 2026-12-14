@@ -17,6 +17,22 @@
  },
  {
   "alpha": 156,
+  "bindings": [],
+  "centerXRelative": 0.835,
+  "centerYRelative": 0.5,
+  "color": -1,
+  "icon": "NO_ICON",
+  "inputType": "MNK",
+  "isToggle": false,
+  "noTint": false,
+  "scale": 1.0,
+  "sensitivity": 4.5,
+  "style": "OUTLINE",
+  "tapDisabled": false,
+  "type": "STICK_MOUSE"
+ },
+ {
+  "alpha": 156,
   "bindings": [
    "KEY_Q"
   ],

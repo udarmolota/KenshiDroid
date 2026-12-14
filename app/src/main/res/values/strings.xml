@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KenshiDroid</string>
+    <string name="launch">Launch</string>
+    <string name="stop">Stop</string>
+    <string name="install_instance">Install Instance (ZIP)…</string>
+    <string name="no_instances">No instances installed</string>
+    <string name="choose_instance_prompt">— Choose an instance —</string>
+    <string name="choose_instance_first">Choose an instance to install into</string>
+    <string name="incomplete_game_title">Incomplete game files</string>
+    <string name="incomplete_game_msg">This instance can\'t start — these game files are missing or incomplete:\n\n%1$s\n\nThis usually means a download didn\'t finish. Download the game again using the SAME instance name and it will continue where it stopped.</string>
+    <string name="delete_instance">Delete instance</string>
+    <string name="instance_shortcut">Add to home screen</string>
+    <string name="instance_shortcut_long">RimWorld — %1$s</string>
+    <string name="instance_shortcut_unsupported">This launcher does not allow apps to add shortcuts.</string>
+    <string name="more_options">More options</string>
+    <string name="delete_instance_confirm">Delete instance \"%1$s\" and all its files? This cannot be undone.</string>
+    <string name="log">Log</string>
+    <string name="renderer">Renderer</string>
+    <string name="renderer_info">RimDroid currently renders only through Zink ZFA.</string>
+    <string name="vulkan_driver">Vulkan driver</string>
+    <string name="vulkan_driver_hint">Pick the driver that matches your GPU — non-Snapdragon devices should choose the System driver. If not works try another one.</string>
+    <string name="driver_recommend">Recommended driver (detect GPU)</string>
+    <string name="upload_custom_driver">Upload your custom driver</string>
+    <string name="drag_pan_label">Drag the map with a finger to pan</string>
+    <string name="reverse_landscape_label">Mirror the picture (180°)</string>
+    <string name="nav_cloud_saves">Steam Cloud saves</string>
+    <string name="cloud_saves_title">Steam Cloud saves</string>
+    <string name="cloud_saves_hint">If you also play RimWorld on a PC through Steam, your saves are synced to Steam Cloud — this pulls them onto the phone.\n\nSigning in is confirmed through the Steam Mobile app: you must have signed into it at least once and turned Steam Guard on there. When you tap the button, Steam sends an approval request to that app. The password goes straight to Steam and is never stored here.</string>
+    <string name="cloud_saves_user">Steam username</string>
+    <string name="cloud_saves_pass">Steam password</string>
+    <string name="cloud_saves_instance">Copy the saves into</string>
+    <string name="cloud_saves_pull">Get saves from Steam Cloud</string>
+    <string name="cloud_saves_push">Send saves to Steam Cloud</string>
+    <string name="cloud_saves_pull_note">Everything in your cloud is downloaded first, then copied into this instance. If a save of the same name is already here, you get to choose which one to keep.</string>
+    <string name="cloud_saves_push_note">Saves the cloud does not have yet are sent straight away. Anything that would replace a save already up there is listed first, so you can decide. Close the game before sending.</string>
+    <string name="cloud_saves_log_connecting">Connecting to Steam…</string>
+    <string name="cloud_saves_log_placed">Copied in: %1$s</string>
+    <string name="cloud_saves_log_kept">Kept the copy on this phone: %1$s</string>
+    <string name="cloud_saves_place_done">Done: %1$d copied in, %2$d left as they were.</string>
+    <string name="cloud_saves_clash_title">%1$s is already here</string>
+    <string name="cloud_saves_clash_msg">On this phone: %1$s
+In the cloud: %2$s
+
+%3$s</string>
+    <string name="cloud_saves_clash_cloud_newer">The cloud copy is newer.</string>
+    <string name="cloud_saves_clash_local_newer">The copy on this phone is newer.</string>
+    <string name="cloud_saves_clash_replace">Use the cloud one</string>
+    <string name="cloud_saves_clash_keep">Keep mine</string>
+    <string name="cloud_saves_clash_both">Keep both</string>
+    <string name="cloud_saves_clash_in_cloud">in the cloud: %1$s</string>
+    <string name="cloud_saves_clash_on_phone">on this phone: %1$s</string>
+    <string name="cloud_saves_from_cloud_suffix">(from cloud)</string>
+    <string name="cloud_saves_push_replace">Replace them</string>
+    <string name="cloud_saves_push_only_new">Only send new ones</string>
+    <string name="cloud_saves_dir_pull">From cloud</string>
+    <string name="cloud_saves_dir_push">To cloud</string>
+    <string name="cloud_saves_keepalive">Syncing saves with Steam — you can switch to Steam Mobile to approve</string>
+    <string name="cloud_saves_push_confirm_title">Send saves to the cloud?</string>
+    <string name="cloud_saves_push_confirm_replace">These already exist in the cloud and will be REPLACED by the phone\'s copy — your PC will load this version instead:\n\n• %1$s\n\nMake sure the game is closed on both devices.</string>
+    <string name="cloud_saves_no_instances">No instances yet</string>
+    <string name="cloud_saves_need_login">Enter your Steam username and password</string>
+    <string name="cloud_saves_code_title">Enter Steam Guard code</string>
+    <string name="cloud_saves_code_wrong">Code incorrect — try again</string>
+    <string name="cloud_saves_code">Steam Guard code</string>
+    <string name="cloud_saves_code_email">Code emailed to %1$s</string>
+    <string name="reverse_landscape_hint">Flips the game to the opposite landscape — still fixed, no free rotation. Turn on if your gamepad or cradle holds the phone the other way up.</string>
+    <string name="compat_mode_label">Compatibility mode</string>
+    <string name="compat_mode_hint">Turn on if the game won\'t start (black screen / stuck on loading). A bit slower, but helps it launch on some devices.</string>
+    <string name="native_mono_label">Native ARM64 Mono (experimental)</string>
+    <string name="native_mono_hint">Runs the game\'s own code natively instead of through x86 emulation. Usually faster and smoother at high game speed, especially in large colonies. RimWorld 1.6 only. Experimental: back up your saves first, and turn it off if something breaks.</string>
+    <string name="native_engine_label">Native engine (experimental)</string>
+    <string name="native_engine_hint">Runs the game on an Android build of its engine, without emulation. RimWorld 1.6 only. Early test: back up your saves first.</string>
+    <string name="native_engine_failed">Could not start the native engine: %1$s</string>
+    <string name="texcache_title">Preparing textures</string>
+    <string name="texcache_message">New or changed textures are being converted for the native engine. This happens once; the game loads faster and uses less memory afterwards.</string>
+    <string name="texcache_progress">%1$d / %2$d</string>
+    <string name="texcache_skip">Skip</string>
+    <string name="texcache_game_assets">Game textures…</string>
+    <string name="haptic_label">Vibrate on button press</string>
+    <string name="audio_label">Game sound</string>
+    <string name="hud_label">In-game display</string>
+    <string name="hud_off">Off</string>
+    <string name="hud_fps">FPS</string>
+    <string name="hud_full">Full info</string>
+    <string name="hud_hint">Full info shows a bar at the top: GPU and CPU load, memory, power draw, temperature and an FPS graph. Handy to see what slows the game down.</string>
+    <string name="fps_cap_label">Frame rate limit</string>
+    <string name="fps_cap_hint">Caps FPS to smooth out swings and free the CPU for the game — which can raise the game speed (TPS) on weaker devices. Try 60 or 30 if the counter jumps around.</string>
+    <string name="texq_label">Texture compression</string>
+    <string name="texq_hint">Shrinks textures to save memory and gain FPS — needed to load several DLC on weaker phones. It mainly affects vegetation and resources; pawns and animals are never touched. Low is a good balance; Ultra low is a bit faster but plants look blurry.</string>
+    <string name="text_scale_label">Text size</string>
+    <string name="text_scale_hint">Makes the game\'s text bigger; windows and buttons keep their size. At 130–140 % some labels in narrow fields may not fit. RimWorld 1.7 only.</string>
+    <string name="texq_no">No</string>
+    <string name="texq_low">Low</string>
+    <string name="texq_ultra">Ultra low</string>
+    <string name="fps_cap_30">30 FPS</string>
+    <string name="fps_cap_60">60 FPS</string>
+    <string name="fps_cap_off">No limit</string>
+    <string name="render_res_label">Render resolution</string>
+    <string name="render_res_relative">Fullscreen</string>
+    <string name="render_res_fixed_169">Black margins 1366×768 — fastest</string>
+    <string name="render_res_fullscreen">fullscreen</string>
+    <string name="render_res_black_margins">black margins</string>
+    <string name="render_res_hint">Lower = more FPS on weak GPUs and a bigger UI. Native = sharpest.</string>
+    <string name="driver_recommend_result">GPU: %1$s → %2$s</string>
+    <string name="driver_auto_set_title">Recommended driver set</string>
+    <string name="driver_auto_set">Detected GPU: %1$s.\n\nThe recommended Vulkan driver was set for this instance: %2$s.\n\nIf you get a black screen or artifacts, change it in the instance settings (the gear icon on the instance card).</string>
+    <string name="nav_import_mods">Import Mods (ZIP)…</string>
+    <string name="nav_updates">New versions (GitHub)</string>
+    <string name="nav_bug_report">Report a bug</string>
+    <string name="nav_wiki">Wiki</string>
+    <string name="wiki_more">More in the wiki</string>
+    <string name="launcher_empty_title">Getting started</string>
+    <string name="launcher_empty_quick_start">Quick start</string>
+    <string name="launcher_empty_steam">Download from Steam</string>
+    <string name="launcher_empty_gog">Download from GOG</string>
+    <string name="launcher_empty_guide">To start playing, create an instance — an installed copy of RimWorld. Add your game files with the + at the top, or download the game straight from Steam or GOG with the buttons below. From Steam the instance is created by itself; from GOG, with the “Create an instance” button.</string>
+    <!-- "What's new" dialog, shown once per version (LauncherFragment.maybeShowReleaseNotes). English
+         only, like the release notes it is cut from. Read with getText, so <b>/<i> are kept; keep it on
+         one line, because a line break inside a string resource turns into a leading space. -->
+    <string name="release_notes_title">What\'s new in v%1$s</string>
+    <string name="release_notes_body"><b>– RimWorld 1.7.5026 works</b>\nBuilds 5013 and newer start again. More 1.7 mods work, Adaptive Storage too.\n\n<b>– Mod updates</b>\nMods screen: tap the round arrows to check a mod, or the top button to check them all. Green = update ready.\n\n<b>– Build with one finger on 1.6</b>\nSame as on 1.7, on the native engine.\n\n<b>– Move buttons in the game</b>\nHold the eye button (V), drag, hold it again. New: a touchpad and a scroll bar.\n\n<b>– Safe start</b>\nInstance card → ⋮ → Safe start: the game without your mods, to tell launcher problems from mod problems.\n\n<i>Before updating, back up your saves: bottom bar → Import → Saves → Export.</i></string>
+    <!-- Drawer footer icon labels (accessibility) -->
+    <string name="link_x">RimDroid on X</string>
+    <string name="link_reddit">RimDroid on Reddit</string>
+    <string name="link_support">Support the developer</string>
+    <string name="link_soon">Coming soon</string>
+    <!-- Captions shown under each drawer-footer icon. Brand names stay untranslated. -->
+    <string name="nav_label_github" translatable="false">GitHub</string>
+    <string name="nav_label_x" translatable="false">X</string>
+    <string name="nav_label_reddit" translatable="false">Reddit</string>
+    <string name="nav_label_donate">Donate</string>
+    <string name="nav_label_zomdroid" translatable="false">Zomdroid</string>
+    <!-- Cross-promo dialog for the sibling launcher. -->
+    <string name="zomdroid_dialog_message">Zomdroid runs Project Zomboid on Android, the same way this launcher runs RimWorld. Same author, same approach.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
+    <string name="zomdroid_url" translatable="false">https://github.com/udarmolota/Zomdroid/releases</string>
+    <!-- Bug report email. Number = the tap date as ddMMyyyy, filled at runtime. -->
+    <string name="bug_report_email" translatable="false">210478@mail.ru</string>
+    <string name="bug_report_subject">RIMDROID REPORT %1$s</string>
+    <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
+    <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
+    <string name="donate_title">Support development</string>
+    <string name="donate_message">Enjoying RimDroid and want to support it?\n\nMade and maintained by: ko-fi.com/udarmolota\n\nEvery bit helps keep the work going. Thank you! ❤</string>
+    <!-- External links. url_x carries what url_reddit used to. -->
+    <string name="url_github_releases" translatable="false">https://github.com/udarmolota/rimdroid/releases</string>
+    <string name="url_x" translatable="false">https://x.com/kenshidroid</string>
+    <string name="url_reddit_sub" translatable="false">https://www.reddit.com/r/rimdroid/</string>
+    <string name="on_screen_controls">On-screen controls</string>
+    <string name="edit_controls">Edit on-screen controls</string>
+    <string name="editor_bg_set">Background</string>
+    <string name="editor_bg_clear">No BG</string>
+    <string name="editor_grid_small">Grid: small</string>
+    <string name="editor_grid_large">Grid: large</string>
+    <string name="editor_grid_off">Grid: off</string>
+    <string name="editor_add">Add</string>
+    <string name="nav_icon_packs">Button icons</string>
+    <string name="nav_controls_transfer">Import / export controls</string>
+    <string name="icon_packs_title">Icon packs</string>
+    <string name="icon_packs_note">Pictures for all on-screen buttons at once instead of their text labels. Pick the instance and press Apply next to a pack; buttons the pack has no picture for keep their label. One button at a time: the controls editor, Icons.</string>
+    <string name="icon_packs_howto">How to make a pack yourself</string>
+    <string name="icon_packs_format">A .zip of PNG pictures, square, 256 pixels, white on a transparent background: the button paints them like its label. To keep the pictures\' own colours, add a pack.json with \"tint\": false. Name each file after the action it shows: %1$s. Other PNG files in the zip can be picked by hand in the editor. An optional pack.json names the pack: {\"format\": 1, \"name\": \"My icons\"}.</string>
+    <string name="icon_packs_instance">Instance</string>
+    <string name="icon_packs_apply">Apply</string>
+    <string name="icon_packs_delete">Delete</string>
+    <string name="icon_packs_import">Import a pack (zip)</string>
+    <string name="icon_packs_none">No icon packs yet. Import a zip of PNG pictures.</string>
+    <string name="icon_packs_count">%1$d pictures</string>
+    <string name="icon_packs_builtin">built in</string>
+    <string name="icon_packs_applied">Icons applied to %1$d buttons of %2$s</string>
+    <string name="icon_packs_applied_none">No button of this layout matches a picture of the pack</string>
+    <string name="icon_packs_apply_failed">Could not read the layout</string>
+    <string name="icon_packs_apply_confirm">Apply the pack «%1$s» to the layout of %2$s? Buttons it has a picture for show that picture instead of their current icon or label.</string>
+    <string name="icon_packs_delete_confirm">Delete the pack «%1$s»? Buttons that already show its pictures keep them.</string>
+    <string name="icon_packs_imported">Pack «%1$s» imported: %2$d pictures</string>
+    <string name="icon_packs_import_failed">Could not import the pack: %1$s</string>
+    <string name="controls_transfer_import_title">Import a layout</string>
+    <string name="controls_transfer_import_hint">A controls .json exported from RimDroid. It replaces this instance\'s on-screen controls.</string>
+    <string name="controls_transfer_import">Import…</string>
+    <string name="controls_transfer_import_confirm">Replace the on-screen controls of %1$s with %2$s?</string>
+    <string name="controls_transfer_export_title">Export the layout</string>
+    <string name="controls_transfer_export_hint">Saves this instance\'s on-screen controls as a .json, to keep or to share. Icons are not included: on another phone the buttons show their labels until an icon pack is applied there.</string>
+    <string name="controls_transfer_export">Export…</string>
+    <string name="controls_imported">Controls layout imported into %1$s. Reopen the game to see it.</string>
+    <string name="controls_import_failed">Could not import the layout: %1$s</string>
+    <string name="controls_exported">Controls layout exported</string>
+    <string name="controls_export_failed">Could not export the layout: %1$s</string>
+    <string name="editor_icons_remove">Remove icons from all buttons</string>
+    <string name="editor_icons_removed">Icons removed from %1$d buttons</string>
+    <string name="icon_packs_unapply">Remove</string>
+    <string name="icon_packs_applied_count">applied to %1$d buttons</string>
+    <string name="icon_packs_remove_confirm">Remove the icons of «%1$s» from the layout of %2$s? Those buttons show their labels again.</string>
+    <string name="icon_packs_removed">Icons removed from %1$d buttons of %2$s</string>
+    <string name="editor_icons">Icons</string>
+    <string name="editor_icons_apply">Apply an icon pack to all buttons</string>
+    <string name="editor_icons_import">Import an icon pack (zip)…</string>
+    <string name="editor_icons_delete">Delete an imported pack…</string>
+    <string name="editor_icons_pick_pack">Choose an icon pack</string>
+    <string name="editor_icons_none_yet">No icon packs yet. Import a zip of PNG icons with Icons → Import an icon pack. The wiki lists the file names for each action.</string>
+    <string name="editor_icons_applied">Icons applied to %1$d buttons</string>
+    <string name="editor_icons_imported">Icon pack “%1$s” added (%2$d icons)</string>
+    <string name="editor_icons_import_failed">Could not import the pack: %1$s</string>
+    <string name="editor_icons_no_imported">There are no imported icon packs</string>
+    <string name="editor_icons_deleted">Deleted “%1$s”. Buttons keep the icons they already have.</string>
+    <string name="editor_icon_label">Icon: %1$s</string>
+    <string name="editor_icon_none">none (shows the label)</string>
+    <string name="editor_icon_choose">Choose icon</string>
+    <string name="editor_icon_remove">Remove icon</string>
+    <string name="editor_reset">Reset</string>
+    <string name="editor_done">Done</string>
+    <string name="editor_delete">Delete element</string>
+    <string name="editor_reset_confirm">Reset all on-screen controls to the default layout?</string>
+    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_settings">Settings</string>
+    <string name="app_settings_theme">Theme</string>
+    <string name="etc2_cache_title">Texture cache (MobileGlues)</string>
+    <string name="etc2_cache_hint">On the MobileGlues renderer the game\'s textures are converted to the phone\'s format on every launch, which takes 10–20 seconds of loading. The cache keeps the converted textures on disk, so from the second launch on the game reaches the menu faster. Shared by all instances; the first launch after a game update fills it again.</string>
+    <string name="etc2_cache_switch">Keep converted textures</string>
+    <string name="etc2_cache_size">Cache size: %1$s</string>
+    <string name="etc2_cache_clear">Clear</string>
+    <string name="etc2_cache_cleared">Texture cache cleared</string>
+    <string name="etc2_cache_clear_failed">Could not delete the texture cache</string>
+    <string name="app_settings_note">Game settings (renderer, driver, debug, render scale, controls) are per-instance — open them from a game card\'s gear icon.</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="custom_driver_title">Custom Vulkan driver</string>
+    <string name="custom_driver_note">Import a Vulkan/Turnip driver (a raw .so or an AdrenoTools .zip). Then, in a game card\'s gear → Vulkan driver, pick \"Custom driver (imported)\". The driver is shared by all instances on this device.</string>
+    <string name="custom_driver_engines">Works only in RimWorld 1.5 and 1.6 with the box64 + native Mono or Full emulation (box64) engine. The native engine (and RimWorld 1.7) always uses the phone\'s own driver.</string>
+    <string name="custom_driver_import">Import driver (.so / .zip)</string>
+    <string name="custom_driver_remove">Remove</string>
+    <string name="custom_driver_status_none">No custom driver imported.</string>
+    <string name="custom_driver_status_installed">Imported ✓ (%1$s)</string>
+    <string name="custom_driver_importing">Importing driver…</string>
+    <string name="custom_driver_imported">Custom driver imported (%1$s)</string>
+    <string name="custom_driver_import_failed">Import failed: %1$s</string>
+    <string name="custom_driver_removed">Custom driver removed</string>
+    <string name="nav_new_instance">Add game instance</string>
+    <string name="nav_download_game">Steam Downloads</string>
+    <string name="nav_install_content">Install mod / DLC (ZIP)</string>
+    <string name="nav_custom_driver">Custom Vulkan driver</string>
+    <string name="install_content_note">Pick a .zip (mod or DLC) from your phone, choose the instance and type, then Install.</string>
+    <string name="install_content_multi">Several mods at once: put their folders into one .zip and install it as MODS. Not tested yet with big packs of heavy mods: a very large zip may run into the phone\'s memory or other limits — if it fails, split it into a few smaller zips.</string>
+    <string name="install_content_instance">Install into instance</string>
+    <string name="install_content_type">Type</string>
+    <string name="install_content_mod">MODS</string>
+    <string name="install_content_dlc">DLC</string>
+    <string name="install_content_pick">Choose ZIP file</string>
+    <string name="install_content_no_file">No file selected</string>
+    <string name="install_content_files_selected">%1$d files selected:</string>
+    <string name="install_content_go">Install</string>
+
+    <!-- Download screen -->
+    <string name="download_game_title">Download RimWorld from Steam</string>
+    <string name="download_version_note">Downloads the Linux build as a .zip into Download/RimDroid, then creates an instance from it — no Termux, no PC. Needs \"All files access\".</string>
+    <string name="download_version_label">Game version</string>
+    <string name="download_version_16">RimWorld 1.6</string>
+    <string name="download_version_17">RimWorld 1.7</string>
+    <string name="download_version_17_note">RimWorld 1.7 comes from Steam\'s main branch, the official release.</string>
+    <string name="download_17_known_good">Latest build compatible with RimDroid</string>
+    <string name="download_unstable">Manifest from the unstable branch (beta)</string>
+    <string name="download_user_hint">Steam username</string>
+    <string name="download_pass_hint">Steam password</string>
+    <string name="download_login_note">Your login is sent to Steam (the same way DepotDownloader works) and is NOT stored. Approve the sign-in in your Steam Mobile app, or enter the Steam Guard code when asked.</string>
+
+    <!-- GOG sign-in. Deliberately NOT the Steam wording: a WebView login cannot work without
+         leaving cookies in this app\'s store, so promising that nothing is kept would be false. -->
+    <string name="nav_gog_login">Sign in to GOG</string>
+    <string name="gog_login_note">Sign in with your GOG e-mail and password. Signing in through a linked account does not complete inside an app — if that is how you normally log in, set a GOG password first: gog.com → Sign in → Password reset.</string>
+    <string name="gog_disclaimer_title">Disclaimer</string>
+    <string name="gog_disclaimer_text">RimDroid never sees your password — you type it on GOG\'s own page. The access token is kept in memory only and is gone when the app closes; the sign-in cookies stay in this app\'s private storage so you are not asked every time, and signing out clears both.</string>
+    <string name="gog_login_finishing">Completing sign-in…</string>
+    <string name="gog_login_ok">Signed in to GOG</string>
+    <string name="gog_login_failed">Sign-in failed: %1$s</string>
+    <string name="gog_user_id">User ID: %1$s</string>
+    <!-- Temporary library probe: proves GogLibrary works against a real account. -->
+    <string name="gog_check_library">Check library</string>
+    <string name="gog_sign_out">Sign out</string>
+    <string name="gog_checking">Reading the library…</string>
+    <string name="gog_probe_owned">%1$d products owned</string>
+    <string name="gog_probe_failed">Library check failed: %1$s</string>
+    <string name="gog_download">Download</string>
+    <string name="gog_needs_all_files">Downloads go to the public Download/RimDroid folder, which needs All-files access. Grant it, then try again.</string>
+    <string name="gog_saved_to">Saved to Download/RimDroid/%1$s\n\nYou can create an instance from it now — the file stays there, so you can reinstall later without downloading again.</string>
+    <string name="gog_create_instance">Create an instance</string>
+    <string name="gog_scanning">Checking your library — %1$d of %2$d</string>
+    <string name="gog_no_rimworld">No RimWorld in this account — showing every game that has a Linux installer.</string>
+    <string name="gog_nothing_linux">Nothing in this account has a Linux installer.</string>
+    <string name="gog_item_installer">%1$s · %2$s</string>
+    <string name="gog_keepalive">Downloading from GOG — you can switch to other apps</string>
+    <string name="gog_download_interrupted">The download was interrupted. Tap “%1$s” again to continue.</string>
+    <string name="gog_download_failed">Download failed: %1$s</string>
+    <string name="gog_queued">Queued</string>
+    <string name="gog_downloading">Downloading…</string>
+    <string name="gog_percent">%1$d%%</string>
+    <string name="gog_install_dlc">Install</string>
+    <string name="gog_item_dlc">DLC · %1$s</string>
+    <string name="new_instance_with_dlc">%1$s\n+ DLC: %2$d</string>
+    <string name="download_manifest_hint">Advanced: Manifest ID — blank = the chosen version\'s default build</string>
+    <string name="download_start">Download</string>
+    <string name="download_tab_game">Game</string>
+    <string name="download_tab_dlc">DLC</string>
+    <string name="download_tab_mods">Mods</string>
+    <string name="download_dlc_note">Pick the DLC your account owns. Each downloads as a portable .zip into /Download/RimDroid — import it into any instance from the menu. (Unowned DLC are skipped.)</string>
+    <string name="download_dlc_start">Download selected DLC</string>
+    <string name="download_install_content">Install a mod / DLC into an instance</string>
+    <string name="download_mods_note">Download Workshop mods by ID or link (…/sharedfiles/filedetails/?id=NUMBER). No Steam login needed. Several IDs can be space-separated. A collection link downloads all of its mods, in the collection\'s order. Each mod is saved as a .zip in /Download/RimDroid.</string>
+    <string name="download_mods_hint">Workshop IDs or links — mods or a collection</string>
+    <string name="download_mods_hint_single">Workshop ID</string>
+    <string name="download_mods_start">Download mods</string>
+    <string name="download_mods_login_head">Direct download (no login)</string>
+    <string name="download_mods_browser_head">Download via browser (ggntw.com)</string>
+    <string name="download_mods_browser_note">Opens a third-party downloader — download the .zip there, then Install it into an instance. (Third-party service; use at your own discretion.)</string>
+    <string name="download_mods_browser_start">Get download link (browser)</string>
+    <string name="download_cancel">Cancel download</string>
+    <string name="download_cancel_confirm">Cancel the download in progress?</string>
+    <string name="gl4es_label">GL4ES (compatible, older GPUs)</string>
+    <string name="zink_zfa_label">Zink ZFA (Vulkan, recommended)</string>
+    <string name="zink_osmesa_label">Zink OSMesa (Vulkan, fallback)</string>
+    <string name="mobileglues_label">MobileGlues (GL over GLES — experimental, no Vulkan)</string>
+    <string name="debug_mode">Debug mode (verbose log)</string>
+    <string name="env_vars_title">Advanced: extra launch variables</string>
+    <string name="env_vars_hint">KEY=VALUE pairs (space-separated), applied on launch and overriding the defaults. For diagnostics tests — leave empty unless you know what you\'re doing. </string>
+    <string name="env_vars_hint_example">e.g. BOX64_DYNAREC_ALIGNED_ATOMICS=1</string>
+
+    <!-- Settings cards -->
+    <string name="card_video">Video</string>
+    <string name="card_fps">Frame rate</string>
+    <string name="card_controls">Controls</string>
+    <string name="card_sound">Sound</string>
+    <string name="card_advanced">Advanced</string>
+    <string name="sound_generate">Install game sound</string>
+    <string name="sound_generate_note">Game sound is installed as a separate mod because of decoder issues. The toggle below turns that mod on or off. With sound on, the game takes a bit longer to load.</string>
+    <string name="sound_installing_title">Installing sound</string>
+    <string name="sound_generate_toast">This may take up to 2 minutes. You can keep using the app.</string>
+    <string name="sound_done">Sound pack ready! Turn on \"Game sound\" in Settings to use it.</string>
+    <string name="sound_failed">Sound pack generation failed. See Download/_fmod_spike_result.txt.</string>
+    <string name="env_section_header">Environment variables</string>
+    <string name="steam_spike_label">Steam login spike (QR)</string>
+    <string name="steam_dl_label">Steam download spike (RimWorld)</string>
+    <string name="pick_zip">Pick ZIP file</string>
+    <string name="install">Install</string>
+    <string name="installing">Installing…</string>
+    <string name="instance_name_hint">Instance name</string>
+    <string name="selected_zip_hint">No file selected</string>
+    <string name="error_name_required">Name is required</string>
+    <string name="error_name_too_long">Name is too long (max %1$d characters)</string>
+    <string name="error_name_exists">An instance with this name already exists</string>
+    <string name="nav_manage_storage">Manage Storage</string>
+    <string name="clear">Clear</string>
+
+    <!-- Gamepad button remapper -->
+    <string name="gamepad_mapper_settings_btn">Gamepad mapping</string>
+    <string name="gamepad_swap_sticks">Swap gamepad sticks (left = cursor, right = camera)</string>
+    <string name="gamepad_mapper_title">Gamepad mapping</string>
+    <string name="gamepad_mapper_instructions">Fix a controller with swapped buttons. Tap Start, then press the physical button you want for each action.</string>
+    <string name="gamepad_mapper_start">Start</string>
+    <string name="gamepad_mapper_reset">Reset to default</string>
+    <string name="gamepad_mapper_reset_done">Mapping reset to default</string>
+    <string name="gamepad_mapper_step">Press the button for:\n%1$s</string>
+    <string name="gamepad_mapper_done">Mapping saved</string>
+    <string name="gamepad_mapper_dup">Already assigned — press another button</string>
+    <string-array name="gamepad_mapper_labels">
+        <item>A — Enter (accept)</item>
+        <item>B — Escape (back)</item>
+        <item>X — Tab (architect menu)</item>
+        <item>Y — Space (pause)</item>
+        <item>LB — Zoom out</item>
+        <item>RB — Zoom in</item>
+        <item>Select — Escape (back)</item>
+        <item>Start — Escape (back)</item>
+        <item>L3 — Q (rotate)</item>
+        <item>R3 — Shift (multi-select)</item>
+    </string-array>
+
+    <!-- Engine card (instance settings) -->
+    <string name="engine_label">Engine</string>
+    <string name="engine_box64">Full emulation (box64)</string>
+    <string name="engine_box64_hint">Everything runs through x86 emulation. Most compatible, slowest.</string>
+    <string name="engine_box64_mono">box64 + native Mono</string>
+    <string name="engine_box64_mono_hint">The engine is emulated, the game\'s own code runs natively. Faster.</string>
+    <string name="engine_native_hint">The game\'s own engine built for Android, nothing emulated. Fastest. RimWorld 1.6 only; Vulkan only. Early test: back up your saves first.</string>
+    <string name="engine_native_renderer_note">The native engine always renders with Vulkan directly.</string>
+    <string name="waylith_renderer_note">RimWorld 1.7 always renders with Vulkan directly.</string>
+    <string name="engine_notice_title">New engine available</string>
+    <string name="engine_notice_msg">This version can run RimWorld on the native engine: faster, nothing emulated. This instance stays on the engine it ran with until you switch it in Settings → Engine. Early test: back up your saves first.</string>
+    <string name="engine_notice_switch">Switch now</string>
+    <string name="engine_notice_keep">Not now</string>
+    <string name="vk_compat_label">Vulkan compatibility</string>
+    <string name="vk_compat_auto_on">Auto (on for this GPU)</string>
+    <string name="vk_compat_auto_off">Auto (off for this GPU)</string>
+    <string name="vk_compat_on">On</string>
+    <string name="vk_compat_off">Off</string>
+    <string name="vk_compat_hint">Turn it on if the picture freezes on the logo or in the menu while the game keeps running. The picture is the same; Unity builds each frame differently. Takes effect at the next launch.</string>
+    <string name="nav_mods">Mods</string>
+    <string name="mods_active">Active (%1$d) — in load order</string>
+    <string name="mods_inactive">Inactive (%1$d)</string>
+    <string name="mods_search">Search mods</string>
+    <string name="mods_empty">No mods in this instance yet.</string>
+    <string name="mods_game_running">The game is running: close it to change mods. The game saves its own mod list when it exits.</string>
+    <string name="mods_no_config">Start the game once to switch mods on and off here.</string>
+    <string name="mods_not_installed">Not installed — in the list, but its folder is missing</string>
+    <string name="mods_wrong_version">Not for %1$s</string>
+    <string name="mods_made_for_note">The author has not marked RimWorld %1$s. Many such mods still work; if something breaks, start with these.</string>
+    <string name="mods_switch_failed">Could not change the mod list</string>
+    <string name="mods_author">Author: %1$s</string>
+    <string name="mods_versions">Game versions: %1$s</string>
+    <string name="mods_folder">Folder: %1$s</string>
+    <string name="mod_delete_title">Delete %1$s?</string>
+    <string name="mod_delete_message">The mod\'s folder is removed from this instance. Saves that use it may not load.</string>
+    <string name="mod_delete_confirm">Delete</string>
+    <string name="mods_sort">Sort</string>
+    <string name="mods_install_zip">Install ZIP</string>
+    <string name="mods_enable_all">Enable all shown</string>
+    <string name="mods_disable_all">Disable all shown</string>
+    <string name="mods_disable_all_confirm">Disable all %1$d mods shown? Core and the DLC stay on. The load order of the mods is lost; enabling them again adds them at the end — use Sort afterwards.</string>
+    <string name="mods_enabled_n">%1$d mods enabled. Press Sort to put them in order.</string>
+    <string name="mods_sort_hint">Sort orders the active mods by the rules their authors give. Drag a mod by ≡ to move it; long-press for top / bottom.</string>
+    <string name="mods_sort_title">Load order</string>
+    <string name="mods_sort_moved">%1$d mod(s) will move.</string>
+    <string name="mods_sort_nochange">The order already follows the mods\' rules.</string>
+    <string name="mods_sort_apply">Apply</string>
+    <string name="mods_sort_missing">Needed, but not installed:</string>
+    <string name="mods_sort_inactive">Needed, but switched off:</string>
+    <string name="mods_sort_incompatible">Incompatible, both on:</string>
+    <string name="mods_sort_conflicts">These mods\' rules contradict each other; they keep their places as far as possible:</string>
+    <string name="mods_install_missing">Install missing</string>
+    <string name="mods_enable_missing">Enable missing</string>
+    <string name="mods_install_missing_manual">Install by hand (not available to an anonymous Steam download):</string>
+    <string name="mods_install_missing_dlc">%1$s: a DLC, bought on Steam</string>
+    <string name="mods_install_missing_no_id">%1$s: no Workshop link in the mod</string>
+    <string name="mods_install_missing_no_instance">Instance %1$s is gone. The downloaded mods stay in the Download folder.</string>
+    <string name="mods_install_missing_enabled">Switched on:%1$s\n\nTap Sort to put them in their places.</string>
+    <string name="mods_disable_dependents">Disable dependents</string>
+    <string name="mods_disable_dependents_confirm">Switch off these mods? Each needs a mod that is not on, directly or through another mod:%1$s\n\nThe other mods keep their order.</string>
+    <string name="mods_disable_dependents_apply">Disable</string>
+    <string name="mods_move_top">Move to the top</string>
+    <string name="mods_move_up">Move up</string>
+    <string name="mods_move_down">Move down</string>
+    <string name="mods_move_bottom">Move to the bottom</string>
+    <string name="mods_drag">Drag to change the load order</string>
+    <string name="nav_saves_transfer">Import / export saves</string>
+    <string name="nav_settings_transfer">Import / export settings</string>
+    <string name="saves_transfer_import_title">Import saves</string>
+    <string name="saves_transfer_import_hint">A saves zip exported from RimDroid. Saves with the same names in this instance are replaced.</string>
+    <string name="saves_transfer_import_confirm">Import %1$s into the saves of %2$s? Saves with the same names are replaced.</string>
+    <string name="saves_transfer_export_title">Export saves</string>
+    <string name="saves_transfer_export_hint">Saves this instance\'s saves as a zip, to back them up or to move them to another instance or phone.</string>
+    <string name="settings_transfer_import_title">Import settings</string>
+    <string name="settings_transfer_import_hint">A settings zip exported from RimDroid. It replaces this instance\'s game settings: options, key bindings, the mod list and mod settings.</string>
+    <string name="settings_transfer_import_confirm">Import %1$s into the game settings of %2$s? Its current settings, mod list included, are replaced.</string>
+    <string name="settings_transfer_export_title">Export settings</string>
+    <string name="settings_transfer_export_hint">Saves this instance\'s game settings (options, key bindings, the mod list and mod settings) as a zip.</string>
+    <string name="transfer_exported">Exported %1$s (%2$d KB)</string>
+    <string name="transfer_export_failed">Export failed: %1$s</string>
+    <string name="transfer_imported">Restored %1$s → %2$s</string>
+    <string name="transfer_import_failed">Import failed: %1$s</string>
+    <string name="news_title">RimWorld news</string>
+
+    <!-- Steam Workshop screen and copying mods to another instance (2026-11) -->
+    <string name="workshop_menu">Steam Workshop</string>
+    <string name="workshop_open_a_mod">Tap ↓ on a mod to add it to the queue.</string>
+    <string name="workshop_add_to_queue">Add to queue</string>
+    <string name="workshop_remove_from_queue">Remove</string>
+    <string name="workshop_item_id">Workshop item %1$d</string>
+    <string name="workshop_download_queue">Download</string>
+    <string name="workshop_download_n">Download (%1$d)</string>
+    <string name="workshop_download_busy">A Steam download is already running. Wait for it to finish.</string>
+    <string name="workshop_download_title">Download %1$d item(s)?</string>
+    <string name="workshop_download_message">%1$s\n\nThey are downloaded one after another, no Steam login needed. Each mod is saved as a .zip in Download/RimDroid; install them with “Install mod / DLC (ZIP)”, several at once.</string>
+    <string name="workshop_download_many">⚠ That is %1$d mods. They download one at a time, so this can take a long while, and each one takes about twice its size on storage (a ZIP copy in Download plus the installed mod).</string>
+    <string name="workshop_download_go">Download</string>
+    <string name="workshop_clear_queue">Clear queue</string>
+    <string name="workshop_text_smaller">Smaller text</string>
+    <string name="workshop_text_larger">Larger text</string>
+    <string name="workshop_offline">No connection to Steam. The Workshop works only online.</string>
+    <string name="workshop_retry">Try again</string>
+    <string name="mods_copy">Copy the mods to another instance</string>
+    <string name="mods_copy_no_target">There is no other instance to copy to.</string>
+    <string name="mods_copy_title">Copy the mods of %1$s to:</string>
+    <string name="mods_copy_order">Also switch on the same mods, in the same order</string>
+    <string name="mods_copy_order_hint">Replaces the other instance\'s mod list. A DLC it doesn\'t have is left out.</string>
+    <string name="mods_copy_go">Copy</string>
+    <string name="mods_copy_game_running">Close the game first: it rewrites the mod list when it exits.</string>
+    <string name="mods_copy_running">Copying mods to %1$s</string>
+    <string name="mods_copy_done">Copied: %1$d. Already there, left as they were: %2$d.</string>
+    <string name="mods_copy_order_done">The mod list and load order were copied too.</string>
+    <string name="mods_copy_order_failed">The mod list could not be copied.</string>
+    <string name="mods_copy_failed">Could not copy:</string>
+    <string name="mods_copy_next">Next</string>
+    <string name="mods_copy_pick_title">Mods to copy to %1$s</string>
+    <string name="mods_copy_already_there">%1$s (already there)</string>
+    <string name="mods_copy_none_picked">No mod selected.</string>
+    <string name="mods_copy_nothing">This instance has no downloaded mods to copy.</string>
+    <string name="mods_copy_uncheck_all">Uncheck all</string>
+    <string name="mods_copy_check_all">Check all</string>
+
+    <!-- Report a bug screen (2026-11) -->
+    <string name="bug_report_intro">Something went wrong? Send us a report. It carries the game\'s logs, so we can see what happened.</string>
+    <string name="bug_report_group_instance">Game</string>
+    <string name="bug_report_pick_instance">Choose the game…</string>
+    <string name="bug_report_preparing">Preparing the report…</string>
+    <string name="bug_report_group_email">Send by email</string>
+    <string name="bug_report_steps">1. Choose the game above.\n2. Tap Send by email.\n3. In the list that opens, pick your mail app (Gmail, Outlook…).\n4. Write a few words about what happened and send.</string>
+    <string name="bug_report_send_email">Send by email</string>
+    <string name="bug_report_pick_mail">Send with</string>
+    <string name="bug_report_no_email_title">No email app on this device?</string>
+    <string name="bug_report_no_email_text">Save the report to a file, then send it from any device to this address. Attach the file and write a few words about what happened.</string>
+    <string name="bug_report_copy">Copy</string>
+    <string name="bug_report_copied">Address copied</string>
+    <string name="bug_report_save_file">Save report to a file</string>
+    <string name="bug_report_saved">Report saved</string>
+    <string name="bug_report_save_failed">Could not save the report: %1$s</string>
+    <string name="bug_report_no_mail_use_file">No email app found on this device. Save the report to a file and send it from another device.</string>
+
+    <!-- Update the game in place, with a backup (2026-11) -->
+    <string name="update_menu">Update the game</string>
+    <string name="update_current">%1$s: %2$s</string>
+    <string name="update_intro">Puts a newer RimWorld 1.7 build into this instance. Mods, saves and settings stay. The previous build and a copy of the saves are kept as a backup, so you can go back if the new build doesn\'t work for you.</string>
+    <string name="update_group_new">New build</string>
+    <string name="update_no_file">No file chosen</string>
+    <string name="update_pick">Choose the game ZIP</string>
+    <string name="update_go">Update</string>
+    <string name="update_group_backup">Backup</string>
+    <string name="update_backup_info">%1$s, saved %2$s, with the saves of that time.</string>
+    <string name="update_restore">Back to %1$s</string>
+    <string name="update_restore_message">The game goes back to the backup together with its saves. %1$s and its current saves become the backup, so nothing is lost and you can switch again.</string>
+    <string name="update_restore_go">Go back</string>
+    <string name="update_confirm_title">Update the game?</string>
+    <string name="update_confirm_message">A new RimWorld 1.7 build may not work on the phone yet (1.7.4995 crashed for everyone at first). The current build and a copy of the saves are kept, and you can go back from this screen. Only the latest backup is kept.</string>
+    <string name="update_preparing">Preparing the file…</string>
+    <string name="update_game_running">Close the game first.</string>
+
+    <!-- Bottom bar, Import / export and Projects screens (2026-11) -->
+    <string name="bottom_nav_home">Home</string>
+    <string name="bottom_nav_game">Game</string>
+    <string name="bottom_nav_workshop">Workshop</string>
+    <string name="bottom_nav_transfer">Import</string>
+    <string name="bottom_nav_projects">Projects</string>
+    <string name="transfer_title">Import / export</string>
+    <string name="transfer_instance">Instance</string>
+    <string name="transfer_import">Import</string>
+    <string name="transfer_export">Export</string>
+    <string name="transfer_saves">Saves</string>
+    <string name="transfer_saves_hint">A zip of this instance\'s saves: to keep, or to move to another instance or phone. Saves with the same names are replaced on import.</string>
+    <string name="transfer_mods">Mods</string>
+    <string name="transfer_mods_hint">Import: one or more mod .zip files. Export: every downloaded mod of this instance in one .zip, which installs whole here or on another phone.</string>
+    <string name="transfer_mods_exported">Mods exported: %1$d</string>
+    <string name="transfer_settings">Game settings</string>
+    <string name="transfer_settings_hint">Options, keys, the mod list and mod settings. Import replaces the instance\'s current ones.</string>
+    <string name="transfer_controls">On-screen controls</string>
+    <string name="transfer_controls_hint">The instance\'s controls layout as a .json. Icons are not included: on another phone the buttons show labels until an icon pack is applied there.</string>
+    <string name="transfer_device">For the whole phone</string>
+    <string name="transfer_device_hint">The custom Vulkan driver and the button icon packs belong to the phone, not to an instance.</string>
+    <string name="transfer_driver_button">Custom driver</string>
+    <string name="transfer_icons_button">Icons</string>
+    <string name="projects_title">Other projects</string>
+    <string name="projects_reddit_title" translatable="false">r/UdarMolotaDev</string>
+    <string name="projects_reddit_hint">News of all my projects</string>
+    <string name="projects_download">Download</string>
+    <string name="projects_page">Page</string>
+    <string name="projects_latest_version">Latest version: %1$s</string>
+    <string name="projects_here">You are here</string>
+    <!-- Instance card: the game build under the instance name. -->
+    <string name="instance_version">Version %1$s</string>
+    <!-- In-game controls editing (hold the V button): the banner on top. -->
+    <string name="controls_ingame_edit_hint">Drag to move · hold V to finish</string>
+    <!-- Launcher: the install progress card on the main screen. -->
+    <string name="install_progress_installing">Installing %1$s…</string>
+    <string name="install_progress_updating">Updating %1$s…</string>
+    <string name="install_progress_restoring">Restoring %1$s…</string>
+    <string name="install_progress_libs">Installing renderer libraries…</string>
+    <string name="install_progress_copying">Copying the game archive…</string>
+    <!-- Safe start (instance menu): one launch without mods, default settings. -->
+    <string name="safe_start">Safe start</string>
+    <string name="safe_start_title">Safe start of %1$s</string>
+    <string name="safe_start_message">The game starts once without your mods, with the game\'s default options and the launcher\'s default settings. Your mods, settings and saves are not touched.\n\nIf the game reaches its main menu, it works on this phone and the trouble is in your mods or settings. If it does not, send a bug report right after.</string>
+    <string name="safe_start_go">Start</string>
+    <string name="safe_start_passed_title">Safe start passed</string>
+    <string name="safe_start_passed">The game reached its main menu without your mods and settings: it works on this phone. The problem is in your mods or settings: turn mods off in halves to find the one.</string>
+    <string name="safe_start_failed_title">Safe start failed</string>
+    <string name="safe_start_failed">The game closed before its main menu even without mods and with default settings. Please send a bug report now (side menu → Report a bug).</string>
+    <!-- Mods screen: Workshop update check (mods.ModUpdates). -->
+    <string name="mods_update_check">Check for an update</string>
+    <string name="mods_update_check_all">Check all mods for updates</string>
+    <string name="mods_update_none_checkable">No Workshop mods to check here.</string>
+    <string name="mods_update_failed">Could not reach Steam for some mods. Check the connection and try again.</string>
+    <string name="mods_update_all_current">All mods are up to date.</string>
+    <string name="mods_update_available_one">An update is available: tap the green button to download it.</string>
+    <string name="mods_update_current_one">This mod is up to date.</string>
+    <string name="mods_update_found">Updates for %1$d mod(s)</string>
+    <string name="mods_update_download">Download</string>
+</resources>
