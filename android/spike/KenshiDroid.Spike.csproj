@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Runtime spike (PLAN.md, work order step 2): no game code. Checks on a phone that the chosen .NET runtime can do what
+       MeitouClient needs: JIT of emitted IL, an AssemblyLoadContext per mod, a Harmony 3 patch, and a Vulkan device with
+       Meitou's required features presenting to an Android surface.
+       CoreCLR is the default runtime of net11.0-android; build with -p:UseMonoRuntime=true to compare with Mono. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>KenshiDroid.Spike</RootNamespace>
+    <ApplicationId>com.kenshidroid.spike</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.1</ApplicationDisplayVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The same runtime settings as Meitou.Game.csproj, so the spike reports whether Android honours them. -->
+    <TieredPGO>false</TieredPGO>
+    <TieredCompilation>false</TieredCompilation>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+
+    <!-- Harmony and mod loading reflect over everything: no trimming, in any configuration. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+
+    <!-- The Android SDK opens a no-GC region at start-up (Microsoft.Android.Runtime.RuntimeFeature.StartupNoGCRegion); while it is
+         open GCSettings.LatencyMode cannot be set, which Meitou does (SustainedLowLatency). -->
+    <_AndroidEnableStartupNoGCRegion>false</_AndroidEnableStartupNoGCRegion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+    <RuntimeHostConfigurationOption Include="System.GC.NoAffinitize" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- libkdlc.so and libkdexhelper.so: MonoMod on Android (android/build/HarmonyAndroid.targets, MonoModAndroid.cs).
+         Built by natives/monomod/build.ps1. -->
+    <AndroidNativeLibrary Include="..\..\natives\out\arm64-v8a\libkd*.so" Abi="arm64-v8a" />
+    <!-- DOTNET_gcServer=1: does the Android CoreCLR have a server GC at all? -->
+    <AndroidEnvironment Include="environment.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The versions MeitouClient uses at pin 95e817340. -->
+    <PackageReference Include="Silk.NET.Vulkan" Version="2.23.0" />
+    <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.23.0" />
+  </ItemGroup>
+
+  <!-- Harmony 3.0.0-rc.7 (Meitou's version) as a copy whose "libc" imports go to libkdlc.so. -->
+  <Import Project="..\build\HarmonyAndroid.targets" />
+
+</Project>

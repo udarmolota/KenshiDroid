@@ -1,0 +1,70 @@
+<Project>
+
+  <!-- Harmony for Android. MonoMod (merged into 0Harmony.dll) P/Invokes "libc" with glibc's ABI. The .NET for Android host binds
+       P/Invokes by library name before any managed DllImport resolver runs (PLAN.md, "Step 2, second run"), so the only way to send
+       those imports to our shim is the name itself: this file references a copy of 0Harmony.dll whose one module reference "libc"
+       reads "kdlc", which the host resolves to libkdlc.so (natives/monomod). Same length, so it is a 4-byte change in the metadata
+       string heap; no code of Harmony or MonoMod is touched and the NuGet package stays as downloaded.
+
+       Import from an Android app project in place of a PackageReference to Lib.Harmony. -->
+
+  <PropertyGroup>
+    <KdHarmonyVersion Condition="'$(KdHarmonyVersion)' == ''">3.0.0-rc.7</KdHarmonyVersion>
+    <KdHarmonyFramework Condition="'$(KdHarmonyFramework)' == ''">net11.0</KdHarmonyFramework>
+    <KdHarmonySource>$(NuGetPackageRoot)lib.harmony\$(KdHarmonyVersion)\lib\$(KdHarmonyFramework)\0Harmony.dll</KdHarmonySource>
+    <KdHarmonyPatched>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)harmony-android\0Harmony.dll</KdHarmonyPatched>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Downloaded by restore, not referenced: the reference below is the patched copy. -->
+    <PackageDownload Include="Lib.Harmony" Version="[$(KdHarmonyVersion)]" />
+    <Reference Include="0Harmony">
+      <HintPath>$(KdHarmonyPatched)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <UsingTask TaskName="KdRenameModuleReference" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <From ParameterType="System.String" Required="true" />
+      <To ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // The name as it stands in the #Strings heap: NUL before (end of the previous string) and after.
+        if (From.Length != To.Length) { Log.LogError("'{0}' and '{1}' differ in length", From, To); return false; }
+        byte[] bytes = File.ReadAllBytes(Source);
+        byte[] needle = Encoding.ASCII.GetBytes("\0" + From + "\0");
+        int found = -1, count = 0;
+        for (int i = 0; i + needle.Length <= bytes.Length; i++)
+        {
+            int j = 0;
+            while (j < needle.Length && bytes[i + j] == needle[j]) j++;
+            if (j == needle.Length) { found = i; count++; }
+        }
+        if (count != 1)
+        {
+            Log.LogError("{0}: expected exactly one module reference name '{1}', found {2}; check the Harmony version", Source, From, count);
+            return false;
+        }
+        Encoding.ASCII.GetBytes(To).CopyTo(bytes, found + 1);
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllBytes(Destination, bytes);
+        Log.LogMessage(MessageImportance.High, "0Harmony.dll: module reference '{0}' -> '{1}' ({2})", From, To, Destination);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="KdPatchHarmony" BeforeTargets="ResolveAssemblyReferences;ResolveLockFileReferences"
+          Inputs="$(KdHarmonySource);$(MSBuildThisFileFullPath)" Outputs="$(KdHarmonyPatched)">
+    <Error Condition="!Exists('$(KdHarmonySource)')" Text="Lib.Harmony $(KdHarmonyVersion) is not in the NuGet cache ($(KdHarmonySource)); run restore." />
+    <KdRenameModuleReference Source="$(KdHarmonySource)" Destination="$(KdHarmonyPatched)" From="libc" To="kdlc" />
+  </Target>
+
+</Project>

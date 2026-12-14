@@ -1,0 +1,32 @@
+# Game files never enter the repository: the player supplies their own copy.
+/Kenshi/
+/gamefiles/
+*.dds
+*.hkt
+kenshi_x64.exe
+kenshi_GOG_x64.exe
+
+# .NET build outputs
+bin/
+obj/
+*.user
+.vs/
+
+# Native build outputs (built by scripts in natives/, not committed)
+/natives/build/
+/natives/out/
+*.so
+*.apk
+*.aab
+
+# Local machine files
+local.properties
+.claude/settings.local.json
+
+# Internal working documents: only README, LICENSE and NOTICE are published.
+/PLAN.md
+/docs/
+*.md
+!README.md
+!LICENSE.md
+!NOTICE.md
