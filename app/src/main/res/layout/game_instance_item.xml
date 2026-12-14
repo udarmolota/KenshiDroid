@@ -8,24 +8,32 @@
     app:cardCornerRadius="12dp"
     app:cardElevation="2dp">
 
+    <!-- A fixed height: the picture and the scrim fill the card, and match_parent inside a wrap_content
+         card would let the picture decide the height. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="104dp">
 
-    <!-- Faint RimDroid logo piece, flush to the card's top-left corner.
-         FIXED size (no match_parent — that inflated the card height). -->
+    <!-- The instance picture as a slightly see-through background: the card's surface shows through,
+         so the picture stays calm in both the light and the dark theme. -->
     <ImageView
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_gravity="top|start"
-        android:scaleType="fitStart"
-        android:alpha="0.16"
-        android:src="@drawable/rd_logo_small"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:alpha="0.6"
+        android:src="@drawable/instance_card"
         android:contentDescription="@null" />
+
+    <!-- The card's surface again behind the text on the left, fading out: the name stays readable
+         over the bright sky of the picture. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/instance_card_scrim" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:padding="12dp">
@@ -46,7 +54,7 @@
                 android:ellipsize="end"
                 android:maxLines="1" />
 
-            <!-- The game build from the instance's Version.txt, small, under the name. -->
+            <!-- The game's version, small, under the name. -->
             <TextView
                 android:id="@+id/instance_item_version"
                 android:layout_width="match_parent"

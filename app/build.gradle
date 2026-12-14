@@ -95,8 +95,8 @@ android {
 // Microsoft.NETCore.App.Runtime.android-arm64, MIT) from NuGet, pinned by hash. Only with
 // dotnetEngine=true (Gradle property, ORG_GRADLE_PROJECT_dotnetEngine on CI, or local.properties);
 // ordinary builds stay as they were. Native runtime libraries → jniLibs, framework assemblies → assets.
-def dotnetVersion = "10.0.12"
-def dotnetSha256 = "7f67905e5e5324e0c2b03920b62a3b09c036737ba84f9e7cb61f7e058d285ad3"
+def dotnetVersion = "11.0.1"   // MeitouClient targets net11.0
+def dotnetSha256 = "1dff3d2fe49fbcfc298399eaee44dd4e7c19a47bebcdcfd701831f2cc30f5a71"
 def dotnetDir = new File(buildDir, "dotnet")
 tasks.register("fetchDotnetRuntime") {
     def nupkg = new File(dotnetDir, "microsoft.netcore.app.runtime.android-arm64.${dotnetVersion}.nupkg")
@@ -127,7 +127,7 @@ tasks.register("fetchDotnetRuntime") {
                 if (e.name.startsWith("runtimes/android-arm64/native/") && name.endsWith(".so")
                         && !name.startsWith("libmscordaccore") && !name.startsWith("libmscordbi"))
                     target = new File(libs, name)
-                else if (e.name.startsWith("runtimes/android-arm64/lib/net10.0/") && name.endsWith(".dll"))
+                else if (e.name.startsWith("runtimes/android-arm64/lib/net11.0/") && name.endsWith(".dll"))
                     target = new File(fw, name)
                 else if (e.name.startsWith("runtimes/android-arm64/native/") && name.endsWith(".jar"))
                     target = new File(dotnetDir, "libs/" + name)   // Java side of .NET's Android crypto
@@ -189,12 +189,6 @@ dependencies {
     }
 
     testImplementation 'junit:junit:4.13.2'
-
-    // FMOD Android Java classes (org.fmod.AudioDevice / FMOD / MediaCodec). Required on the classpath
-    // so the bundled native libfmod.so's JNI_OnLoad can FindClass("org/fmod/AudioDevice") — without it
-    // System.load(libfmod) aborts with ClassNotFoundException. Used by the offline FSB5 audio decoder
-    // (FmodDecodeService, ":fmoddec" process). From the shared Zomdroid FMOD bundle.
-    implementation files('libs/fmod.jar')
 
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.activity:activity:1.8.2'

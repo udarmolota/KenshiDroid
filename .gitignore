@@ -43,3 +43,8 @@ app/build
 /captures
 .externalNativeBuild
 .cxx
+
+# Built by tools/kenshi/build-meitou.ps1 (MeitouClient's assemblies, the startup hook, native libraries)
+/app/src/dotnet/assets/dotnet/meitou/
+/app/src/dotnet/assets/dotnet/kenshihooks/
+/app/src/main/jniLibs/

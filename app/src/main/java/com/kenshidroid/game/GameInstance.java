@@ -212,6 +212,14 @@ public class GameInstance {
      */
     public java.util.List<String> missingCoreFiles() {
         File root = new File(getGamePath());
+        if (KenshiEngine.isKenshi(this)) {
+            // What MeitouClient reads from the install's root besides data/: the resource list and the
+            // executable (the Wwise codebooks for sound are read out of it).
+            java.util.List<String> missing = new ArrayList<>();
+            for (String rel : new String[] { "data/gamedata.base", "resources.cfg", "kenshi_x64.exe" })
+                if (!new File(root, rel).isFile()) missing.add(rel);
+            return missing;
+        }
         if (DotnetEngine.isWaylith(this)) {   // RimWorld 1.7: no Unity, no x86 launcher
             java.util.List<String> missing = new ArrayList<>();
             for (String rel : new String[] { "RimWorld.dll", "Assembly-CSharp.dll", "Assets.zip", "Data/Core/About/About.xml" })

@@ -1,41 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- DARK mode: a LIGHT green so the accent reads on dark surfaces; silver-grey neutrals. -->
-    <color name="rd_primary">#86D88A</color>
-    <color name="rd_primary_dark">#86D88A</color>
-    <color name="rd_primary_container">#1B5E20</color>
-    <color name="rd_on_primary_container">#B4F0B6</color>
-    <color name="rd_secondary">#B6C3BA</color>
-
-    <!-- Material 3 dark scheme — silver-grey neutrals. -->
-    <color name="md_theme_secondary">#B6CCBA</color>
-    <color name="md_theme_onSecondary">#213528</color>
-    <color name="md_theme_secondaryContainer">#374B3D</color>
-    <color name="md_theme_onSecondaryContainer">#D2E8D6</color>
-    <color name="md_theme_tertiary">#A2CED9</color>
-    <color name="md_theme_onTertiary">#01363F</color>
-    <color name="md_theme_tertiaryContainer">#214D56</color>
-    <color name="md_theme_onTertiaryContainer">#BEEAF5</color>
+    <!-- KenshiDroid's colours, taken from the squad picture: the peach of the desert sand as the primary colour,
+         the dark warm grey of the armour and skin as the accent, and warm grey neutrals for the surfaces.
+         Dark theme: a lighter peach and a light grey, so both stay readable on the dark surfaces. -->
+    <color name="rd_primary">#F2A088</color>
+    <color name="rd_primary_dark">#F2A088</color>
+    <color name="rd_on_primary">#2B2422</color>
+    <color name="rd_primary_container">#7A3A24</color>
+    <color name="rd_on_primary_container">#FFDBCF</color>
+    <color name="rd_secondary">#B9AEAA</color>
+    <color name="md_theme_secondary">#CFC3BF</color>
+    <color name="md_theme_onSecondary">#352D2B</color>
+    <color name="md_theme_secondaryContainer">#4C4341</color>
+    <color name="md_theme_onSecondaryContainer">#ECDFDB</color>
+    <color name="md_theme_tertiary">#CBC5C5</color>
+    <color name="md_theme_onTertiary">#323030</color>
+    <color name="md_theme_tertiaryContainer">#494646</color>
+    <color name="md_theme_onTertiaryContainer">#E8E1E1</color>
     <color name="md_theme_error">#FFB4AB</color>
     <color name="md_theme_onError">#690005</color>
     <color name="md_theme_errorContainer">#93000A</color>
     <color name="md_theme_onErrorContainer">#FFDAD6</color>
-    <color name="md_theme_background">#101510</color>
-    <color name="md_theme_onBackground">#E0E4DC</color>
-    <color name="md_theme_surface">#101510</color>
-    <color name="md_theme_onSurface">#E0E4DC</color>
-    <color name="md_theme_surfaceVariant">#414942</color>
-    <color name="md_theme_onSurfaceVariant">#C0C9BF</color>
-    <color name="md_theme_outline">#8B938A</color>
-    <color name="md_theme_outlineVariant">#414942</color>
-    <color name="md_theme_inverseSurface">#E0E4DC</color>
-    <color name="md_theme_inverseOnSurface">#2D322E</color>
-    <color name="md_theme_inversePrimary">#2E7D32</color>
-    <color name="md_theme_surfaceDim">#101510</color>
-    <color name="md_theme_surfaceBright">#363B35</color>
-    <color name="md_theme_surfaceContainerLowest">#0B0F0A</color>
-    <color name="md_theme_surfaceContainerLow">#181D18</color>
-    <color name="md_theme_surfaceContainer">#1C211C</color>
-    <color name="md_theme_surfaceContainerHigh">#262B26</color>
-    <color name="md_theme_surfaceContainerHighest">#313630</color>
+    <color name="md_theme_background">#181312</color>
+    <color name="md_theme_onBackground">#EDE0DC</color>
+    <color name="md_theme_surface">#181312</color>
+    <color name="md_theme_onSurface">#EDE0DC</color>
+    <color name="md_theme_surfaceVariant">#504441</color>
+    <color name="md_theme_onSurfaceVariant">#D6C3BD</color>
+    <color name="md_theme_outline">#9E8D88</color>
+    <color name="md_theme_outlineVariant">#504441</color>
+    <color name="md_theme_inverseSurface">#EDE0DC</color>
+    <color name="md_theme_inverseOnSurface">#372F2C</color>
+    <color name="md_theme_inversePrimary">#D57758</color>
+    <color name="md_theme_surfaceDim">#181312</color>
+    <color name="md_theme_surfaceBright">#403734</color>
+    <color name="md_theme_surfaceContainerLowest">#120D0C</color>
+    <color name="md_theme_surfaceContainerLow">#211A18</color>
+    <color name="md_theme_surfaceContainer">#251E1C</color>
+    <color name="md_theme_surfaceContainerHigh">#302826</color>
+    <color name="md_theme_surfaceContainerHighest">#3B3331</color>
+    <color name="instance_card_scrim">#D9181312</color>
+    <color name="instance_card_scrim_mid">#80181312</color>
 </resources>

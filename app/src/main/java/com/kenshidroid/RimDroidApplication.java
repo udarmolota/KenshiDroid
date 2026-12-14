@@ -41,8 +41,14 @@ public class RimDroidApplication extends Application {
         String proc = getProcessName();
         boolean mainProcess = (proc == null) || proc.equals(getPackageName());
         if (mainProcess) {
-            System.loadLibrary("rimdroid");
-            System.loadLibrary("rimdroidlinker");
+            // KenshiDroid builds neither library (box64 and its linker are RimWorld 1.6's): the game runs on
+            // .NET in ClrActivity's own process. Kept as an attempt until the 1.6 code is removed.
+            try {
+                System.loadLibrary("rimdroid");
+                System.loadLibrary("rimdroidlinker");
+            } catch (UnsatisfiedLinkError e) {
+                Log.i("RimDroid", "no box64 libraries in this build (expected)");
+            }
         } else {
             Log.i("RimDroid", "Secondary process '" + proc + "' — skipping box64 native load");
         }

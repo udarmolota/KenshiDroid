@@ -70,8 +70,10 @@ public final class InstanceUpdater {
         return new File(instanceDir, WAYLITH_MARKER).isFile();
     }
 
-    /** The build in Version.txt ("1.7.4995 rev309"), "" when unreadable. */
+    /** The game's version: Kenshi's by its executable, else the build in Version.txt ("1.7.4995 rev309"); "" when unknown. */
     public static String versionOf(File dir) {
+        String kenshi = com.kenshidroid.game.KenshiEngine.versionOf(dir);
+        if (kenshi != null) return kenshi;
         try {
             String text = new String(Files.readAllBytes(new File(dir, "Version.txt").toPath()), StandardCharsets.UTF_8).trim();
             int nl = text.indexOf('\n');

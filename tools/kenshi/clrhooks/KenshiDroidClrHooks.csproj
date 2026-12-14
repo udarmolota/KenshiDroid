@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The startup hook of MeitouClient on KenshiDroid's CLR host (STARTUP_HOOKS, set by KenshiEngine.java).
+       Built by tools/kenshi/build-meitou.ps1 into the app's assets. No dependencies: it runs before the game. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>KenshiDroidClrHooks</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+</Project>

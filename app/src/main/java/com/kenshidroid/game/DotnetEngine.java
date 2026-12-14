@@ -60,8 +60,13 @@ public final class DotnetEngine {
         return r.contains("mali") || r.contains("immortalis") || r.contains("powervr");
     }
 
-    /** The instance holds RimWorld 1.7 (Waylith): RimWorld.dll + its runtimeconfig, no Unity data. */
+    /**
+     * The instance runs on .NET in ClrActivity: Kenshi (through MeitouClient, {@link KenshiEngine}), or
+     * RimWorld 1.7 (Waylith): RimWorld.dll + its runtimeconfig, no Unity data. The name is RimDroid's;
+     * every caller means "the .NET engine".
+     */
     public static boolean isWaylith(GameInstance gi) {
+        if (KenshiEngine.isKenshi(gi)) return true;
         File root = new File(gi.getGamePath());
         return new File(root, "RimWorld.dll").isFile() && new File(root, "RimWorld.runtimeconfig.json").isFile();
     }
@@ -95,7 +100,7 @@ public final class DotnetEngine {
     }
 
     /** An assets folder, copied out of the APK into files/ under the same path once per APK install. */
-    private static File extracted(Context context, String assets) throws IOException {
+    static File extracted(Context context, String assets) throws IOException {
         File dir = new File(context.getFilesDir(), assets);
         File stamp = new File(dir, ".stamp");
         long apk = apkStamp(context);
@@ -125,6 +130,7 @@ public final class DotnetEngine {
      * modified copies of the System.* ones).
      */
     public static List<String[]> propertiesFor(Context context, GameInstance gi) throws IOException {
+        if (KenshiEngine.isKenshi(gi)) return KenshiEngine.propertiesFor(context, gi);
         // Canonical paths throughout: the process's current directory comes back from the kernel as
         // /data/data/<pkg>/..., while Context.getFilesDir() says /data/user/0/<pkg>/... (a symlink to
         // the same place). The engine mounts Assets.zip under one spelling and lists folders under

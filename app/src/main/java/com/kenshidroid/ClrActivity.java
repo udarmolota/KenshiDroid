@@ -299,7 +299,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         GameInstance gi = name != null ? new GameInstance(name) : null;
         if (gi == null) { finish(); return; }
         logFile = new File(gi.getGamePath(), "dotnet.log");
-        text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
+        text.setText((com.kenshidroid.game.KenshiEngine.isKenshi(gi) ? "Kenshi on MeitouClient" : "RimWorld 1.7 on .NET (experimental)")
+                + "\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
         new Thread(() -> run(gi), "rd-clr").start();
@@ -319,7 +320,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String coreclr = new File(getApplicationInfo().nativeLibraryDir, "libcoreclr.so").getAbsolutePath();
             // Canonical game path, like DotnetEngine.propertiesFor (the engine compares paths as strings).
             String gamePath = new File(gi.getGamePath()).getCanonicalPath();
-            String assembly = new File(gamePath, "RimWorld.dll").getAbsolutePath();
+            boolean kenshi = com.kenshidroid.game.KenshiEngine.isKenshi(gi);
+            String assembly = kenshi ? com.kenshidroid.game.KenshiEngine.mainAssembly(this).getAbsolutePath()
+                    : new File(gamePath, "RimWorld.dll").getAbsolutePath();
             // The game keeps its saves and settings where Linux does, under $XDG_CONFIG_HOME
             // (~/.config): the instance folder, as for 1.6 (unity3d/Ludeon Studios/...). Unset, it
             // tried /data/.config.
@@ -350,12 +353,23 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
             // turned the engine's GPU encoder off for it (propertiesFor, above).
             if (DotnetEngine.bcConversion(gi)) android.system.Os.setenv("RIMDROID_BC_CONVERT", "1", true);
-            DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
-            // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
-            com.kenshidroid.BuiltinControllerUiMod.setActive(new File(gamePath), false);
-            String safe = com.kenshidroid.game.SafeStart.gameArgument(new File(gamePath));   // a safe start's own data folder
-            int code = runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values,
-                    safe != null ? new String[] { safe } : new String[0]);
+            String[] args;
+            if (kenshi) {
+                // MeitouClient finds the player's files and its own data folder as on desktop (its
+                // docs/launch-options.md); the startup hook makes the data folder the working directory.
+                File data = com.kenshidroid.game.KenshiEngine.dataDir(gi);
+                if (!data.isDirectory()) data.mkdirs();
+                android.system.Os.setenv("KENSHI_PATH", gamePath, true);
+                android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
+                args = kenshiArgs(new File(gamePath));
+            } else {
+                DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
+                // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
+                com.kenshidroid.BuiltinControllerUiMod.setActive(new File(gamePath), false);
+                String safe = com.kenshidroid.game.SafeStart.gameArgument(new File(gamePath));   // a safe start's own data folder
+                args = safe != null ? new String[] { safe } : new String[0];
+            }
+            int code = runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values, args);
             Log.i(TAG, "runClr returned " + code);
             append("\n=== finished: " + code + " ===\n");
         } catch (Throwable t) {
@@ -367,6 +381,26 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private void append(String s) { ui.post(() -> text.append(s)); }
 
     // Back is Escape, as on a PC: the game's menu (quitting is there), not an instant close.
+    /**
+     * MeitouClient's command line: the options in the instance's args.txt (one per line, # starts a comment),
+     * or the low-end preset without that file: the game's default graphics lose the Vulkan device on the
+     * Adreno driver tried so far, and the preset runs.
+     */
+    private static String[] kenshiArgs(File game) {
+        File file = new File(game, "args.txt");
+        if (!file.isFile()) return new String[] { "--low-end" };
+        List<String> args = new java.util.ArrayList<>();
+        try {
+            for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
+                line = line.trim();
+                if (!line.isEmpty() && line.charAt(0) != '#') args.add(line);
+            }
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "cannot read " + file, e);
+        }
+        return args.toArray(new String[0]);
+    }
+
     @Override public void onBackPressed() { ClrInput.tapKey(ClrInput.ESCAPE); }
 
     // A physical keyboard (and the soft keyboard's key events): keys and the characters they type.
