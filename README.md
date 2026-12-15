@@ -23,6 +23,8 @@ using **your own copy of the game**.
 - ✔️ **On-screen controls** made for Kenshi: a mouse cursor, left and right buttons, camera stick, pause,
   inventory and keys, with a layout editor and icon packs
 - ✔️ **Context menu by long press**, as holding the right button on a PC: it stays open, tap an order to pick it
+- ✔️ **Camera**: hold **Ctrl** and move the right stick to turn it; **zoom** with a two-finger pinch or the
+  on-screen scroll bar
 - ✔️ **Game language** from the translations in your copy of the game
 - ✔️ **Import / Export** of saves, game settings, mods and controls, to keep or move to another phone
 - ✔️ **Bug reports** in one tap, with the logs that show what your phone was doing

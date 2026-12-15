@@ -148,7 +148,46 @@ public final class LogExporter {
         files.add(new File(gamePath, "dotnet.log"));
         files.add(new File(gamePath, "vk_bcdiag.log"));
         files.add(new File(gamePath, "vk_pipe.log"));
-        for (File f : files) addTail(zos, buf, r, f, "game_" + f.getName());
+        for (File f : files) {
+            if (f.getName().equals("log.txt")) addKenshiRuns(zos, r, f);
+            else addTail(zos, buf, r, f, "game_" + f.getName());
+        }
+    }
+
+    /** How many of MeitouClient's latest runs a report carries: older ones only mislead (fixed failures). */
+    private static final int KENSHI_RUNS = 3;
+
+    /**
+     * The latest runs of MeitouClient's log.txt, which keeps every run, each starting with a "==== <time> meitou"
+     * line: from the KENSHI_RUNS-th last such line on (the whole tail when it has fewer), tail-capped.
+     */
+    public static String kenshiLatestRuns(File log) throws java.io.IOException {
+        long len = log.length(), start = Math.max(0, len - GAME17_LOG_TAIL_BYTES);
+        byte[] bytes = new byte[(int) (len - start)];
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(log, "r")) {
+            f.seek(start);
+            f.readFully(bytes);
+        }
+        String text = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        int at = text.length();
+        for (int i = 0; i < KENSHI_RUNS; i++) {
+            int found = text.lastIndexOf("==== ", at - 1);
+            while (found > 0 && text.charAt(found - 1) != '\n') found = text.lastIndexOf("==== ", found - 1);
+            if (found < 0) { at = 0; break; }
+            at = found;
+            if (at == 0) break;
+        }
+        return text.substring(at);
+    }
+
+    private static void addKenshiRuns(ZipOutputStream zos, Result r, File f) throws java.io.IOException {
+        if (!f.isFile()) return;
+        byte[] out = kenshiLatestRuns(f).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        zos.putNextEntry(new ZipEntry("game_log.txt"));
+        zos.write(out);
+        zos.closeEntry();
+        r.bytes += out.length;
+        r.items.add("game_log.txt");
     }
 
     /** One file into the zip under a name, only its last GAME17_LOG_TAIL_BYTES; skipped when missing. */

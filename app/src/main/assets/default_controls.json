@@ -242,5 +242,59 @@
     "sensitivity": 1.0,
     "shape": "CIRCLE",
     "type": "SCROLL_BAR"
+  },
+  {
+    "alpha": 28,
+    "bindings": [
+      "KEY_F2"
+    ],
+    "centerXRelative": 0.20618087,
+    "centerYRelative": 0.059747577,
+    "fullScreen": false,
+    "icon": "pack_rimdroid_default_speed_1.png",
+    "iconNoTint": false,
+    "isToggle": false,
+    "noOutline": false,
+    "scale": 0.5,
+    "sensitivity": 2.0,
+    "shape": "RECT",
+    "text": "BTN",
+    "type": "BUTTON"
+  },
+  {
+    "alpha": 28,
+    "bindings": [
+      "KEY_F3"
+    ],
+    "centerXRelative": 0.2799185,
+    "centerYRelative": 0.061545134,
+    "fullScreen": false,
+    "icon": "pack_rimdroid_default_speed_2.png",
+    "iconNoTint": false,
+    "isToggle": false,
+    "noOutline": false,
+    "scale": 0.5,
+    "sensitivity": 2.0,
+    "shape": "RECT",
+    "text": "BTN",
+    "type": "BUTTON"
+  },
+  {
+    "alpha": 28,
+    "bindings": [
+      "KEY_F4"
+    ],
+    "centerXRelative": 0.3530526,
+    "centerYRelative": 0.06375052,
+    "fullScreen": false,
+    "icon": "pack_rimdroid_default_speed_3.png",
+    "iconNoTint": false,
+    "isToggle": false,
+    "noOutline": false,
+    "scale": 0.5,
+    "sensitivity": 2.0,
+    "shape": "RECT",
+    "text": "BTN",
+    "type": "BUTTON"
   }
 ]

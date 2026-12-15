@@ -286,6 +286,9 @@ public class LauncherFragment extends Fragment {
         // Updating in place is for RimWorld 1.7 only (InstanceUpdater).
         pm.getMenu().findItem(R.id.action_instance_update)
                 .setVisible(com.kenshidroid.InstanceUpdater.canUpdate(new File(gi.getGamePath())));
+        // Safe start is RimWorld's (an empty data folder, the game's -savedatafolder): Kenshi's launch does not read it.
+        pm.getMenu().findItem(R.id.action_instance_safe_start)
+                .setVisible(!com.kenshidroid.game.KenshiEngine.isKenshi(gi));
         // Delete is destructive: its title in the theme's error red, as a warning.
         android.view.MenuItem del = pm.getMenu().findItem(R.id.action_instance_delete);
         android.text.SpannableString delTitle = new android.text.SpannableString(del.getTitle());

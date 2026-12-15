@@ -378,6 +378,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 android.system.Os.setenv("KENSHI_PATH", gamePath, true);
                 android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
                 args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality());
+                // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
+                // crash's backtrace stays for the report after the logcat buffer has moved on.
+                com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
+                        + ", MeitouClient " + String.join(" ", args));
             } else {
                 DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
                 // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.

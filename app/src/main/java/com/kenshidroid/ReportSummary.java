@@ -58,6 +58,8 @@ public final class ReportSummary {
                     "A mod's Harmony patch failed: the mod named next to it in Player.log is the first suspect."),
             new Rule("XML error|Error in Xml|XmlException",
                     "A mod has broken XML (defs or patches): Player.log names the file."),
+            new Rule("the game needs 1\\.3",
+                    "The phone's Vulkan driver is older than 1.3, which MeitouClient needs: Kenshi cannot run on it."),
             new Rule("Could not find think node",
                     "The save was made with another mod list (\"Could not find think node\"): usually harmless."),
     };
@@ -156,6 +158,7 @@ public final class ReportSummary {
     private static String kenshiLines(InstanceSettings s, File gamePath) {
         StringBuilder sb = new StringBuilder();
         sb.append("Engine   : MeitouClient on .NET\n");
+        sb.append("GPU      : ").append(kenshiGpu()).append('\n');
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
           .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()))
           .append(", FPS cap ").append(s.getFpsCap() > 0 ? String.valueOf(s.getFpsCap()) : "off").append('\n');
@@ -168,6 +171,55 @@ public final class ReportSummary {
         for (int i = 0; i < shown; i++) sb.append("           ").append(mods.get(i)).append('\n');
         if (mods.size() > shown) sb.append("           ... and ").append(mods.size() - shown).append(" more (data/mods.cfg)\n");
         return sb.toString();
+    }
+
+    /** MeitouClient's log of the latest runs (LogExporter.kenshiLatestRuns), or "" without one. */
+    private static String kenshiLog() {
+        File log = new File(RimDroidApplication.APP.getFilesDir(), "dotnet/meitou/log.txt");
+        if (!log.isFile()) return "";
+        try { return LogExporter.kenshiLatestRuns(log); } catch (IOException e) { return ""; }
+    }
+
+    /**
+     * The GPU as MeitouClient's latest run saw it: its "vulkan    <GPU>, driver <driver>" line and the Vulkan version
+     * there or on the next lines (Adreno puts its driver branch and the version three lines below).
+     */
+    private static String kenshiGpu() {
+        String text = kenshiLog();
+        int at = text.lastIndexOf("\nvulkan    ");
+        if (at < 0) return "unknown (no game run yet)";
+        int end = text.indexOf('\n', at + 1);
+        String line = text.substring(at + 1, end < 0 ? text.length() : end).substring("vulkan    ".length()).trim();
+        // The driver's own lines follow (Adreno: date, compiler, then "Driver Branch: (...), Vulkan x.y.z").
+        int next = end;
+        for (int i = 0; i < 4 && next >= 0; i++) next = text.indexOf('\n', next + 1);
+        String both = text.substring(at, next < 0 ? text.length() : next);
+        String gpu = line.contains(", driver ") ? line.substring(0, line.indexOf(", driver ")) : line;
+        java.util.regex.Matcher v = Pattern.compile("Vulkan (\\d+\\.\\d+(\\.\\d+)?)").matcher(both);
+        java.util.regex.Matcher d = Pattern.compile("Driver Branch: \\(([^)]*)\\)|, driver ([^,\\n]{1,60})").matcher(both);
+        String driver = null;
+        while (d.find()) driver = d.group(1) != null ? d.group(1) : d.group(2);
+        return gpu + (v.find() ? ", Vulkan " + v.group(1) : "") + (driver != null ? ", driver " + driver.trim() : "");
+    }
+
+    /** Active Kenshi mods with a .dll in their folder: RE_Kenshi plugins, whose code MeitouClient does not run. */
+    private static List<String> kenshiDllMods(File gamePath) {
+        List<String> out = new java.util.ArrayList<>();
+        for (String mod : com.kenshidroid.game.KenshiEngine.activeMods(gamePath)) {
+            File dir = new File(new File(gamePath, "mods"), mod);
+            if (hasDll(dir, 3)) out.add(mod);
+        }
+        return out;
+    }
+
+    private static boolean hasDll(File dir, int depth) {
+        File[] kids = dir.listFiles();
+        if (kids == null) return false;
+        for (File k : kids) {
+            if (k.isFile() && k.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".dll")) return true;
+            if (k.isDirectory() && depth > 0 && hasDll(k, depth - 1)) return true;
+        }
+        return false;
     }
 
     private static String readFirstLines(File f) {
@@ -226,7 +278,12 @@ public final class ReportSummary {
                     findings.add("DLC " + folder + " is active but not in the game folder (Data/" + folder
                             + "): add it to the instance or turn it off, or the world loads grey.");
             }
+            if (com.kenshidroid.game.KenshiEngine.isKenshi(gi))
+                for (String mod : kenshiDllMods(gamePath))
+                    findings.add("Mod " + mod + " is an RE_Kenshi plugin (it has a .dll): MeitouClient does not run its"
+                            + " code. Look for its \"[Meitou Client]\" port on the Workshop.");
             String text = logText(gi, gamePath);
+            if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) text += kenshiLog();
             for (Rule rule : LOG_RULES) if (rule.pattern.matcher(text).find()) findings.add(rule.finding);
         }
         if (findings.isEmpty()) return "Diagnosis: nothing known found\n";

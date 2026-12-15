@@ -219,8 +219,8 @@ public final class IconPacks {
 
     // ---- which icon a button gets ----------------------------------------------------------
 
-    // RimWorld 1.6's own default keys (Core KeyBindings.xml and MainButtons.xml hotkeys). A button
-    // bound to one of these gets the icon of that action.
+    // Kenshi's default keys. A button bound to one of these gets the icon of that action; any other
+    // icon of a pack (RimDroid's work, schedule, research and the like) is the player's to pick by hand.
     private static final Map<Binding, String> ACTIONS = new EnumMap<>(Binding.class);
 
     static {
@@ -232,27 +232,12 @@ public final class IconPacks {
         ACTIONS.put(Binding.KEY_ESCAPE, "menu");
         ACTIONS.put(Binding.KEY_SPACE, "pause");   // drawn as pause | play: Kenshi's Space toggles both
         ACTIONS.put(Binding.KEY_I, "inventory");   // Kenshi's inventory
-        ACTIONS.put(Binding.KEY_ENTER, "accept");
-        ACTIONS.put(Binding.KEY_1, "speed_1");
-        ACTIONS.put(Binding.KEY_2, "speed_2");
-        ACTIONS.put(Binding.KEY_3, "speed_3");
-        ACTIONS.put(Binding.KEY_4, "speed_4");
-        ACTIONS.put(Binding.KEY_TAB, "architect");
-        ACTIONS.put(Binding.KEY_F1, "work");
-        ACTIONS.put(Binding.KEY_F2, "schedule");
-        ACTIONS.put(Binding.KEY_F3, "assign");
-        ACTIONS.put(Binding.KEY_F4, "animals");
-        ACTIONS.put(Binding.KEY_F5, "wildlife");
-        ACTIONS.put(Binding.KEY_F6, "research");
-        ACTIONS.put(Binding.KEY_F7, "quests");
-        ACTIONS.put(Binding.KEY_F8, "world");
-        ACTIONS.put(Binding.KEY_F9, "history");
+        ACTIONS.put(Binding.KEY_F2, "speed_1");   // Kenshi: normal speed
+        ACTIONS.put(Binding.KEY_F3, "speed_2");   // Kenshi: fast
+        ACTIONS.put(Binding.KEY_F4, "speed_3");   // Kenshi: fastest
         ACTIONS.put(Binding.KEY_Q, "rotate_left");
         ACTIONS.put(Binding.KEY_E, "rotate_right");
         ACTIONS.put(Binding.KEY_LSHIFT, "queue");
-        ACTIONS.put(Binding.KEY_F, "forbid");
-        ACTIONS.put(Binding.KEY_COMMA, "prev_colonist");
-        ACTIONS.put(Binding.KEY_PERIOD, "next_colonist");
         ACTIONS.put(Binding.KEY_UP, "camera_up");
         ACTIONS.put(Binding.KEY_DOWN, "camera_down");
         ACTIONS.put(Binding.KEY_LEFT, "camera_left");
