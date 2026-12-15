@@ -52,28 +52,12 @@ public final class KenshiEngine {
         return new File(dir, "kenshi_x64.exe").length() == EXE_SIZE_1_0_68 ? "1.0.68" : "";
     }
 
-    /**
-     * The instance's texture setting (InstanceSettings' tiers, shown as Settings > Video's texture choice) as
-     * MeitouClient's own texture quality (--texture-quality: how many top mip levels every compressed texture drops
-     * as it loads, 0 = full resolution): no compression = full, low = half the side (a quarter of the memory),
-     * ultra low = a quarter of the side. MeitouClient lowers the resolution itself, so libvulkan.so's own shrink is
-     * off for Kenshi (ClrActivity).
-     */
-    public static int textureQuality(int texTier) {
-        switch (texTier) {
-            case com.kenshidroid.InstanceSettings.TEX_NONE: return 0;
-            case com.kenshidroid.InstanceSettings.TEX_ULTRA: return 2;
-            default: return 1;
-        }
-    }
+    /** MeitouClient's names of its texture levels (--texture-quality 0..4), for a report. */
+    private static final String[] TEXTURE_LEVELS = { "Maximum", "High", "Medium", "Low", "Fugly" };
 
-    /** The texture setting for a report: the resolution MeitouClient loads textures at. */
-    public static String textureQualityLabel(int texTier) {
-        switch (textureQuality(texTier)) {
-            case 0: return "full resolution";
-            case 1: return "half resolution";
-            default: return "quarter resolution";
-        }
+    /** The texture level for a report: MeitouClient's name of it. */
+    public static String textureQualityLabel(int level) {
+        return level >= 0 && level < TEXTURE_LEVELS.length ? TEXTURE_LEVELS[level] + " (" + level + ")" : String.valueOf(level);
     }
 
     /** Where mods go in an instance: Kenshi's "mods", RimWorld's "Mods". */

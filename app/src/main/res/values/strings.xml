@@ -550,7 +550,7 @@ In the cloud: %2$s
     <string name="transfer_controls">On-screen controls</string>
     <string name="transfer_controls_hint">The instance\'s controls layout as a .json. Icons are not included: on another phone the buttons show labels until an icon pack is applied there.</string>
     <string name="transfer_device">For the whole phone</string>
-    <string name="transfer_device_hint">The custom Vulkan driver and the button icon packs belong to the phone, not to an instance.</string>
+    <string name="transfer_device_hint">The button icon packs belong to the phone, not to an instance.</string>
     <string name="transfer_driver_button">Custom driver</string>
     <string name="transfer_icons_button">Icons</string>
     <string name="projects_title">Other projects</string>
@@ -610,4 +610,13 @@ In the cloud: %2$s
     <string name="instance_backup_done">Saved: %1$s</string>
     <string name="instance_backup_failed">The zip was not made: %1$s</string>
     <string name="instance_backup_keepalive">Packing a Kenshi instance into a zip</string>
+    <string name="kq_label">Texture quality</string>
+    <string name="kq_max">Maximum (full resolution)</string>
+    <string name="kq_high">High</string>
+    <string name="kq_medium">Medium</string>
+    <string name="kq_low">Low (recommended)</string>
+    <string name="kq_fugly">Lowest</string>
+    <string name="kq_hint">The texture level MeitouClient loads Kenshi at, as in the game\'s own graphics settings. Lower levels take less memory: Maximum may run a phone out of memory in big towns. Applies at the next start.</string>
+    <string name="editor_move_toolbar">Move this bar</string>
+    <string name="gog_no_kenshi">No Kenshi in this GOG account.</string>
 </resources>

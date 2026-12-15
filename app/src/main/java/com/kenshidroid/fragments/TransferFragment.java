@@ -170,7 +170,8 @@ public class TransferFragment extends Fragment {
 
     private void importData(Uri uri, GameInstance gi, String part) {
         final Context app = requireContext().getApplicationContext();
-        final File userDir = gi.getUserDataDir();
+        final File userDir = dataRoot(gi, part);
+        final String[] parts = dataParts(gi, part);
         new Thread(() -> {
             String msg;
             File cacheZip = new File(app.getCacheDir(), "import_data.zip");
@@ -181,7 +182,7 @@ public class TransferFragment extends Fragment {
                 int n;
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 out.close();
-                GameDataTransfer.Result r = GameDataTransfer.importZip(cacheZip, userDir, new String[]{part});
+                GameDataTransfer.Result r = GameDataTransfer.importZip(cacheZip, userDir, parts);
                 msg = r.ok() ? app.getString(R.string.transfer_imported, android.text.TextUtils.join(" + ", r.items), gi.getName())
                         : app.getString(R.string.transfer_import_failed, r.error);
             } catch (Exception e) {
@@ -248,11 +249,13 @@ public class TransferFragment extends Fragment {
                     out.write(json.getBytes(StandardCharsets.UTF_8));
                     msg = app.getString(R.string.controls_exported);
                 } else if (what == MODS) {
-                    int count = exportMods(new File(gi.getGamePath()), out);
+                    int count = com.kenshidroid.game.KenshiEngine.isKenshi(gi)
+                            ? exportKenshiMods(com.kenshidroid.game.KenshiEngine.modsFolder(gi), out)
+                            : exportMods(new File(gi.getGamePath()), out);
                     msg = app.getString(R.string.transfer_mods_exported, count);
                 } else {
                     String part = what == SAVES ? GameDataTransfer.SAVES : GameDataTransfer.CONFIG;
-                    GameDataTransfer.Result r = GameDataTransfer.export(gi.getUserDataDir(), out, new String[]{part});
+                    GameDataTransfer.Result r = GameDataTransfer.export(dataRoot(gi, part), out, dataParts(gi, part));
                     msg = r.ok() ? app.getString(R.string.transfer_exported, android.text.TextUtils.join(" + ", r.items),
                             (int) (r.bytes / 1024))
                             : app.getString(R.string.transfer_export_failed, r.error);
@@ -262,6 +265,39 @@ public class TransferFragment extends Fragment {
             }
             toastLater(msg);
         }, "transfer-export").start();
+    }
+
+    /**
+     * Kenshi's saves (MeitouClient's Meitou/save, one folder per save) and settings (the game's settings.cfg,
+     * MeitouClient's meitou.user.json and the mod list data/mods.cfg): where they are, and what of it goes in the
+     * zip. RimWorld's are the user data folder's Saves/ and Config/.
+     */
+    private static File dataRoot(GameInstance gi, String part) {
+        if (!com.kenshidroid.game.KenshiEngine.isKenshi(gi)) return gi.getUserDataDir();
+        File game = new File(gi.getGamePath());
+        return GameDataTransfer.SAVES.equals(part) ? new File(game, "Meitou") : game;
+    }
+
+    private static String[] dataParts(GameInstance gi, String part) {
+        if (!com.kenshidroid.game.KenshiEngine.isKenshi(gi)) return new String[]{part};
+        return GameDataTransfer.SAVES.equals(part) ? new String[]{"save"}
+                : new String[]{"settings.cfg", "Meitou/meitou.user.json", "data/mods.cfg"};
+    }
+
+    /**
+     * Every mod folder of a Kenshi instance's mods/, each under its own name in one zip: the mod installer finds
+     * each by its .mod file and takes the zip back whole, here or on another phone.
+     */
+    private static int exportKenshiMods(File mods, OutputStream raw) throws java.io.IOException {
+        int count = 0;
+        try (ZipOutputStream zip = new ZipOutputStream(new java.io.BufferedOutputStream(raw))) {
+            File[] dirs = mods.listFiles(File::isDirectory);
+            if (dirs != null) for (File d : dirs) {
+                addTree(zip, d, d.getName() + "/");
+                count++;
+            }
+        }
+        return count;
     }
 
     /**

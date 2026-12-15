@@ -527,7 +527,7 @@ En la nube: %2$s
     <string name="transfer_controls">Controles en pantalla</string>
     <string name="transfer_controls_hint">La disposición de controles de la instancia como .json. Los iconos no se incluyen: en otro teléfono los botones muestran texto hasta que se aplique allí un paquete de iconos.</string>
     <string name="transfer_device">Para todo el teléfono</string>
-    <string name="transfer_device_hint">El controlador Vulkan propio y los paquetes de iconos de botones son del teléfono, no de una instancia.</string>
+    <string name="transfer_device_hint">Los paquetes de iconos de botones son del teléfono, no de una instancia.</string>
     <string name="transfer_driver_button">Controlador propio</string>
     <string name="transfer_icons_button">Iconos</string>
     <string name="projects_title">Otros proyectos</string>
@@ -565,4 +565,5 @@ En la nube: %2$s
     <string name="mods_update_current_one">Este mod está al día.</string>
     <string name="mods_update_found">Actualizaciones para %1$d mod(s)</string>
     <string name="mods_update_download">Descargar</string>
+    <string name="gog_no_kenshi">No hay Kenshi en esta cuenta de GOG.</string>
 </resources>

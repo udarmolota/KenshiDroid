@@ -533,7 +533,7 @@
     <string name="transfer_controls">屏幕控制</string>
     <string name="transfer_controls_hint">该实例的控制布局（.json）。不含图标：在其他手机上，应用图标包之前按钮显示文字。</string>
     <string name="transfer_device">整部手机</string>
-    <string name="transfer_device_hint">自定义 Vulkan 驱动和按钮图标包属于手机，而不是某个实例。</string>
+    <string name="transfer_device_hint">按钮图标包属于手机，而不是某个实例。</string>
     <string name="transfer_driver_button">自定义驱动</string>
     <string name="transfer_icons_button">图标</string>
     <string name="projects_title">其他项目</string>
@@ -571,4 +571,5 @@
     <string name="mods_update_current_one">此模组已是最新版本。</string>
     <string name="mods_update_found">%1$d 个模组有更新</string>
     <string name="mods_update_download">下载</string>
+    <string name="gog_no_kenshi">此 GOG 账户中没有 Kenshi。</string>
 </resources>

@@ -23,14 +23,26 @@
          as little of it as possible (ported from ValDroid; was a full-width dark band). Explicit
          MaterialButton: this is a plain Activity, so a bare <Button> is not upgraded to one and the
          outlined style would draw as bare text. Bottom-centre, not top: the top row of on-screen
-         buttons lives up there, while the bottom centre of a layout is normally empty. -->
+         buttons lives up there, while the bottom centre of a layout is normally empty. The grip at its
+         start moves the whole row anywhere on the screen, off the buttons it would cover. -->
     <LinearLayout
+        android:id="@+id/editor_toolbar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="8dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/editor_toolbar_grip"
+            android:layout_width="32dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="3dp"
+            android:background="@drawable/editor_toggle_bg"
+            android:scaleType="center"
+            android:src="@drawable/editor_grip"
+            android:contentDescription="@string/editor_move_toolbar" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_add"

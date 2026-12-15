@@ -202,6 +202,18 @@ public class InstanceSettings {
         p.edit().putInt(pfx + "tex_tier", tier).apply();
     }
 
+    /**
+     * Kenshi: MeitouClient's texture level, 0 Maximum .. 4 Fugly (--texture-quality). 3 (Low) by default: what the
+     * --low-end preset the instance starts with chose before this setting existed.
+     */
+    public int getKenshiTexQuality() {
+        return Math.max(0, Math.min(4, p.getInt(pfx + "kenshi_tex_quality", 3)));
+    }
+
+    public void setKenshiTexQuality(int level) {
+        p.edit().putInt(pfx + "kenshi_tex_quality", Math.max(0, Math.min(4, level))).apply();
+    }
+
     // --- Text size, RimWorld 1.7: the game's text in percent (100 / 120 / 130 / 140), windows keep
     // their size. 120 by default: at 100 the text is hard to read on a phone. ---
     public static final int[] TEXT_SCALES = { 100, 120, 130, 140 };

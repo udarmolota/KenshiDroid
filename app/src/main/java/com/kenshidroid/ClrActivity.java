@@ -377,7 +377,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 if (!data.isDirectory()) data.mkdirs();
                 android.system.Os.setenv("KENSHI_PATH", gamePath, true);
                 android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
-                args = kenshiArgs(new File(gamePath), gi.settings().getTexTier());
+                args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality());
             } else {
                 DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
                 // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
@@ -400,10 +400,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     /**
      * MeitouClient's command line: the options in the instance's args.txt (one per line, # starts a comment), or the
      * low-end preset without that file (the game's default graphics lose the Vulkan device on the Adreno driver tried
-     * so far, and the preset runs), then the texture quality of the instance's texture setting
-     * (KenshiEngine.textureQuality), unless the options already choose one. Last, so it wins over the preset's own.
+     * so far, and the preset runs), then the instance's texture level (Settings: Texture quality, MeitouClient's
+     * 0..4), unless the options already choose one. Last, so it wins over the preset's own.
      */
-    private static String[] kenshiArgs(File game, int texTier) {
+    private static String[] kenshiArgs(File game, int texLevel) {
         List<String> args = new java.util.ArrayList<>();
         File file = new File(game, "args.txt");
         if (!file.isFile()) args.add("--low-end");
@@ -422,7 +422,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         for (String a : args) chosen |= a.endsWith("texture-quality");
         if (!chosen) {
             args.add("--texture-quality");
-            args.add(String.valueOf(com.kenshidroid.game.KenshiEngine.textureQuality(texTier)));
+            args.add(String.valueOf(texLevel));
         }
         return args.toArray(new String[0]);
     }

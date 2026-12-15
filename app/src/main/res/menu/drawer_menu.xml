@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 1) Set up an instance: add it, pick a GPU driver, install mods/DLC -->
+    <!-- 1) Set up an instance: add it, install mods. The custom GPU driver stays hidden: Kenshi renders on the
+         phone's own Vulkan driver. -->
     <group android:id="@+id/group_game" android:checkableBehavior="none">
         <item
             android:id="@+id/action_install_instance"
@@ -9,6 +10,7 @@
             android:title="@string/nav_new_instance" />
         <item
             android:id="@+id/action_custom_driver"
+            android:visible="false"
             android:icon="@drawable/mt_icon_settings"
             android:title="@string/nav_custom_driver" />
         <item

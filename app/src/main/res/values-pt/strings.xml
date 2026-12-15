@@ -529,7 +529,7 @@ Na nuvem: %2$s
     <string name="transfer_controls">Controles na tela</string>
     <string name="transfer_controls_hint">O layout de controles da instância como .json. Os ícones não vão junto: em outro celular os botões mostram texto até um pacote de ícones ser aplicado lá.</string>
     <string name="transfer_device">Para o celular todo</string>
-    <string name="transfer_device_hint">O driver Vulkan próprio e os pacotes de ícones dos botões são do celular, não de uma instância.</string>
+    <string name="transfer_device_hint">Os pacotes de ícones dos botões são do celular, não de uma instância.</string>
     <string name="transfer_driver_button">Driver próprio</string>
     <string name="transfer_icons_button">Ícones</string>
     <string name="projects_title">Outros projetos</string>
@@ -567,4 +567,5 @@ Na nuvem: %2$s
     <string name="mods_update_current_one">Este mod está atualizado.</string>
     <string name="mods_update_found">Atualizações para %1$d mod(s)</string>
     <string name="mods_update_download">Baixar</string>
+    <string name="gog_no_kenshi">Não há Kenshi nesta conta da GOG.</string>
 </resources>

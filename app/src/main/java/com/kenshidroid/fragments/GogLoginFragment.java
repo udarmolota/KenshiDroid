@@ -49,7 +49,7 @@ import java.util.List;
  * {@link GogDownloadQueue}, not to this screen, so leaving it and coming back loses nothing.
  */
 public class GogLoginFragment extends Fragment implements GogDownloadQueue.Listener {
-    private static final String TAG = "RimDroid/GOG";
+    private static final String TAG = "KenshiDroid/GOG";
 
     /**
      * How many products one scan will open. Titles are only knowable by opening each product (see
@@ -62,8 +62,7 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
      * shows the cards — and any download still running — straight away, instead of an empty list
      * and another round of requests.
      */
-    private static volatile List<GogLibrary.Product> lastScan;
-    private static volatile boolean lastScanFellBack;
+    private static volatile GogLibrary.Product lastScan;
 
     private WebView web;
     private ProgressBar progress;
@@ -153,10 +152,10 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
 
         if (GogAuth.isSignedIn()) {
             showSignedIn(true);
-            List<GogLibrary.Product> shown = lastScan;
+            GogLibrary.Product shown = lastScan;
             // Who is signed in is shown in the signed-in block; the status line is for notes only.
-            status.setText(shown != null && lastScanFellBack ? getString(R.string.gog_no_rimworld) : "");
-            if (shown != null) render(shown);
+            status.setText("");
+            if (shown != null) renderKenshi(shown);
             return;
         }
 
@@ -261,12 +260,11 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
     }
 
     /**
-     * List what the account owns that RimDroid can install.
+     * Look for Kenshi in the account.
      *
      * <p>GOG's owned-games endpoint returns bare ids, so a title is only knowable by opening each
      * product — one request per game, which is why the scan reports its progress and stops at
-     * {@link #SCAN_LIMIT}. Everything with a Linux installer is collected on the way through, so
-     * that an account with no RimWorld still has something to show rather than an empty screen.
+     * {@link #SCAN_LIMIT}. Other games are not listed: KenshiDroid installs only Kenshi.
      */
     private void probeLibrary() {
         progress.setVisibility(View.VISIBLE);
@@ -274,10 +272,8 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
         clearCards();
 
         new Thread(() -> {
-            List<GogLibrary.Product> rimworld = new ArrayList<>();
-            List<GogLibrary.Product> anyLinux = new ArrayList<>();
             Throwable error = null;
-            final GogLibrary.Product[] kenshi = new GogLibrary.Product[1];
+            GogLibrary.Product found = null;
             try {
                 List<Long> owned = GogLibrary.ownedIds();
                 int of = Math.min(owned.size(), SCAN_LIMIT);
@@ -288,30 +284,19 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
                     final int at = ++scanned;
                     onUi(() -> status.setText(getString(R.string.gog_scanning, at, of)));
 
-                    GogLibrary.Product p = GogLibrary.details(id);
                     // Kenshi has no Linux installer on GOG: it comes through GOG Galaxy's content system.
-                    if (p != null && isKenshi(p.title)) kenshi[0] = p;
-                    if (p == null || p.linuxInstallers().isEmpty()) continue;
-                    anyLinux.add(p);
-                    // A game's expansions come nested in its own details — a DLC's own product id
-                    // answers with [] (seen 2026-09-15: Prison Architect carried Gangs inside it) —
-                    // so matching the game brings them along.
-                    if (isRimWorld(p.title)) rimworld.add(p);
+                    GogLibrary.Product p = GogLibrary.details(id);
+                    if (p != null && isKenshi(p.title)) { found = p; break; }
                 }
             } catch (Throwable t) {
                 Log.e(TAG, "library scan failed", t);
                 error = t;
             }
 
-            final List<GogLibrary.Product> show = rimworld.isEmpty() ? anyLinux : rimworld;
-            final boolean fellBack = rimworld.isEmpty() && !anyLinux.isEmpty();
             final Throwable err = error;
-            if (err == null && !show.isEmpty()) {
-                lastScan = show;
-                lastScanFellBack = fellBack;
-            }
-            Log.i(TAG, "library scan: " + rimworld.size() + " rimworld, "
-                    + anyLinux.size() + " with a linux installer");
+            final GogLibrary.Product kenshi = found;
+            if (kenshi != null) lastScan = kenshi;
+            Log.i(TAG, "library scan: " + (kenshi != null ? "Kenshi found" : "no Kenshi"));
             onUi(() -> {
                 progress.setVisibility(View.GONE);
                 if (err != null) {
@@ -319,29 +304,11 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
                             String.valueOf(err.getMessage())));
                     return;
                 }
-                if (kenshi[0] != null) {
-                    status.setText("");
-                    renderKenshi(kenshi[0]);
-                    return;
-                }
-                if (show.isEmpty()) { status.setText(R.string.gog_nothing_linux); return; }
-                status.setText(fellBack ? getString(R.string.gog_no_rimworld) : "");
-                render(show);
+                if (kenshi == null) { status.setText(R.string.gog_no_kenshi); return; }
+                status.setText("");
+                renderKenshi(kenshi);
             });
         }, "rd-gog-probe").start();
-    }
-
-    /** Lay out the cards: each game, then its expansions indented beneath it. */
-    private void render(List<GogLibrary.Product> games) {
-        clearCards();
-        for (GogLibrary.Product game : games) {
-            for (GogLibrary.File f : oneLanguage(game.linuxInstallers()))
-                addCard(game, game.title, f, false);
-            for (GogLibrary.Product dlc : game.dlcs)
-                for (GogLibrary.File f : oneLanguage(dlc.linuxInstallers()))
-                    addCard(game, dlc.title, f, true);
-        }
-        refreshCards();
     }
 
     private void addCard(GogLibrary.Product game, String title, GogLibrary.File f, boolean dlc) {

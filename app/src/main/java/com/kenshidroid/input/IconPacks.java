@@ -230,7 +230,8 @@ public final class IconPacks {
         ACTIONS.put(Binding.SCROLL_UP, "zoom_in");
         ACTIONS.put(Binding.SCROLL_DOWN, "zoom_out");
         ACTIONS.put(Binding.KEY_ESCAPE, "menu");
-        ACTIONS.put(Binding.KEY_SPACE, "pause");
+        ACTIONS.put(Binding.KEY_SPACE, "pause");   // drawn as pause | play: Kenshi's Space toggles both
+        ACTIONS.put(Binding.KEY_I, "inventory");   // Kenshi's inventory
         ACTIONS.put(Binding.KEY_ENTER, "accept");
         ACTIONS.put(Binding.KEY_1, "speed_1");
         ACTIONS.put(Binding.KEY_2, "speed_2");
@@ -328,6 +329,26 @@ public final class IconPacks {
         }
         view.invalidate();
         return removed;
+    }
+
+    /** Icons a built-in pack gained after layouts were made with it: see {@link #fillNewIcons}. */
+    private static final java.util.Set<String> NEW_ICONS = java.util.Collections.singleton("inventory");
+
+    /**
+     * A layout on a built-in pack gets the icons the pack gained since it was made (the inventory bag, 2026-12-15),
+     * on buttons that still show their label; a button with a picture keeps it. True when a button changed.
+     */
+    public static boolean fillNewIcons(@NonNull Context context, @NonNull InputControlsView view) {
+        Pack pack = packInUse(context, view);
+        if (pack == null || !pack.builtIn) return false;
+        boolean changed = false;
+        for (ControlElement el : view.getElements()) {
+            if (!(el instanceof ButtonElement) || ((ButtonElement) el).getIcon() != null) continue;
+            String icon = actionFor(((ButtonElement) el).getBinding());
+            if (icon != null && NEW_ICONS.contains(icon) && pack.icons.contains(icon)
+                    && setIcon(context, pack, icon, (ButtonElement) el)) changed = true;
+        }
+        return changed;
     }
 
     /** Copies one pack icon into control_icons/ and shows it on the button. */

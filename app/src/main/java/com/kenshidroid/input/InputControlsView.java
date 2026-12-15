@@ -586,6 +586,7 @@ public class InputControlsView extends View {
         List<ControlElementDescription> list = (json != null) ? parse(json) : null;
         if (list == null || list.isEmpty()) list = readDefaultAsset();
         applyDescriptions(list);
+        if (IconPacks.fillNewIcons(getContext(), this) && instanceName != null) saveToPrefs();
     }
 
     public void loadDefault() {

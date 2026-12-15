@@ -37,6 +37,20 @@ public final class BuiltinControllerUiMod {
     /** Idempotent and safe to call from install, startup reconcile, and immediately before launch. */
     public static synchronized void install(Context context, File instanceDir) {
         if (context == null || instanceDir == null || !instanceDir.isDirectory()) return;
+        // Not for Kenshi: the mod is RimWorld's. Kenshi instances that got it before this check lose it (and the "Mods"
+        // folder it made, when empty: Kenshi's own mods are in "mods").
+        if (new File(instanceDir, "data/gamedata.base").isFile()) {
+            File stale = new File(instanceDir, "Mods/" + MOD_DIR);
+            if (stale.isDirectory()) {
+                deleteTree(stale);
+                File parent = stale.getParentFile();
+                String[] left = parent.list();
+                if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
+                    parent.delete();
+                Log.i(TAG, "Built-in controller mod removed from Kenshi instance " + instanceDir.getName());
+            }
+            return;
+        }
         // Not for RimWorld 1.7 (its own engine on .NET): the mod carries a .NET Framework build of
         // Lib.Harmony for 1.6, which there only collides with the Harmony mod's 1.7 build.
         if (new File(instanceDir, "RimWorld.runtimeconfig.json").isFile()) {

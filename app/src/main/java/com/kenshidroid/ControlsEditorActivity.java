@@ -84,6 +84,7 @@ public class ControlsEditorActivity extends Activity implements InputControlsVie
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         controls.setEditMode(true, this);
 
+        bindToolbarGrip();
         panel = findViewById(R.id.panel);
         panelContainer = findViewById(R.id.panel_container);
 
@@ -619,5 +620,52 @@ public class ControlsEditorActivity extends Activity implements InputControlsVie
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /**
+     * The toolbar's grip: dragging it moves the whole bar, kept on the screen, so it never has to sit over the
+     * buttons being placed. Where it was left is kept (controls_editor prefs) for the next time.
+     */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private void bindToolbarGrip() {
+        View bar = findViewById(R.id.editor_toolbar);
+        View grip = findViewById(R.id.editor_toolbar_grip);
+        android.content.SharedPreferences prefs = getSharedPreferences("controls_editor", MODE_PRIVATE);
+        bar.post(() -> {
+            bar.setTranslationX(prefs.getFloat("toolbar_tx", 0f));
+            bar.setTranslationY(prefs.getFloat("toolbar_ty", 0f));
+            clampToParent(bar);
+        });
+        final float[] start = new float[4];
+        grip.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    start[0] = e.getRawX(); start[1] = e.getRawY();
+                    start[2] = bar.getTranslationX(); start[3] = bar.getTranslationY();
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    bar.setTranslationX(start[2] + e.getRawX() - start[0]);
+                    bar.setTranslationY(start[3] + e.getRawY() - start[1]);
+                    clampToParent(bar);
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    prefs.edit().putFloat("toolbar_tx", bar.getTranslationX())
+                            .putFloat("toolbar_ty", bar.getTranslationY()).apply();
+                    return true;
+            }
+            return false;
+        });
+    }
+
+    /** Keeps a translated view inside its parent. */
+    private static void clampToParent(View v) {
+        View parent = (View) v.getParent();
+        if (parent == null || parent.getWidth() == 0) return;
+        float left = v.getLeft() + v.getTranslationX(), top = v.getTop() + v.getTranslationY();
+        float dx = Math.max(0, -left) - Math.max(0, left + v.getWidth() - parent.getWidth());
+        float dy = Math.max(0, -top) - Math.max(0, top + v.getHeight() - parent.getHeight());
+        v.setTranslationX(v.getTranslationX() + dx);
+        v.setTranslationY(v.getTranslationY() + dy);
     }
 }

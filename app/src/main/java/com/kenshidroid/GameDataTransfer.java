@@ -53,8 +53,9 @@ public final class GameDataTransfer {
             byte[] buf = new byte[1 << 16];
             for (String part : use) {
                 File dir = new File(userDir, part);
-                if (!dir.isDirectory()) continue;
-                zipDir(dir, part, zos, buf, r);
+                if (dir.isFile()) zipFile(dir, part, zos, buf, r);   // a single file (Kenshi's settings)
+                else if (dir.isDirectory()) zipDir(dir, part, zos, buf, r);
+                else continue;
                 r.items.add(part);
             }
             if (r.items.isEmpty()) r.error = "Nothing to export (no " + String.join("/", use) + " yet).";
@@ -62,6 +63,15 @@ public final class GameDataTransfer {
             r.error = msg(e);
         }
         return r;
+    }
+
+    private static void zipFile(File f, String name, ZipOutputStream zos, byte[] buf, Result r) throws IOException {
+        zos.putNextEntry(new ZipEntry(name));
+        try (InputStream in = new BufferedInputStream(new FileInputStream(f))) {
+            int n;
+            while ((n = in.read(buf)) > 0) { zos.write(buf, 0, n); r.bytes += n; }
+        }
+        zos.closeEntry();
     }
 
     private static void zipDir(File dir, String prefix, ZipOutputStream zos, byte[] buf, Result r)
@@ -105,8 +115,10 @@ public final class GameDataTransfer {
             ZipEntry e;
             while ((e = zis.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');
-                String top = name.contains("/") ? name.substring(0, name.indexOf('/')) : name;
-                if (!allow.contains(top)) { zis.closeEntry(); continue; }   // ignore anything outside the allowed parts
+                // The allowed part the entry is in or is: a top-level folder, or a path (Kenshi's settings files).
+                String top = null;
+                for (String part : allow) if (name.equals(part) || name.startsWith(part + "/")) top = part;
+                if (top == null) { zis.closeEntry(); continue; }   // ignore anything outside the allowed parts
 
                 File out = new File(userDir, name);
                 String oc = out.getCanonicalPath();
@@ -128,7 +140,7 @@ public final class GameDataTransfer {
                 zis.closeEntry();
             }
             r.items.addAll(parts);
-            if (parts.isEmpty()) r.error = "No Saves/Config found in this zip.";
+            if (parts.isEmpty()) r.error = "Nothing of " + String.join(", ", allow) + " in this zip.";
         } catch (IOException ex) {
             r.error = msg(ex);
         }

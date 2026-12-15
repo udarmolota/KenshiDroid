@@ -377,8 +377,10 @@ public class SettingsFragment extends Fragment {
 
         bindLanguage(view, engineInstance);
 
-        // Text size (RimWorld 1.7 only): 100 / 120 / 130 / 140 %. Takes effect on the next launch.
-        boolean waylith = engineInstance != null && com.kenshidroid.game.DotnetEngine.isWaylith(engineInstance);
+        // Text size (RimWorld 1.7 only): 100 / 120 / 130 / 140 %. Takes effect on the next launch. Not Kenshi's:
+        // MeitouClient does not read it.
+        boolean waylith = engineInstance != null && com.kenshidroid.game.DotnetEngine.isWaylith(engineInstance)
+                && !com.kenshidroid.game.KenshiEngine.isKenshi(engineInstance);
         view.findViewById(R.id.card_text_scale).setVisibility(waylith ? View.VISIBLE : View.GONE);
         Spinner spText = view.findViewById(R.id.sp_text_scale);
         final int[] textScales = com.kenshidroid.InstanceSettings.TEXT_SCALES;
@@ -461,6 +463,28 @@ public class SettingsFragment extends Fragment {
      * Game language (Kenshi only): the install's languages (KenshiLanguage), written to its settings.cfg.
      * Takes effect on the next launch.
      */
+    /**
+     * Kenshi's texture card: MeitouClient's five levels (InstanceSettings.getKenshiTexQuality) in place of the
+     * launcher's compression tiers, which only RimWorld reads.
+     */
+    private void bindKenshiTextures(View view, GameInstance gi) {
+        com.kenshidroid.InstanceSettings inst = gi.settings();
+        view.findViewById(R.id.rg_texq).setVisibility(View.GONE);
+        android.widget.RadioGroup group = view.findViewById(R.id.rg_texq_kenshi);
+        group.setVisibility(View.VISIBLE);
+        TextView hint = view.findViewById(R.id.tv_texq_hint);
+        hint.setText(R.string.kq_hint);
+        View card = view.findViewById(R.id.card_texq);
+        TextView header = card.findViewWithTag("texq_header");
+        if (header != null) header.setText(R.string.kq_label);
+        final int[] ids = { R.id.rb_kq_0, R.id.rb_kq_1, R.id.rb_kq_2, R.id.rb_kq_3, R.id.rb_kq_4 };
+        group.check(ids[inst.getKenshiTexQuality()]);
+        group.setOnCheckedChangeListener((g, checkedId) -> {
+            for (int level = 0; level < ids.length; level++)
+                if (ids[level] == checkedId) inst.setKenshiTexQuality(level);
+        });
+    }
+
     private void bindLanguage(View view, GameInstance gi) {
         boolean kenshi = gi != null && com.kenshidroid.game.KenshiEngine.isKenshi(gi);
         // Kenshi has no gamepad support in KenshiDroid yet: its mapping and the stick swap stay hidden.
@@ -468,10 +492,14 @@ public class SettingsFragment extends Fragment {
         // straight on the phone's own Vulkan driver, and its launch reads none of it. Dragging a finger is always
         // the left button there (a selection box), so the drag-to-pan switch has nothing to choose.
         if (kenshi) {
+            bindKenshiTextures(view, gi);
             view.findViewById(R.id.card_video).setVisibility(View.GONE);
             view.findViewById(R.id.sw_drag_pan).setVisibility(View.GONE);
             view.findViewById(R.id.btn_gamepad_mapper).setVisibility(View.GONE);
             view.findViewById(R.id.sw_swap_sticks).setVisibility(View.GONE);
+            // Compatibility mode sets box64's options: Kenshi runs on .NET, with no box64.
+            view.findViewById(R.id.sw_compat_mode).setVisibility(View.GONE);
+            view.findViewById(R.id.tv_compat_mode_hint).setVisibility(View.GONE);
         }
         view.findViewById(R.id.card_language).setVisibility(kenshi ? View.VISIBLE : View.GONE);
         if (!kenshi) return;

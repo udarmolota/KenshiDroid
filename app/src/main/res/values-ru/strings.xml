@@ -529,7 +529,7 @@
     <string name="transfer_controls">Экранное управление</string>
     <string name="transfer_controls_hint">Раскладка управления экземпляра в .json. Иконки не входят: на другом телефоне кнопки покажут подписи, пока там не применят пакет иконок.</string>
     <string name="transfer_device">Для всего телефона</string>
-    <string name="transfer_device_hint">Свой драйвер Vulkan и пакеты иконок кнопок относятся к телефону, а не к экземпляру.</string>
+    <string name="transfer_device_hint">Пакеты иконок кнопок относятся к телефону, а не к экземпляру.</string>
     <string name="transfer_driver_button">Свой драйвер</string>
     <string name="transfer_icons_button">Иконки</string>
     <string name="projects_title">Другие проекты</string>
@@ -588,4 +588,13 @@
     <string name="instance_backup_done">Сохранено: %1$s</string>
     <string name="instance_backup_failed">Zip не создан: %1$s</string>
     <string name="instance_backup_keepalive">Упаковка экземпляра Kenshi в zip</string>
+    <string name="kq_label">Качество текстур</string>
+    <string name="kq_max">Максимальное (полное разрешение)</string>
+    <string name="kq_high">Высокое</string>
+    <string name="kq_medium">Среднее</string>
+    <string name="kq_low">Низкое (рекомендуется)</string>
+    <string name="kq_fugly">Самое низкое</string>
+    <string name="kq_hint">Уровень текстур, с которым MeitouClient загружает Kenshi, как в графических настройках самой игры. Чем ниже уровень, тем меньше памяти: на максимальном в больших городах телефону может не хватить памяти. Применяется при следующем запуске.</string>
+    <string name="editor_move_toolbar">Передвинуть панель</string>
+    <string name="gog_no_kenshi">В этом аккаунте GOG нет Kenshi.</string>
 </resources>

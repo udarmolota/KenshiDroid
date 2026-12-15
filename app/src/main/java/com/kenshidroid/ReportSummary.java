@@ -157,7 +157,7 @@ public final class ReportSummary {
         StringBuilder sb = new StringBuilder();
         sb.append("Engine   : MeitouClient on .NET\n");
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
-          .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getTexTier()))
+          .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()))
           .append(", FPS cap ").append(s.getFpsCap() > 0 ? String.valueOf(s.getFpsCap()) : "off").append('\n');
         File args = new File(gamePath, "args.txt");
         sb.append("Options  : ").append(args.isFile() ? readFirstLines(args) : "--low-end (default)").append('\n');

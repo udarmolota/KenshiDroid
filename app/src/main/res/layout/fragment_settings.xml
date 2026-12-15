@@ -286,6 +286,7 @@
             style="@style/AppTheme.CardHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:tag="texq_header"
             android:text="@string/texq_label"
             android:layout_marginBottom="6dp" />
 
@@ -317,7 +318,43 @@
                 android:text="@string/texq_ultra" />
         </RadioGroup>
 
+        <!-- Kenshi: MeitouClient's own five texture levels (texture-quality 0..4), in place of the tiers above. -->
+        <RadioGroup
+            android:id="@+id/rg_texq_kenshi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp">
+            <RadioButton
+                android:id="@+id/rb_kq_0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/kq_max" />
+            <RadioButton
+                android:id="@+id/rb_kq_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/kq_high" />
+            <RadioButton
+                android:id="@+id/rb_kq_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/kq_medium" />
+            <RadioButton
+                android:id="@+id/rb_kq_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/kq_low" />
+            <RadioButton
+                android:id="@+id/rb_kq_4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/kq_fugly" />
+        </RadioGroup>
+
         <TextView
+            android:id="@+id/tv_texq_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/texq_hint"
@@ -657,6 +694,7 @@
               android:text="@string/compat_mode_label" />
 
           <TextView
+              android:id="@+id/tv_compat_mode_hint"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:layout_marginTop="2dp"
