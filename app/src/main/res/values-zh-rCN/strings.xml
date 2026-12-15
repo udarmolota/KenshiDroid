@@ -572,4 +572,5 @@
     <string name="mods_update_found">%1$d 个模组有更新</string>
     <string name="mods_update_download">下载</string>
     <string name="gog_no_kenshi">此 GOG 账户中没有 Kenshi。</string>
+    <string name="download_instance_name_title">新实例的名称</string>
 </resources>

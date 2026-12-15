@@ -35,15 +35,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:gravity="bottom"
         android:padding="12dp">
 
-        <!-- The name and version sit at the card's bottom edge, under the picture's sky; the buttons stay centred. -->
+        <!-- The name, the version and the buttons all sit at the card's bottom edge, under the picture's sky. -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_gravity="bottom"
             android:orientation="vertical">
 
             <TextView

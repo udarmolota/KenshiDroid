@@ -75,6 +75,11 @@ public final class GogGalaxyDownloader implements Runnable, Cancellable {
 
     public GogGalaxyDownloader backupZip(boolean on) { this.backupZip = on; return this; }
 
+    /** The name of the instance the download becomes (InstanceNameDialog); null for the first free default. */
+    private String instanceName;
+
+    public GogGalaxyDownloader instanceName(String name) { this.instanceName = name; return this; }
+
     private void progress(String m) {
         Log.i(TAG, m);
         if (listener != null) listener.onProgress(m);
@@ -410,7 +415,10 @@ public final class GogGalaxyDownloader implements Runnable, Cancellable {
 
     // ---- packing ------------------------------------------------------------------------------
 
-    /** The downloaded files become a new instance (the first free name "Kenshi", "Kenshi2", ...), by a rename. */
+    /**
+     * The downloaded files become a new instance by a rename: the name asked before the download, or the first free
+     * default ("Kenshi", "Kenshi2", ...) when none was given or an instance took that name meanwhile.
+     */
     private void pack(File work, String name, String version) {
         if (!new File(work, "data/gamedata.base").isFile()) {
             listener.onDone("Download finished, but it holds no Kenshi game files (data/gamedata.base).");
@@ -419,7 +427,8 @@ public final class GogGalaxyDownloader implements Runnable, Cancellable {
         for (File f : work.listFiles((d, n) -> n.startsWith(".kenshidroid_gog_complete_") || n.startsWith(".kenshidroid_gog_complete_")))
             //noinspection ResultOfMethodCallIgnored
             f.delete();
-        String instance = AppStorage.freeDefaultInstanceName();
+        String instance = instanceName != null && !AppStorage.requireSingleton().getInstanceDir(instanceName).exists()
+                ? instanceName : AppStorage.freeDefaultInstanceName();
         File dir = AppStorage.requireSingleton().getInstanceDir(instance);
         dir.getParentFile().mkdirs();
         if (!work.renameTo(dir)) {

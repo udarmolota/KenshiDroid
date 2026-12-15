@@ -215,6 +215,11 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
     public SteamDownloadSpike backupZip(boolean on) { this.backupZip = on; return this; }
 
+    /** Kenshi: the name of the instance the download becomes (InstanceNameDialog); null for the first free default. */
+    private String instanceName;
+
+    public SteamDownloadSpike instanceName(String name) { this.instanceName = name; return this; }
+
     /** {manifest, build id} of the 1.7 build known to work in RimDroid: from GitHub, else built in. */
     private long[] knownGood17() {
         java.net.HttpURLConnection conn = null;
@@ -974,7 +979,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         }
     }
 
-    /** The downloaded files become a new instance (the first free name "Kenshi", "Kenshi2", ...). */
+    /**
+     * The downloaded files become a new instance: the name asked before the download, or the first free default
+     * ("Kenshi", "Kenshi2", ...) when none was given or an instance took that name meanwhile.
+     */
     private void installKenshi(File work, int depot, long gid) {
         if (!new File(work, "data/gamedata.base").isFile()) {
             finish(null, "Download failed: no Kenshi game files in it.");
@@ -982,7 +990,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         }
         //noinspection ResultOfMethodCallIgnored
         new File(work, SteamDepotFetcher.doneListName(depot, gid)).delete();
-        String name = AppStorage.freeDefaultInstanceName();
+        String name = instanceName != null && !AppStorage.requireSingleton().getInstanceDir(instanceName).exists()
+                ? instanceName : AppStorage.freeDefaultInstanceName();
         File dir = AppStorage.requireSingleton().getInstanceDir(name);
         dir.getParentFile().mkdirs();
         if (!work.renameTo(dir)) {

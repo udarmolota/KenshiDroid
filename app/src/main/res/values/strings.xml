@@ -619,4 +619,5 @@ In the cloud: %2$s
     <string name="kq_hint">The texture level MeitouClient loads Kenshi at, as in the game\'s own graphics settings. Lower levels take less memory: Maximum may run a phone out of memory in big towns. Applies at the next start.</string>
     <string name="editor_move_toolbar">Move this bar</string>
     <string name="gog_no_kenshi">No Kenshi in this GOG account.</string>
+    <string name="download_instance_name_title">Name of the new instance</string>
 </resources>

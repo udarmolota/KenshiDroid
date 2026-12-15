@@ -185,7 +185,7 @@
                 android:id="@+id/cb_dl_backup_zip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="false" />
+                android:checked="true" />
 
             <Space
                 android:layout_width="match_parent"

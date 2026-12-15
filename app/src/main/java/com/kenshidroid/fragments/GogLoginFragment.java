@@ -436,11 +436,24 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
         b.setText(getString(R.string.gog_download_kenshi, game.title));
         android.widget.CheckBox backup = new android.widget.CheckBox(requireContext());
         backup.setText(getString(R.string.download_backup_zip, com.kenshidroid.InstanceBackup.freeSpace() >> 30));
+        backup.setChecked(true);   // on by default, as on the Steam screen
         b.setOnClickListener(v -> {
             if (backup.isChecked() && !com.kenshidroid.StorageAccess.hasAllFilesAccess()) {
                 com.kenshidroid.StorageAccess.requestAllFilesAccess(requireActivity());
                 return;
             }
+            // The name of the instance the download becomes is asked first.
+            com.kenshidroid.InstanceNameDialog.show(requireActivity(), name -> startKenshi(game, b, backup, name));
+        });
+        gameList.addView(b);
+        gameList.addView(backup);
+    }
+
+    /** Downloads Kenshi through GOG Galaxy into a new instance named {@code instanceName}. */
+    private void startKenshi(GogLibrary.Product game, android.widget.Button b, android.widget.CheckBox backup,
+                             String instanceName) {
+        if (!isAdded()) return;
+        {
             backup.setEnabled(false);
             b.setEnabled(false);
             progress.setVisibility(View.VISIBLE);
@@ -461,10 +474,8 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
                         backup.setEnabled(true);
                     });
                 }
-            }).backupZip(backup.isChecked()), "kd-gog-galaxy").start();
-        });
-        gameList.addView(b);
-        gameList.addView(backup);
+            }).backupZip(backup.isChecked()).instanceName(instanceName), "kd-gog-galaxy").start();
+        }
     }
 
     /**

@@ -568,4 +568,5 @@ Na nuvem: %2$s
     <string name="mods_update_found">Atualizações para %1$d mod(s)</string>
     <string name="mods_update_download">Baixar</string>
     <string name="gog_no_kenshi">Não há Kenshi nesta conta da GOG.</string>
+    <string name="download_instance_name_title">Nome da nova instância</string>
 </resources>

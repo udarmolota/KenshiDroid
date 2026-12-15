@@ -195,6 +195,12 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
     private void startGame() {
         if (SteamDownloadState.get().isDownloading()) return;
         if (!loginFilled()) return;
+        // Kenshi: the name of the instance the download becomes is asked first.
+        com.kenshidroid.InstanceNameDialog.show(requireActivity(), this::startGame);
+    }
+
+    private void startGame(String instanceName) {
+        if (!isAdded() || SteamDownloadState.get().isDownloading()) return;
 
         // Kenshi goes straight into the app's storage; only its zip copy needs the public /Download folder,
         // which takes All-files access on Android 11+.
@@ -221,7 +227,8 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
                 manifestId, cbUnstable.isChecked(), selectedVersion(), st).knownGoodBuild(
                         // Hidden since 1.7's release (the main branch is the tested build): off then.
                         cbKnownGood17.getVisibility() == View.VISIBLE && cbKnownGood17.isChecked())
-                .backupZip(backup);
+                .backupZip(backup)
+                .instanceName(instanceName);
         st.begin(appCtx, null);          // the instance (and its driver) comes later, from the zip
         st.setActive(dl);
         beginUi();
