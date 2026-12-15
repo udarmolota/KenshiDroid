@@ -11,7 +11,7 @@
     <string name="incomplete_game_msg">此实例无法启动——以下游戏文件缺失或不完整：\n\n%1$s\n\n通常是下载没有完成。请用同一个实例名称重新下载游戏，下载会从中断处继续。</string>
     <string name="delete_instance">删除实例</string>
     <string name="instance_shortcut">添加到主屏幕</string>
-    <string name="instance_shortcut_long">RimWorld — %1$s</string>
+    <string name="instance_shortcut_long">Kenshi — %1$s</string>
     <string name="instance_shortcut_unsupported">此桌面不允许应用添加快捷方式。</string>
     <string name="more_options">更多选项</string>
     <string name="delete_instance_confirm">删除实例“%1$s”及其全部文件？此操作无法撤销。</string>
@@ -106,7 +106,7 @@
     <string name="launcher_empty_quick_start">快速开始</string>
     <string name="launcher_empty_steam">从 Steam 下载</string>
     <string name="launcher_empty_gog">从 GOG 下载</string>
-    <string name="launcher_empty_guide">要开始游戏，先创建一个实例——也就是一份安装好的 RimWorld。用顶部的 + 添加你的游戏文件，或者用下面的按钮直接从 Steam 或 GOG 下载游戏。从 Steam 下载会自动创建实例；从 GOG 下载则用“创建实例”按钮。</string>
+    <string name="launcher_empty_guide">要开始游戏，请创建一个实例——一份已安装的 Kenshi。用顶部的 + 添加游戏文件（电脑上 Kenshi 文件夹的 ZIP），或直接从 Steam 或 GOG 下载游戏。下载完成后会自动成为实例，名称由你指定。</string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">KenshiDroid 的 X</string>
     <string name="link_reddit">KenshiDroid 的 Reddit</string>
@@ -114,7 +114,7 @@
     <string name="link_soon">即将推出</string>
     <string name="nav_label_donate">捐助</string>
     <!-- Cross-promo dialog for the sibling launcher. -->
-    <string name="zomdroid_dialog_message">Zomdroid 可以在 Android 上运行 Project Zomboid，方式和这个启动器运行 RimWorld 一样。同一作者，同一思路。\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
+    <string name="zomdroid_dialog_message">Zomdroid 在 Android 上运行 Project Zomboid，方式与本启动器运行 Kenshi 相同。同一作者，同样的思路。\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
     <string name="bug_report_subject">KENSHIDROID REPORT %1$s</string>
     <string name="bug_report_body">你好，我要报告一个新问题。\n\n描述：\n\n\n---\n%1$s</string>
     <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
@@ -373,7 +373,7 @@
     <string name="vk_compat_off">关闭</string>
     <string name="vk_compat_hint">如果画面在标志或菜单处卡住而游戏仍在运行，请开启。画面相同，只是 Unity 构建每一帧的方式不同。下次启动生效。</string>
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>– RimWorld 1.7.5026 可以运行</b>\n5013 及更新的版本又能启动了。1.7 上更多模组可用，包括 Adaptive Storage。\n\n<b>– 模组更新</b>\n模组界面：圆形箭头检查单个模组，顶部按钮一次检查全部。变绿 = 有更新。\n\n<b>– 1.6 单指建造</b>\n与 1.7 相同，用于原生引擎。\n\n<b>– 在游戏中移动按钮</b>\n按住眼睛按钮（V），拖动，再按住一次结束。新增：触控板和滚动条。\n\n<b>– 安全启动</b>\n实例卡片 → ⋮ → 安全启动：不加载你的模组运行游戏，用来区分启动器问题和模组问题。\n\n<i>更新前请备份存档：底部栏 → 导入 → 存档 → 导出。</i></string>
+    <string name="release_notes_body"><b>– 第一个测试版本</b>\nKenshi 通过 MeitouClient 在 Android 上运行，使用你自己的游戏副本。可能还有不完善之处，请告诉我们在你的手机上运行得如何。\n\n<b>– 获取游戏</b>\n在应用内从 Steam 或 GOG 下载，或用 + 导入电脑上 Kenshi 文件夹的 ZIP。\n\n<b>– 操作</b>\n点按即点击，长按打开命令菜单（菜单会保持打开：点一个命令）。在按键布局编辑器里修改按钮。\n\n<b>– 手机性能较弱？</b>\n在实例设置中降低纹理质量：这最能节省内存。\n\n<b>– 出了问题？</b>\n侧边菜单 → 报告问题，在问题发生后立即操作。</string>
     <string name="nav_mods">模组</string>
     <string name="mods_active">已启用（%1$d）— 按加载顺序</string>
     <string name="mods_inactive">未启用（%1$d）</string>
@@ -573,4 +573,33 @@
     <string name="mods_update_download">下载</string>
     <string name="gog_no_kenshi">此 GOG 账户中没有 Kenshi。</string>
     <string name="download_instance_name_title">新实例的名称</string>
+    <string name="kq_label">纹理质量</string>
+    <string name="kq_max">最高（完整分辨率）</string>
+    <string name="kq_high">高</string>
+    <string name="kq_medium">中</string>
+    <string name="kq_low">低（推荐）</string>
+    <string name="kq_fugly">最低</string>
+    <string name="kq_hint">MeitouClient 加载 Kenshi 时使用的纹理级别，与游戏自身图形设置中的相同。级别越低占用内存越少：在“最高”下，大城市中手机可能内存不足。下次启动时生效。</string>
+    <string name="download_backup_zip">同时在 Download/KenshiDroid 中保留一份 ZIP 副本，以便无需重新下载即可再次创建实例（约多占 12 GB；剩余 %1$d GB）</string>
+    <string name="editor_move_toolbar">移动此工具栏</string>
+    <string name="gog_download_kenshi">将 %1$s 下载到新实例</string>
+    <string name="instance_backup_confirm">将实例“%1$s”打包为 Download/KenshiDroid 中的 ZIP？约需 %2$d MB，剩余 %3$d MB。之后可以用 + 从该 ZIP 再次创建实例。</string>
+    <string name="instance_backup_done">已保存：%1$s</string>
+    <string name="instance_backup_failed">未能创建 ZIP：%1$s</string>
+    <string name="instance_backup_keepalive">正在将 Kenshi 实例打包为 ZIP</string>
+    <string name="instance_backup_no_space">空间不足：ZIP 约需 %1$d MB，仅剩 %2$d MB。</string>
+    <string name="instance_backup_packing">正在打包“%1$s”…</string>
+    <string name="instance_backup_zip">保存为 ZIP</string>
+    <string name="kenshi_mods_add">添加模组（ZIP）</string>
+    <string name="kenshi_mods_delete">从实例中删除此模组？</string>
+    <string name="kenshi_mods_delete_workshop">从实例中删除此创意工坊模组？重新下载即可恢复。</string>
+    <string name="kenshi_mods_disabled">已停用（%1$d）</string>
+    <string name="kenshi_mods_enabled">已启用（%1$d）</string>
+    <string name="kenshi_mods_hint">已启用的模组从上到下加载：两个模组修改同一内容时，靠下的生效。更改会立即保存，并在下次启动游戏时生效。</string>
+    <string name="kenshi_mods_missing">未安装</string>
+    <string name="kenshi_mods_no_instance">还没有 Kenshi 实例。请先创建一个。</string>
+    <string name="kenshi_mods_none">此实例中没有模组。添加一个 ZIP，或从 Steam 创意工坊获取模组。</string>
+    <string name="kenshi_mods_workshop">Steam 创意工坊</string>
+    <string name="language_hint">来自你的 Kenshi 副本中游戏自带的翻译。下次启动游戏时生效。</string>
+    <string name="language_label">游戏语言</string>
 </resources>

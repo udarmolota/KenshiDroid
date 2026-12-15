@@ -10,7 +10,7 @@
     <string name="incomplete_game_msg">Этот инстанс не запустится — эти файлы игры отсутствуют или повреждены:\n\n%1$s\n\nОбычно это значит, что загрузка не завершилась. Скачайте игру заново с ТЕМ ЖЕ именем инстанса — загрузка продолжится с места остановки.</string>
     <string name="delete_instance">Удалить инстанс</string>
     <string name="instance_shortcut">Добавить на рабочий стол</string>
-    <string name="instance_shortcut_long">RimWorld — %1$s</string>
+    <string name="instance_shortcut_long">Kenshi — %1$s</string>
     <string name="instance_shortcut_unsupported">Этот рабочий стол не разрешает приложениям добавлять ярлыки.</string>
     <string name="more_options">Ещё</string>
     <string name="delete_instance_confirm">Удалить инстанс \"%1$s\" и все его файлы? Это нельзя отменить.</string>
@@ -113,13 +113,13 @@
     <string name="launcher_empty_quick_start">Быстрый старт</string>
     <string name="launcher_empty_steam">Скачать из Steam</string>
     <string name="launcher_empty_gog">Скачать из GOG</string>
-    <string name="launcher_empty_guide">Чтобы начать играть, создайте инстанс — установленную копию RimWorld. Добавьте в лаунчер файлы игры кнопкой + вверху или скачайте игру прямо из Steam или GOG кнопками ниже. Из Steam инстанс создастся сам, из GOG — кнопкой «Создать инстанс».</string>
+    <string name="launcher_empty_guide">Чтобы начать играть, создайте экземпляр — установленную копию Kenshi. Добавьте файлы игры кнопкой + вверху (zip папки Kenshi с ПК) или скачайте игру прямо из Steam или GOG. Скачанная игра сама станет экземпляром с тем именем, которое вы укажете.</string>
     <string name="link_x">KenshiDroid в X</string>
     <string name="link_reddit">KenshiDroid на Reddit</string>
     <string name="link_support">Поддержать разработчика</string>
     <string name="link_soon">Скоро</string>
     <string name="nav_label_donate">Донат</string>
-    <string name="zomdroid_dialog_message">Zomdroid запускает Project Zomboid на Android — так же, как этот лаунчер запускает RimWorld. Тот же автор, тот же подход.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
+    <string name="zomdroid_dialog_message">Zomdroid запускает Project Zomboid на Android — так же, как этот лаунчер запускает Kenshi. Тот же автор, тот же подход.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
     <string name="bug_report_subject">KENSHIDROID REPORT %1$s</string>
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <string name="donate_title">Поддержать разработку</string>
@@ -369,7 +369,7 @@
     <string name="vk_compat_off">Выключено</string>
     <string name="vk_compat_hint">Включи, если картинка замирает на логотипе или в меню, а игра при этом продолжает работать. Картинка та же, Unity иначе собирает каждый кадр. Действует со следующего запуска.</string>
     <string name="release_notes_title">Что нового в v%1$s</string>
-    <string name="release_notes_body"><b>– Работает RimWorld 1.7.5026</b>\nСборки 5013 и новее снова запускаются. На 1.7 работает больше модов, в том числе Adaptive Storage.\n\n<b>– Обновления модов</b>\nЭкран модов: круглые стрелки проверяют мод, кнопка вверху — все сразу. Зелёная — обновление готово.\n\n<b>– Стройка одним пальцем на 1.6</b>\nКак на 1.7, на нативном движке.\n\n<b>– Кнопки двигаются прямо в игре</b>\nПодержите кнопку с глазом (V), перетащите, подержите ещё раз. Новое: тачпад и полоса прокрутки.\n\n<b>– Безопасный запуск</b>\nКарточка инстанса → ⋮ → Безопасный запуск: игра без ваших модов, чтобы отличить проблемы лаунчера от проблем модов.\n\n<i>Перед обновлением сделайте копию сохранений: нижнее меню → Импорт → Сохранения → Экспорт.</i></string>
+    <string name="release_notes_body"><b>– Первая тестовая версия</b>\nKenshi работает на Android через MeitouClient, на вашей собственной копии игры. Возможны шероховатости — расскажите, как игра идёт на вашем телефоне.\n\n<b>– Как получить игру</b>\nСкачайте её из Steam или GOG прямо в приложении или добавьте кнопкой + zip папки Kenshi с ПК.\n\n<b>– Управление</b>\nТап — клик, долгое нажатие — меню приказов (оно остаётся открытым: нажмите на приказ). Кнопки меняются в редакторе раскладки.\n\n<b>– Слабый телефон?</b>\nСнизьте «Качество текстур» в настройках экземпляра: это больше всего экономит память.\n\n<b>– Что-то пошло не так?</b>\nБоковое меню → «Сообщить об ошибке», сразу после проблемы.</string>
     <string name="nav_mods">Моды</string>
     <string name="mods_active">Включённые (%1$d) — в порядке загрузки</string>
     <string name="mods_inactive">Выключенные (%1$d)</string>

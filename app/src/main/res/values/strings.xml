@@ -11,7 +11,7 @@
     <string name="incomplete_game_msg">This instance can\'t start — these game files are missing or incomplete:\n\n%1$s\n\nThis usually means a download didn\'t finish. Download the game again using the SAME instance name and it will continue where it stopped.</string>
     <string name="delete_instance">Delete instance</string>
     <string name="instance_shortcut">Add to home screen</string>
-    <string name="instance_shortcut_long">RimWorld — %1$s</string>
+    <string name="instance_shortcut_long">Kenshi — %1$s</string>
     <string name="instance_shortcut_unsupported">This launcher does not allow apps to add shortcuts.</string>
     <string name="more_options">More options</string>
     <string name="delete_instance_confirm">Delete instance \"%1$s\" and all its files? This cannot be undone.</string>
@@ -114,12 +114,12 @@ In the cloud: %2$s
     <string name="launcher_empty_quick_start">Quick start</string>
     <string name="launcher_empty_steam">Download from Steam</string>
     <string name="launcher_empty_gog">Download from GOG</string>
-    <string name="launcher_empty_guide">To start playing, create an instance — an installed copy of RimWorld. Add your game files with the + at the top, or download the game straight from Steam or GOG with the buttons below. From Steam the instance is created by itself; from GOG, with the “Create an instance” button.</string>
+    <string name="launcher_empty_guide">To start playing, create an instance — an installed copy of Kenshi. Add your game files with the + at the top (a ZIP of your PC Kenshi folder), or download the game straight from Steam or GOG. The download becomes an instance by itself, under the name you give it.</string>
     <!-- "What's new" dialog, shown once per version (LauncherFragment.maybeShowReleaseNotes). English
          only, like the release notes it is cut from. Read with getText, so <b>/<i> are kept; keep it on
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in v%1$s</string>
-    <string name="release_notes_body"><b>– RimWorld 1.7.5026 works</b>\nBuilds 5013 and newer start again. More 1.7 mods work, Adaptive Storage too.\n\n<b>– Mod updates</b>\nMods screen: tap the round arrows to check a mod, or the top button to check them all. Green = update ready.\n\n<b>– Build with one finger on 1.6</b>\nSame as on 1.7, on the native engine.\n\n<b>– Move buttons in the game</b>\nHold the eye button (V), drag, hold it again. New: a touchpad and a scroll bar.\n\n<b>– Safe start</b>\nInstance card → ⋮ → Safe start: the game without your mods, to tell launcher problems from mod problems.\n\n<i>Before updating, back up your saves: bottom bar → Import → Saves → Export.</i></string>
+    <string name="release_notes_body"><b>– The first test release</b>\nKenshi runs on Android through MeitouClient, on your own copy of the game. Expect rough edges, and tell us how it runs on your phone.\n\n<b>– Get the game</b>\nDownload it from Steam or GOG inside the app, or import a ZIP of your PC Kenshi folder with the +.\n\n<b>– Controls</b>\nTap to click, long press for the orders menu (it stays open: tap an order). Change the buttons in the layout editor.\n\n<b>– Weaker phone?</b>\nLower Texture quality in the instance settings: it saves the most memory.\n\n<b>– Something went wrong?</b>\nSide menu → Report a bug, right after it happens.</string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">KenshiDroid on X</string>
     <string name="link_reddit">KenshiDroid on Reddit</string>
@@ -132,7 +132,7 @@ In the cloud: %2$s
     <string name="nav_label_donate">Donate</string>
     <string name="nav_label_zomdroid" translatable="false">Zomdroid</string>
     <!-- Cross-promo dialog for the sibling launcher. -->
-    <string name="zomdroid_dialog_message">Zomdroid runs Project Zomboid on Android, the same way this launcher runs RimWorld. Same author, same approach.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
+    <string name="zomdroid_dialog_message">Zomdroid runs Project Zomboid on Android, the same way this launcher runs Kenshi. Same author, same approach.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
     <string name="zomdroid_url" translatable="false">https://github.com/udarmolota/Zomdroid/releases</string>
     <!-- Bug report email. Number = the tap date as ddMMyyyy, filled at runtime. -->
     <string name="bug_report_email" translatable="false">210478@mail.ru</string>
@@ -144,7 +144,7 @@ In the cloud: %2$s
     <!-- External links. url_x carries what url_reddit used to. -->
     <string name="url_github_releases" translatable="false">https://github.com/udarmolota/KenshiDroid/releases</string>
     <string name="url_x" translatable="false">https://x.com/kenshidroid</string>
-    <string name="url_reddit_sub" translatable="false">https://www.reddit.com/r/rimdroid/</string>
+    <string name="url_reddit_sub" translatable="false">https://www.reddit.com/r/UdarMolotaDev/</string>
     <string name="on_screen_controls">On-screen controls</string>
     <string name="edit_controls">Edit on-screen controls</string>
     <string name="editor_bg_set">Background</string>
