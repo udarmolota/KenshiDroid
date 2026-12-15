@@ -314,7 +314,7 @@ public class LauncherActivity extends AppCompatActivity {
         final GameInstance instance = currentInstance();
         if (instance == null) { toast("Create a game instance first, then import mods."); return; }
 
-        final File modsDir = new File(instance.getGamePath(), "Mods");
+        final File modsDir = com.kenshidroid.game.KenshiEngine.modsFolder(instance);
         final String fallback = guessZipName(uri);
         toast("Importing mods…");
 

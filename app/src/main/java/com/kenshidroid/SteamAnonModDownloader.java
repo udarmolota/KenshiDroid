@@ -774,8 +774,8 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             if (f.isDirectory()) {
                 if (new File(f, "About/About.xml").exists()) return true;
                 if (containsAboutXml(f)) return true;
-            } else if (f.getName().equalsIgnoreCase("About.xml")) {
-                return true;
+            } else if (f.getName().equalsIgnoreCase("About.xml") || f.getName().endsWith(".mod")) {
+                return true;   // a RimWorld mod, or a Kenshi one (its <Name>.mod file)
             }
         }
         return false;

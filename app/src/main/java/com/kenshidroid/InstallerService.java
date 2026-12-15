@@ -250,6 +250,11 @@ public class InstallerService extends Service {
         //      installers. Extracted by GogInstallerExtractor (strips the data/noarch/game/ prefix,
         //      merges DLC into Data/), yielding RimWorldLinux at the instance root directly.
         //  (2) our normal RimWorld .zip: RimWorldLinux somewhere inside → extract + re-root.
+        if (zipContainsEntry(zipFile, KENSHI_MARKER)) {
+            installKenshi(zipFile, instanceDir);
+            broadcastDone(true, "Instance '" + instanceName + "' installed (Kenshi)");
+            return;
+        }
         boolean gog = GogInstallerExtractor.looksLikeGogBundle(zipFile);
         if (gog) {
             broadcastProgress("Extracting GOG installer(s)...");
@@ -464,6 +469,35 @@ public class InstallerService extends Service {
     /** The file that marks a RimWorld 1.7 (Waylith / .NET) build, which has no RimWorldLinux. */
     private static final String WAYLITH_MARKER = "RimWorld.runtimeconfig.json";
 
+    /** Kenshi's data file every copy has, in its data/ folder (MeitouClient's own test for an install). */
+    private static final String KENSHI_MARKER = "gamedata.base";
+
+    /**
+     * A zip of a Kenshi folder (the PC install, or what Steam or GOG put down): extracted, and the folder holding
+     * data/gamedata.base lifted to the instance's top, whatever folders wrap it. Nothing of RimWorld's set-up runs.
+     */
+    private void installKenshi(File zipFile, File instanceDir) throws Exception {
+        instanceDir.mkdirs();
+        broadcastProgress("Extracting Kenshi...");
+        extractZip(zipFile, instanceDir);
+        File base = new File(instanceDir, "data/" + KENSHI_MARKER);
+        if (!base.isFile()) {
+            File found = findFile(instanceDir, KENSHI_MARKER);
+            File gameRoot = found == null || found.getParentFile() == null ? null : found.getParentFile().getParentFile();
+            if (gameRoot == null) {
+                deleteDir(instanceDir);
+                throw new Exception("data/gamedata.base not found after extraction: nothing was installed.");
+            }
+            if (!gameRoot.equals(instanceDir)) {
+                broadcastProgress("Flattening directory structure...");
+                reRoot(gameRoot, instanceDir);
+            }
+        }
+        com.kenshidroid.game.GameInstance gi = new com.kenshidroid.game.GameInstance(instanceDir.getName());
+        java.util.List<String> missing = gi.missingCoreFiles();
+        if (!missing.isEmpty()) broadcastProgress("Warning: missing " + missing + " (copy them from your PC install).");
+    }
+
     private boolean zipContainsEntry(File zipFile, String fileName) throws IOException {
         try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(zipFile)) {
             java.util.Enumeration<? extends ZipEntry> en = zf.entries();
@@ -591,7 +625,7 @@ public class InstallerService extends Service {
 
     private void updateNotification(int percent) {
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("RimDroid")
+                .setContentTitle("KenshiDroid")
                 .setContentText("Installing... " + percent + "%")
                 .setSmallIcon(android.R.drawable.ic_popup_sync)
                 .setOngoing(true)
@@ -603,7 +637,7 @@ public class InstallerService extends Service {
 
     private Notification buildNotification(String text) {
         return new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("RimDroid")
+                .setContentTitle("KenshiDroid")
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.ic_popup_sync)
                 .setOngoing(true)

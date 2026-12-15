@@ -45,6 +45,7 @@
                 android:text="@string/download_tab_game" />
 
             <com.google.android.material.button.MaterialButton
+                android:visibility="gone"
                 android:id="@+id/btn_type_dlc"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
@@ -96,12 +97,14 @@
             <!-- Shared game-version selector: applies to BOTH the game download and the DLC
                  download (a 1.6 base + 1.7 DLC, or vice-versa, would version-mismatch). -->
             <TextView
+                android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/download_version_label"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
             <RadioGroup
+                android:visibility="gone"
                 android:id="@+id/rg_dl_version"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -121,22 +124,22 @@
             </RadioGroup>
             <!-- Where 1.7 comes from (shown while 1.7 is picked). -->
             <TextView
+                android:visibility="gone"
                 android:id="@+id/tv_dl_17_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/download_version_17_note"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                android:layout_marginTop="4dp"
-                android:visibility="gone" />
+                android:layout_marginTop="4dp" />
             <!-- On: the latest 1.7 build known to work in RimDroid; off: Steam's newest. Never shown since
                  1.7 left beta (2026-12-03): DownloadFragment no longer reveals it, so it stays off. -->
             <CheckBox
+                android:visibility="gone"
                 android:id="@+id/cb_dl_17_known_good"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/download_17_known_good"
-                android:checked="true"
-                android:visibility="gone" />
+                android:checked="true" />
         </LinearLayout>
 
         <!-- ============ GAME ============ -->
@@ -148,6 +151,7 @@
 
             <!-- Game-version note: only relevant to the game download. -->
             <TextView
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/download_version_note"
@@ -155,6 +159,7 @@
                 android:layout_marginBottom="12dp" />
 
             <com.google.android.material.textfield.TextInputLayout
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/download_manifest_hint"
@@ -169,11 +174,18 @@
             <!-- The manifest's branch: Steam serves a build only for the branch it is on. Shown
                  once a manifest number is entered; any version. -->
             <CheckBox
+                android:visibility="gone"
                 android:id="@+id/cb_dl_unstable"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/download_unstable"
-                android:visibility="gone" />
+                android:text="@string/download_unstable" />
+
+            <!-- Kenshi: also keep the game as a zip in /Download/KenshiDroid, to make an instance from later. -->
+            <CheckBox
+                android:id="@+id/cb_dl_backup_zip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="false" />
 
             <Space
                 android:layout_width="match_parent"

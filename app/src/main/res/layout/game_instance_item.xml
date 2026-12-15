@@ -12,7 +12,7 @@
          card would let the picture decide the height. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="104dp">
+        android:layout_height="160dp">
 
     <!-- The instance picture as a slightly see-through background: the card's surface shows through,
          so the picture stays calm in both the light and the dark theme. Its top edge is the card's top

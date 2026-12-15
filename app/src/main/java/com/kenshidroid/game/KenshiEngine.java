@@ -52,6 +52,40 @@ public final class KenshiEngine {
         return new File(dir, "kenshi_x64.exe").length() == EXE_SIZE_1_0_68 ? "1.0.68" : "";
     }
 
+    /**
+     * The instance's texture setting (InstanceSettings' tiers, shown as Settings > Video's texture choice) as
+     * MeitouClient's own texture quality (--texture-quality: how many top mip levels every compressed texture drops
+     * as it loads, 0 = full resolution): no compression = full, low = half the side (a quarter of the memory),
+     * ultra low = a quarter of the side. MeitouClient lowers the resolution itself, so libvulkan.so's own shrink is
+     * off for Kenshi (ClrActivity).
+     */
+    public static int textureQuality(int texTier) {
+        switch (texTier) {
+            case com.kenshidroid.InstanceSettings.TEX_NONE: return 0;
+            case com.kenshidroid.InstanceSettings.TEX_ULTRA: return 2;
+            default: return 1;
+        }
+    }
+
+    /** The texture setting for a report: the resolution MeitouClient loads textures at. */
+    public static String textureQualityLabel(int texTier) {
+        switch (textureQuality(texTier)) {
+            case 0: return "full resolution";
+            case 1: return "half resolution";
+            default: return "quarter resolution";
+        }
+    }
+
+    /** Where mods go in an instance: Kenshi's "mods", RimWorld's "Mods". */
+    public static File modsFolder(GameInstance gi) {
+        return new File(gi.getGamePath(), isKenshi(gi) ? "mods" : "Mods");
+    }
+
+    /** The mods data/mods.cfg enables, in load order (KenshiMods.enabled). */
+    public static java.util.List<String> activeMods(File game) {
+        return KenshiMods.enabled(game);
+    }
+
     /** MeitouClient's assemblies, copied out of the APK once per APK install. */
     public static File meitouDir(Context context) throws IOException {
         return DotnetEngine.extracted(context, MEITOU_ASSETS).getCanonicalFile();
@@ -116,13 +150,17 @@ public final class KenshiEngine {
     }
 
     /**
-     * Silk.NET loads its native libraries itself, by the names desktop Linux has (it does not know it is on
-     * Android here), looking next to the assemblies too: links under those names to the app's libraries.
-     * libglfw.so is our GLFW (glfw_android.c), libvulkan.so our wrapper around the system loader.
+     * Silk.NET loads its native libraries itself, looking next to the assemblies first, under the names of the
+     * platform it takes this for (Linux: libglfw.so.3, libvulkan.so.1; Android: libvulkan.so): links under
+     * those names to the app's libraries. libglfw.so is our GLFW (glfw_android.c), libvulkan.so our wrapper
+     * around the system loader (vulkan_wrapper.c: the FPS counter, BC re-encoding for GPUs without BC).
+     * Without a file named libvulkan.so here, Silk.NET's Android name went to the linker, which answers with
+     * the system's libvulkan.so, a public library: the wrapper was never loaded.
      */
     private static final String[][] DESKTOP_NAMES = {
             { "libglfw.so.3", "libglfw.so" },
             { "libvulkan.so.1", "libvulkan.so" },
+            { "libvulkan.so", "libvulkan.so" },
             { "libopenal.so.1", "libopenal.so" },
     };
 

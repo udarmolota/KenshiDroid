@@ -298,11 +298,95 @@ public class LauncherFragment extends Fragment {
             if (id == R.id.action_instance_storage)  { openInstanceStorage(gi); return true; }
             if (id == R.id.action_instance_update)   { openUpdate(gi); return true; }
             if (id == R.id.action_instance_shortcut) { InstanceShortcuts.pin(requireContext(), gi); return true; }
+            if (id == R.id.action_instance_backup)   { backupInstance(gi); return true; }
             if (id == R.id.action_instance_safe_start) { confirmSafeStart(gi); return true; }
             if (id == R.id.action_instance_delete)   { confirmDeleteInstance(gi); return true; }
             return false;
         });
         pm.show();
+    }
+
+    // ---- Zip copy of an instance (InstanceBackup) -------------------------------
+
+    /** Only one packing at a time: two would compete for the same disk and space. */
+    private static volatile boolean packing;
+
+    /**
+     * "Save as zip": the instance's size against the free space, a confirmation, then the packing with its progress
+     * in a dialog that can cancel it. The packing runs off the fragment (a foreground notification keeps the app
+     * alive), so leaving the screen does not stop it; the dialog only shows it.
+     */
+    private void backupInstance(GameInstance gi) {
+        if (packing) return;
+        if (!com.kenshidroid.StorageAccess.hasAllFilesAccess()) {
+            com.kenshidroid.StorageAccess.requestAllFilesAccess(requireActivity());
+            return;
+        }
+        File dir = new File(gi.getGamePath());
+        android.content.Context app = requireContext().getApplicationContext();
+        new Thread(() -> {
+            long need = com.kenshidroid.InstanceBackup.sizeOf(dir);
+            long free = com.kenshidroid.InstanceBackup.freeSpace();
+            mainHandler.post(() -> {
+                if (!isAdded()) return;
+                if (!com.kenshidroid.InstanceBackup.fits(need)) {
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.instance_backup_zip)
+                            .setMessage(getString(R.string.instance_backup_no_space, (int) (need >> 20), (int) (free >> 20)))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                    return;
+                }
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.instance_backup_zip)
+                        .setMessage(getString(R.string.instance_backup_confirm, gi.getName(), (int) (need >> 20), (int) (free >> 20)))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> startBackup(app, gi, dir))
+                        .show();
+            });
+        }, "kd-backup-size").start();
+    }
+
+    private void startBackup(android.content.Context app, GameInstance gi, File dir) {
+        packing = true;
+        final boolean[] cancel = {false};
+        android.widget.ProgressBar bar = new android.widget.ProgressBar(requireContext(), null,
+                android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        bar.setPadding(pad, pad / 2, pad, 0);
+        androidx.appcompat.app.AlertDialog dlg = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.instance_backup_packing, gi.getName()))
+                .setView(bar)
+                .setCancelable(false)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> cancel[0] = true)
+                .show();
+        com.kenshidroid.DownloadKeepAliveService.start(app, app.getString(R.string.instance_backup_keepalive));
+        File zip = com.kenshidroid.InstanceBackup.target(gi.getName());
+        new Thread(() -> {
+            String result;
+            try {
+                com.kenshidroid.InstanceBackup.pack(app, dir, zip, new com.kenshidroid.InstanceBackup.Progress() {
+                    @Override public void message(String m) { }
+                    @Override public void percent(int pct) { mainHandler.post(() -> bar.setProgress(pct)); }
+                    @Override public boolean cancelled() { return cancel[0]; }
+                });
+                result = app.getString(R.string.instance_backup_done, zip.getAbsolutePath());
+            } catch (com.kenshidroid.InstanceBackup.CancelledException e) {
+                result = null;
+            } catch (Throwable t) {
+                android.util.Log.w("KenshiDroid/Backup", "packing failed", t);
+                result = app.getString(R.string.instance_backup_failed, String.valueOf(t.getMessage()));
+            } finally {
+                packing = false;
+                com.kenshidroid.DownloadKeepAliveService.stop(app);
+            }
+            final String msg = result;
+            mainHandler.post(() -> {
+                try { dlg.dismiss(); } catch (Throwable ignored) { }
+                if (msg != null) android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_LONG).show();
+            });
+        }, "kd-backup").start();
     }
 
     // ---- Safe start (game.SafeStart) -----------------------------------------

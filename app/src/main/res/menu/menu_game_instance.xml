@@ -10,6 +10,9 @@
         android:id="@+id/action_instance_safe_start"
         android:title="@string/safe_start" />
     <item
+        android:id="@+id/action_instance_backup"
+        android:title="@string/instance_backup_zip" />
+    <item
         android:id="@+id/action_instance_shortcut"
         android:title="@string/instance_shortcut" />
     <item

@@ -50,7 +50,7 @@ public class ProjectsFragment extends Fragment {
     private static final String CACHE = "projects.json";
 
     /** This launcher's own repository: its card says "You are here". */
-    private static final String OWN_REPO = "udarmolota/RimDroid";
+    private static final String OWN_REPO = "udarmolota/KenshiDroid";
     /** "You are here" as an older shared list baked into a description; dropped from other cards. */
     private static final String[] HERE_IN_TEXT = { " You are here.", " Вы здесь.", "你正在使用它。", " Você está aqui.", " Anda di sini." };
 

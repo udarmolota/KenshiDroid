@@ -193,6 +193,15 @@ public class InputControlsView extends View {
     // game's own cursor under it, and two cursors at once confuse (tester, 2026-10-12).
     private boolean cursorVisible = true;
 
+    // The game draws a cursor of its own all the time (Kenshi): then this one is never drawn, whatever moves it;
+    // the stick and the touches still move the game's pointer.
+    private boolean gameDrawsCursor;
+
+    public void setGameDrawsCursor(boolean drawsOwn) {
+        gameDrawsCursor = drawsOwn;
+        invalidate();
+    }
+
     public void setCursorVisible(boolean visible) {
         if (cursorVisible == visible) return;
         cursorVisible = visible;
@@ -323,7 +332,7 @@ public class InputControlsView extends View {
             if (!editMode && controlsHidden && !isControlsToggle(el)) continue;
             el.draw(c);
         }
-        if (!editMode && curX >= 0 && cursorVisible) drawCursor(c);
+        if (!editMode && curX >= 0 && cursorVisible && !gameDrawsCursor) drawCursor(c);
         if (inGameEdit) drawEditBanner(c);
     }
 

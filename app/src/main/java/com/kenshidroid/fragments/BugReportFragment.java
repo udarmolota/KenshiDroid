@@ -95,7 +95,7 @@ public class BugReportFragment extends Fragment {
             @Override public void onNothingSelected(AdapterView<?> p) { updateButtons(); }
         });
         btnEmail.setOnClickListener(x -> sendByEmail());
-        btnSave.setOnClickListener(x -> saveLauncher.launch("rimdroid_report_" + timestamp() + ".zip"));
+        btnSave.setOnClickListener(x -> saveLauncher.launch("kenshidroid_report_" + timestamp() + ".zip"));
         updateButtons();
     }
 
@@ -123,7 +123,7 @@ public class BugReportFragment extends Fragment {
     private static String device(@Nullable GameInstance instance) {
         return "Device: " + Build.MANUFACTURER + " " + Build.MODEL
                 + "\nAndroid: " + Build.VERSION.RELEASE
-                + "\nRimDroid: " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"
+                + "\nKenshiDroid: " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"
                 + (instance != null ? "\nInstance: " + instance.getName() : "");
     }
 
@@ -141,7 +141,7 @@ public class BugReportFragment extends Fragment {
                 // Building the zip can read multi-MB game logs, so it runs off the UI thread.
                 File dir = new File(app.getCacheDir(), "reports");
                 if (dir.isDirectory() || dir.mkdirs()) {
-                    File zip = new File(dir, "rimdroid_report_" + stamp + ".zip");
+                    File zip = new File(dir, "kenshidroid_report_" + stamp + ".zip");
                     try (OutputStream out = new FileOutputStream(zip)) {
                         LogExporter.export(app, instance, out);
                     }

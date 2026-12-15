@@ -36,7 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Steam Workshop (as in Zomdroid, 2026-11): the RimWorld Workshop itself in a WebView - Steam's own
+ * Steam Workshop (as in Zomdroid, 2026-11): the Kenshi Workshop itself in a WebView - Steam's own
  * search, filters, descriptions and screenshots - with a bar of ours at the bottom. Every card gets a
  * download button (assets/workshop/queue-buttons.js) and a mod (or collection) page gets "Add to
  * queue" in the bar; "Download" hands the queue to the Steam download screen, which fetches the
@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  * Nothing is scraped: the only thing read from the page is the item ids in its links.
  */
 public class WorkshopFragment extends Fragment {
-    private static final String START_URL = "https://steamcommunity.com/app/294100/workshop/";
+    private static final String START_URL = "https://steamcommunity.com/app/233860/workshop/";
     private static final String STATE_URL = "workshop_url";
     /** Item pages: .../sharedfiles/filedetails/?id=N and .../workshop/filedetails/?id=N. */
     private static final Pattern ITEM_URL = Pattern.compile("/filedetails/\\?(?:[^#]*&)?id=(\\d+)");

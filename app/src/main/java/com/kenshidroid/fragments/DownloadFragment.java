@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.kenshidroid.InstanceBackup;
 import com.kenshidroid.R;
 import com.kenshidroid.SteamAnonModDownloader;
 import com.kenshidroid.SteamDownloadSpike;
@@ -60,7 +61,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
 
     private EditText etUser, etPass, etManifest, etModsIds, etModsBrowserId;
     private Button btnStart, btnDlcStart, btnModsStart, btnModsBrowser, btnCancel, btnCreateInstance;
-    private CheckBox cbRoyalty, cbIdeology, cbBiotech, cbAnomaly, cbOdyssey, cbUnstable, cbKnownGood17;
+    private CheckBox cbRoyalty, cbIdeology, cbBiotech, cbAnomaly, cbOdyssey, cbUnstable, cbKnownGood17, cbBackupZip;
     private android.widget.RadioGroup rgVersion;
     private ProgressBar progress;
     private TextView tvStatus;
@@ -77,6 +78,8 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         super.onViewCreated(v, savedInstanceState);
         appCtx = requireContext().getApplicationContext();
         etUser     = v.findViewById(R.id.et_dl_user);
+        cbBackupZip = v.findViewById(R.id.cb_dl_backup_zip);
+        cbBackupZip.setText(getString(R.string.download_backup_zip, InstanceBackup.freeSpace() >> 30));
         etPass     = v.findViewById(R.id.et_dl_pass);
         etManifest = v.findViewById(R.id.et_dl_manifest);
         cbUnstable = v.findViewById(R.id.cb_dl_unstable);
@@ -193,13 +196,14 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         if (SteamDownloadState.get().isDownloading()) return;
         if (!loginFilled()) return;
 
-        // The game zip lands in the public /Download folder → needs All-files access on Android 11+.
-        if (!StorageAccess.hasAllFilesAccess()) {
+        // Kenshi goes straight into the app's storage; only its zip copy needs the public /Download folder,
+        // which takes All-files access on Android 11+.
+        boolean backup = cbBackupZip.isChecked();
+        if (backup && !StorageAccess.hasAllFilesAccess()) {
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
                     .setTitle("Storage access needed")
-                    .setMessage("The game is saved as a zip into the public Download folder, and instances "
-                            + "are created from it. Please grant \"All files access\" to RimDroid, "
-                            + "then tap Download again.")
+                    .setMessage("The zip copy of the game goes into the public Download folder. Please grant "
+                            + "\"All files access\" to KenshiDroid, then tap Download again.")
                     .setPositiveButton("Grant", (d, w) -> StorageAccess.requestAllFilesAccess(requireActivity()))
                     .setNegativeButton("Cancel", null)
                     .show();
@@ -216,7 +220,8 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         SteamDownloadSpike dl = new SteamDownloadSpike(text(etUser), etPass.getText().toString(),
                 manifestId, cbUnstable.isChecked(), selectedVersion(), st).knownGoodBuild(
                         // Hidden since 1.7's release (the main branch is the tested build): off then.
-                        cbKnownGood17.getVisibility() == View.VISIBLE && cbKnownGood17.isChecked());
+                        cbKnownGood17.getVisibility() == View.VISIBLE && cbKnownGood17.isChecked())
+                .backupZip(backup);
         st.begin(appCtx, null);          // the instance (and its driver) comes later, from the zip
         st.setActive(dl);
         beginUi();
@@ -244,7 +249,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
                     .setTitle("Storage access needed")
                     .setMessage("DLC are saved as zips into the public Download folder so you can see, "
-                            + "share and reuse them. Please grant \"All files access\" to RimDroid, "
+                            + "share and reuse them. Please grant \"All files access\" to KenshiDroid, "
                             + "then tap Download again.")
                     .setPositiveButton("Grant", (d, w) -> StorageAccess.requestAllFilesAccess(requireActivity()))
                     .setNegativeButton("Cancel", null)
@@ -279,7 +284,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
                     .setTitle("Storage access needed")
                     .setMessage("Mods are saved as zips into the public Download folder so you can see, "
-                            + "share and reuse them. Please grant \"All files access\" to RimDroid, "
+                            + "share and reuse them. Please grant \"All files access\" to KenshiDroid, "
                             + "then tap Download again.")
                     .setPositiveButton("Grant", (d, w) -> StorageAccess.requestAllFilesAccess(requireActivity()))
                     .setNegativeButton("Cancel", null)
@@ -479,6 +484,14 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
     private static String switchOn(android.content.Context ctx, com.kenshidroid.game.GameInstance gi,
                                    List<String> packageIds) {
         java.io.File dir = new java.io.File(gi.getGamePath());
+        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) {
+            // Kenshi: a mod the list has never seen starts enabled, at the end of the load order (KenshiMods).
+            List<String> before = com.kenshidroid.game.KenshiMods.enabled(dir);
+            List<String> after = com.kenshidroid.game.KenshiMods.reconcile(dir);
+            StringBuilder list = new StringBuilder();
+            for (String n : after) if (!before.contains(n)) list.append("\n• ").append(n);
+            return list.length() == 0 ? null : ctx.getString(R.string.mods_install_missing_enabled, list.toString());
+        }
         List<String> order = com.kenshidroid.mods.ModList.activeOrder(dir);
         if (order == null) return null;   // no ModsConfig.xml until the game's first start
         java.util.Map<String, com.kenshidroid.mods.ModList.Mod> installed =

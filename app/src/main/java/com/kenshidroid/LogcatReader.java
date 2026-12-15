@@ -38,7 +38,7 @@ public class LogcatReader {
                         "-T", "1",            // only from this point on
                         "rimdroid-main:I",    // box64 output via our pipe
                         "rimdroid-emu:I",     // emulation init
-                        "RimDroid/*:I",       // our Java tags
+                        "RimDroid/*:I", "KenshiDroid/*:I",   // our Java tags
                         "*:S"                 // everything else — silence
                 ).start();
 

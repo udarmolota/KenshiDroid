@@ -126,6 +126,7 @@
 
     <!-- ============================ VIDEO (renderer + driver) ============================ -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_video"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"

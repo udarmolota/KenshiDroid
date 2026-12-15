@@ -277,6 +277,7 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
             List<GogLibrary.Product> rimworld = new ArrayList<>();
             List<GogLibrary.Product> anyLinux = new ArrayList<>();
             Throwable error = null;
+            final GogLibrary.Product[] kenshi = new GogLibrary.Product[1];
             try {
                 List<Long> owned = GogLibrary.ownedIds();
                 int of = Math.min(owned.size(), SCAN_LIMIT);
@@ -288,6 +289,8 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
                     onUi(() -> status.setText(getString(R.string.gog_scanning, at, of)));
 
                     GogLibrary.Product p = GogLibrary.details(id);
+                    // Kenshi has no Linux installer on GOG: it comes through GOG Galaxy's content system.
+                    if (p != null && isKenshi(p.title)) kenshi[0] = p;
                     if (p == null || p.linuxInstallers().isEmpty()) continue;
                     anyLinux.add(p);
                     // A game's expansions come nested in its own details — a DLC's own product id
@@ -314,6 +317,11 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
                 if (err != null) {
                     status.setText(getString(R.string.gog_probe_failed,
                             String.valueOf(err.getMessage())));
+                    return;
+                }
+                if (kenshi[0] != null) {
+                    status.setText("");
+                    renderKenshi(kenshi[0]);
                     return;
                 }
                 if (show.isEmpty()) { status.setText(R.string.gog_nothing_linux); return; }
@@ -445,6 +453,51 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
         Bundle args = new Bundle();
         args.putString(InstallContentFragment.ARG_PRESELECTED_FILE, dlcFile.getAbsolutePath());
         NavHostFragment.findNavController(this).navigate(R.id.action_open_install, args);
+    }
+
+    private static boolean isKenshi(String title) {
+        return title != null && title.toLowerCase(java.util.Locale.US).contains("kenshi");
+    }
+
+    /**
+     * Kenshi in the account: one button that downloads it through GOG Galaxy's content system (GogGalaxyDownloader)
+     * straight into a new instance, with its progress in the status line.
+     */
+    private void renderKenshi(GogLibrary.Product game) {
+        clearCards();
+        com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(requireContext());
+        b.setText(getString(R.string.gog_download_kenshi, game.title));
+        android.widget.CheckBox backup = new android.widget.CheckBox(requireContext());
+        backup.setText(getString(R.string.download_backup_zip, com.kenshidroid.InstanceBackup.freeSpace() >> 30));
+        b.setOnClickListener(v -> {
+            if (backup.isChecked() && !com.kenshidroid.StorageAccess.hasAllFilesAccess()) {
+                com.kenshidroid.StorageAccess.requestAllFilesAccess(requireActivity());
+                return;
+            }
+            backup.setEnabled(false);
+            b.setEnabled(false);
+            progress.setVisibility(View.VISIBLE);
+            progress.setIndeterminate(true);
+            new Thread(new com.kenshidroid.GogGalaxyDownloader(game.id, new com.kenshidroid.SteamDownloadSpike.Listener() {
+                @Override public java.util.concurrent.CompletableFuture<String> requestSteamGuardCode(boolean wrong, String email) {
+                    return java.util.concurrent.CompletableFuture.completedFuture("");
+                }
+                @Override public void onProgress(String message) { onUi(() -> status.setText(message)); }
+                @Override public void onPercent(int pct) {
+                    onUi(() -> { progress.setIndeterminate(false); progress.setProgress(pct); });
+                }
+                @Override public void onDone(String message) {
+                    onUi(() -> {
+                        progress.setVisibility(View.GONE);
+                        status.setText(message);
+                        b.setEnabled(true);
+                        backup.setEnabled(true);
+                    });
+                }
+            }).backupZip(backup.isChecked()), "kd-gog-galaxy").start();
+        });
+        gameList.addView(b);
+        gameList.addView(backup);
     }
 
     /**

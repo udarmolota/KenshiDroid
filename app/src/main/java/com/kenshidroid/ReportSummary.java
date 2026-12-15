@@ -65,7 +65,7 @@ public final class ReportSummary {
     /** The whole report.txt. Never throws: a part that fails says so and the rest goes on. */
     public static String build(Context ctx, GameInstance gi) {
         StringBuilder sb = new StringBuilder(2048);
-        sb.append("=== RimDroid Bug Report ===\n");
+        sb.append("=== KenshiDroid Bug Report ===\n");
         File gamePath = gi != null ? new File(gi.getGamePath()) : null;
         List<ApplicationExitInfo> exits = exits(ctx);
         try {
@@ -75,7 +75,7 @@ public final class ReportSummary {
         }
         sb.append("Device   : ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n');
         sb.append("Android  : ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
-        sb.append("RimDroid : ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE)
+        sb.append("KenshiDroid: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE)
                 .append(BuildConfig.DEBUG ? ", debug build" : "").append(")\n");
         sb.append("Signed   : ").append(signature(ctx)).append('\n');
         if (gi != null) {
@@ -109,6 +109,7 @@ public final class ReportSummary {
         sb.append("Instance : ").append(gi.getName()).append(" (")
           .append(version.isEmpty() ? "version unknown" : version)
           .append(gi.isComplete() ? "" : ", INCOMPLETE game files").append(")\n");
+        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) return sb.append(kenshiLines(s, gamePath)).toString();
         String engine;
         if (waylith) engine = ".NET (RimWorld 1.7)";
         else switch (s.getEngine()) {
@@ -149,6 +150,33 @@ public final class ReportSummary {
             if (mods.size() > shown) sb.append("           ... and ").append(mods.size() - shown).append(" more (ModsConfig.xml)\n");
         }
         return sb.toString();
+    }
+
+    /** The engine, video settings, language and mods of a Kenshi instance (MeitouClient). */
+    private static String kenshiLines(InstanceSettings s, File gamePath) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Engine   : MeitouClient on .NET\n");
+        sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
+          .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getTexTier()))
+          .append(", FPS cap ").append(s.getFpsCap() > 0 ? String.valueOf(s.getFpsCap()) : "off").append('\n');
+        File args = new File(gamePath, "args.txt");
+        sb.append("Options  : ").append(args.isFile() ? readFirstLines(args) : "--low-end (default)").append('\n');
+        sb.append("Language : ").append(com.kenshidroid.game.KenshiLanguage.current(gamePath)).append('\n');
+        List<String> mods = com.kenshidroid.game.KenshiEngine.activeMods(gamePath);
+        sb.append("Mods     : ").append(mods.size()).append(" active\n");
+        int shown = Math.min(20, mods.size());
+        for (int i = 0; i < shown; i++) sb.append("           ").append(mods.get(i)).append('\n');
+        if (mods.size() > shown) sb.append("           ... and ").append(mods.size() - shown).append(" more (data/mods.cfg)\n");
+        return sb.toString();
+    }
+
+    private static String readFirstLines(File f) {
+        try {
+            List<String> lines = java.nio.file.Files.readAllLines(f.toPath());
+            return String.join(" ", lines).trim();
+        } catch (java.io.IOException e) {
+            return "unreadable";
+        }
     }
 
     // ---- diagnosis ----

@@ -210,6 +210,11 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** 1.7 game: take the latest build known to work in RimDroid instead of the newest Steam serves. */
     public SteamDownloadSpike knownGoodBuild(boolean knownGood) { this.knownGood17 = knownGood; return this; }
 
+    /** Kenshi: also pack the new instance into a zip in /Download/KenshiDroid (InstanceBackup) once it is in. */
+    private boolean backupZip;
+
+    public SteamDownloadSpike backupZip(boolean on) { this.backupZip = on; return this; }
+
     /** {manifest, build id} of the 1.7 build known to work in RimDroid: from GitHub, else built in. */
     private long[] knownGood17() {
         java.net.HttpURLConnection conn = null;
@@ -343,7 +348,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             details.username = username;
             details.password = password;
             details.persistentSession = false;          // do NOT persist — ephemeral token, no storage
-            details.deviceFriendlyName = "RimDroid";
+            details.deviceFriendlyName = "KenshiDroid";
             details.authenticator = new PushAuthenticator();
 
             CredentialsAuthSession session =
@@ -615,19 +620,24 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
     /** PICS product info of the base app (plus the given packages). Bounded so it can't hang. */
     private List<PICSProductInfoCallback> queryAppInfo(List<PICSRequest> pkgReqs) throws Exception {
+        return queryAppInfo(pkgReqs, RIMWORLD_APP_ID);
+    }
+
+    /** PICS product info of an app (plus the given packages). Bounded so it can't hang. */
+    private List<PICSProductInfoCallback> queryAppInfo(List<PICSRequest> pkgReqs, int appId) throws Exception {
         SteamApps apps = steamClient.getHandler(SteamApps.class);
 
         // Access token for the base app's product info (owned, but Steam usually wants the token).
         long appToken = 0L;
         try {
             PICSTokensCallback tk = apps.picsGetAccessTokens(
-                    Collections.singletonList(RIMWORLD_APP_ID), Collections.<Integer>emptyList())
+                    Collections.singletonList(appId), Collections.<Integer>emptyList())
                     .toFuture().get(30, TimeUnit.SECONDS);
-            Long t = tk.getAppTokens().get(RIMWORLD_APP_ID);
+            Long t = tk.getAppTokens().get(appId);
             if (t != null) appToken = t;
         } catch (Throwable ignored) { /* try without a token */ }
 
-        List<PICSRequest> appReqs = Collections.singletonList(new PICSRequest(RIMWORLD_APP_ID, appToken));
+        List<PICSRequest> appReqs = Collections.singletonList(new PICSRequest(appId, appToken));
         AsyncJobMultiple.ResultSet<PICSProductInfoCallback> rs =
                 apps.picsGetProductInfo(appReqs, pkgReqs).toFuture().get(60, TimeUnit.SECONDS);
         return rs.getResults();
@@ -774,6 +784,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     }
 
     private void download() {
+        if (KENSHI) {
+            downloadKenshi();
+            return;
+        }
         downloadInProgress = true;
         downloadAttempts++;
         lastError = null;
@@ -872,6 +886,127 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         } finally {
             downloadInProgress = false;
         }
+    }
+
+    /**
+     * KenshiDroid: the game download fetches Kenshi (downloadKenshi), not RimWorld; the RimWorld paths stay for the
+     * DLC and mods code this class shares with RimDroid.
+     */
+    static final boolean KENSHI = true;
+
+    /** Steam's app id of Kenshi. Kenshi is Windows-only: its game files are the Windows depot's. */
+    public static final int KENSHI_APP_ID = 233860;
+
+    /**
+     * {depot, manifest, build id} of Kenshi's game files on the public branch, from the app's PICS info: the depot
+     * for Windows that is not a DLC's and has a manifest there. Zeros when Steam tells nothing.
+     */
+    private long[] kenshiDepot() {
+        try {
+            for (PICSProductInfoCallback cb : queryAppInfo(Collections.<PICSRequest>emptyList(), KENSHI_APP_ID)) {
+                PICSProductInfo app = cb.getApps().get(KENSHI_APP_ID);
+                if (app == null) continue;
+                KeyValue depots = app.getKeyValues().get("depots");
+                long build = depots.get("branches").get("public").get("buildid").asLong(0L);
+                for (KeyValue depot : depots.getChildren()) {
+                    int id;
+                    try { id = Integer.parseInt(depot.getName()); }
+                    catch (NumberFormatException e) { continue; }
+                    if (depot.get("dlcappid").asInteger(0) > 0) continue;
+                    String os = depot.get("config").get("oslist").asString();
+                    if (os != null && !os.isEmpty() && !os.contains("windows")) continue;
+                    long gid = manifestOnBranch(depot, "public");
+                    if (gid == 0L) continue;
+                    Log.i(TAG, "Kenshi: depot " + id + ", manifest " + Long.toUnsignedString(gid) + ", build " + build);
+                    return new long[] { id, gid, build };
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "PICS lookup for Kenshi failed", t);
+        }
+        return new long[] { 0L, 0L, 0L };
+    }
+
+    /**
+     * Kenshi from Steam straight into a new instance: the depot downloads into a work folder in the app's storage
+     * (resumable per file), which then becomes the instance folder by a rename. No zip on the way: packing and
+     * unpacking 12 GB would take as long as the download and need twice the space; a zip copy is optional
+     * (backupZip).
+     */
+    private void downloadKenshi() {
+        downloadInProgress = true;
+        downloadAttempts++;
+        lastError = null;
+        long[] found = kenshiDepot();
+        if (found[1] == 0L) {
+            finish(null, "Cannot download Kenshi: Steam did not list its game files (is Kenshi in this account?).");
+            return;
+        }
+        int depot = (int) found[0];
+        long gid = found[1];
+        AppStorage storage = AppStorage.requireSingleton();
+        File work = new File(new File(storage.getHomePath(), "game_download"), "Kenshi_" + Long.toUnsignedString(gid));
+        if (downloadAttempts == 1 && new File(work, SteamDepotFetcher.doneListName(depot, gid)).exists())
+            progress("Found partial download — resuming where it stopped…");
+        progress("[attempt " + downloadAttempts + "] Kenshi, depot " + depot + ", manifest " + Long.toUnsignedString(gid));
+        try {
+            // Chunk by chunk with a few MB of memory, not DepotDownloader: that one buffers the depot and ran a
+            // 5 GB game out of memory in Zomdroid; Kenshi is 12 GB.
+            new SteamDepotFetcher(steamClient, KENSHI_APP_ID, depot, gid, work, new SteamDepotFetcher.Progress() {
+                @Override public void message(String m) { progress(m); }
+                @Override public void percent(int pct) { if (listener != null) listener.onPercent(pct); }
+            }, () -> running && !cancelled).run();
+            if (cancelled || !running) return;
+            downloadCompleted = true;
+            installKenshi(work, depot, gid);
+        } catch (Throwable t) {
+            if (cancelled) return;
+            Log.e(TAG, "Kenshi download attempt failed", t);
+            lastError = t;
+            progress("attempt " + downloadAttempts + " failed: " + describe(t));
+            if (downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS) {
+                done("download FAILED after " + downloadAttempts + " attempts: " + describe(t));
+                running = false;
+                try { steamUser.logOff(); } catch (Throwable ignored) {}
+            }
+        } finally {
+            downloadInProgress = false;
+        }
+    }
+
+    /** The downloaded files become a new instance (the first free name "Kenshi", "Kenshi2", ...). */
+    private void installKenshi(File work, int depot, long gid) {
+        if (!new File(work, "data/gamedata.base").isFile()) {
+            finish(null, "Download failed: no Kenshi game files in it.");
+            return;
+        }
+        //noinspection ResultOfMethodCallIgnored
+        new File(work, SteamDepotFetcher.doneListName(depot, gid)).delete();
+        String name = AppStorage.freeDefaultInstanceName();
+        File dir = AppStorage.requireSingleton().getInstanceDir(name);
+        dir.getParentFile().mkdirs();
+        if (!work.renameTo(dir)) {
+            finish(null, "Downloaded, but the files could not become instance " + name + " (" + work + ").");
+            return;
+        }
+        com.kenshidroid.game.GameInstanceManager.requireSingleton().reload();
+        String installed = "Kenshi is installed as instance \"" + name + "\".";
+        if (backupZip) {
+            File zip = InstanceBackup.target("steam_" + Long.toUnsignedString(gid));
+            try {
+                progress(installed + " Packing a copy into " + zip.getAbsolutePath() + " ...");
+                InstanceBackup.pack(RimDroidApplication.APP, dir, zip, new InstanceBackup.Progress() {
+                    @Override public void message(String m) { progress(m); }
+                    @Override public void percent(int pct) { if (listener != null) listener.onPercent(pct); }
+                    @Override public boolean cancelled() { return cancelled; }
+                });
+                installed += " A copy is in " + zip.getAbsolutePath() + ".";
+            } catch (Throwable t) {
+                Log.w(TAG, "backup zip failed", t);
+                installed += " The zip copy was not made: " + t.getMessage();
+            }
+        }
+        finish(null, installed);
     }
 
     /**

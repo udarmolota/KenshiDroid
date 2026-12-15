@@ -16,7 +16,7 @@
     <string name="delete_instance_confirm">Удалить инстанс \"%1$s\" и все его файлы? Это нельзя отменить.</string>
     <string name="log">Лог</string>
     <string name="renderer">Рендерер</string>
-    <string name="renderer_info">Сейчас RimDroid работает только через Zink ZFA.</string>
+    <string name="renderer_info">Сейчас KenshiDroid работает только через Zink ZFA.</string>
     <string name="vulkan_driver">Vulkan-драйвер</string>
     <string name="vulkan_driver_hint">Выберите драйвер под ваш GPU — на устройствах не с Snapdragon выбирайте системный. Если не сработало — попробуйте другой.</string>
     <string name="upload_custom_driver">Загрузить свой драйвер</string>
@@ -114,16 +114,16 @@
     <string name="launcher_empty_steam">Скачать из Steam</string>
     <string name="launcher_empty_gog">Скачать из GOG</string>
     <string name="launcher_empty_guide">Чтобы начать играть, создайте инстанс — установленную копию RimWorld. Добавьте в лаунчер файлы игры кнопкой + вверху или скачайте игру прямо из Steam или GOG кнопками ниже. Из Steam инстанс создастся сам, из GOG — кнопкой «Создать инстанс».</string>
-    <string name="link_x">RimDroid в X</string>
-    <string name="link_reddit">RimDroid на Reddit</string>
+    <string name="link_x">KenshiDroid в X</string>
+    <string name="link_reddit">KenshiDroid на Reddit</string>
     <string name="link_support">Поддержать разработчика</string>
     <string name="link_soon">Скоро</string>
     <string name="nav_label_donate">Донат</string>
     <string name="zomdroid_dialog_message">Zomdroid запускает Project Zomboid на Android — так же, как этот лаунчер запускает RimWorld. Тот же автор, тот же подход.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
-    <string name="bug_report_subject">RIMDROID REPORT %1$s</string>
+    <string name="bug_report_subject">KENSHIDROID REPORT %1$s</string>
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <string name="donate_title">Поддержать разработку</string>
-    <string name="donate_message">Нравится RimDroid и хочешь поддержать?\n\nДелаю и поддерживаю: ko-fi.com/udarmolota\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
+    <string name="donate_message">Нравится KenshiDroid и хочешь поддержать?\n\nДелаю и поддерживаю: ko-fi.com/udarmolota\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
     <string name="on_screen_controls">Экранное управление</string>
     <string name="edit_controls">Редактировать экранные кнопки</string>
     <string name="editor_bg_set">Фон</string>
@@ -153,7 +153,7 @@
     <string name="icon_packs_imported">Пакет «%1$s» импортирован, картинок: %2$d</string>
     <string name="icon_packs_import_failed">Не удалось импортировать пакет: %1$s</string>
     <string name="controls_transfer_import_title">Импорт раскладки</string>
-    <string name="controls_transfer_import_hint">Файл .json с раскладкой, экспортированный из RimDroid. Он заменит экранное управление этой копии игры.</string>
+    <string name="controls_transfer_import_hint">Файл .json с раскладкой, экспортированный из KenshiDroid. Он заменит экранное управление этой копии игры.</string>
     <string name="controls_transfer_import">Импортировать…</string>
     <string name="controls_transfer_import_confirm">Заменить экранное управление %1$s файлом %2$s?</string>
     <string name="controls_transfer_export_title">Экспорт раскладки</string>
@@ -188,7 +188,7 @@
     <string name="editor_done">Готово</string>
     <string name="editor_delete">Удалить элемент</string>
     <string name="editor_reset_confirm">Сбросить все экранные кнопки к раскладке по умолчанию?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">KenshiDroid</string>
     <string name="nav_settings">Настройки</string>
     <string name="app_settings_theme">Тема</string>
     <string name="etc2_cache_title">Кеш текстур (MobileGlues)</string>
@@ -229,13 +229,13 @@
     <string name="install_content_go">Установить</string>
 
     <!-- Экран загрузки -->
-    <string name="download_game_title">Загрузка RimWorld из Steam</string>
-    <string name="download_version_note">Загружает Linux-сборку архивом .zip в Download/RimDroid, а затем создаёт из него инстанс — без Termux и без ПК. Нужен «Доступ ко всем файлам».</string>
+    <string name="download_game_title">Загрузка Kenshi из Steam</string>
+    <string name="download_version_note">Загружает Linux-сборку архивом .zip в Download/KenshiDroid, а затем создаёт из него инстанс — без Termux и без ПК. Нужен «Доступ ко всем файлам».</string>
     <string name="download_version_label">Версия игры</string>
     <string name="download_version_16">RimWorld 1.6</string>
     <string name="download_version_17">RimWorld 1.7</string>
     <string name="download_version_17_note">RimWorld 1.7 скачивается из основной ветки Steam — это официальный релиз.</string>
-    <string name="download_17_known_good">Последняя совместимая с RimDroid сборка</string>
+    <string name="download_17_known_good">Последняя совместимая с KenshiDroid сборка</string>
     <string name="download_unstable">Манифест из ветки unstable (бета)</string>
     <string name="download_user_hint">Логин Steam</string>
     <string name="download_pass_hint">Пароль Steam</string>
@@ -244,7 +244,7 @@
     <string name="nav_gog_login">Вход в GOG</string>
     <string name="gog_login_note">Входите по почте и паролю GOG. Вход через привязанный аккаунт внутри приложения не доходит до конца — если вы обычно заходите так, сначала задайте пароль GOG: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Дисклеймер</string>
-    <string name="gog_disclaimer_text">Пароль RimDroid не видит — вы вводите его на странице самого GOG. Токен доступа хранится только в памяти и исчезает при закрытии приложения; куки входа остаются в личном хранилище приложения, чтобы не спрашивать каждый раз, а выход из аккаунта удаляет и то, и другое.</string>
+    <string name="gog_disclaimer_text">Пароль KenshiDroid не видит — вы вводите его на странице самого GOG. Токен доступа хранится только в памяти и исчезает при закрытии приложения; куки входа остаются в личном хранилище приложения, чтобы не спрашивать каждый раз, а выход из аккаунта удаляет и то, и другое.</string>
     <string name="gog_login_finishing">Завершаем вход…</string>
     <string name="gog_login_ok">Вход в GOG выполнен</string>
     <string name="gog_login_failed">Не удалось войти: %1$s</string>
@@ -255,8 +255,8 @@
     <string name="gog_probe_owned">Игр в аккаунте: %1$d</string>
     <string name="gog_probe_failed">Не удалось прочитать библиотеку: %1$s</string>
     <string name="gog_download">Скачать</string>
-    <string name="gog_needs_all_files">Загрузки складываются в общую папку Download/RimDroid, а для записи туда нужен доступ ко всем файлам. Выдайте его и попробуйте снова.</string>
-    <string name="gog_saved_to">Сохранено в Download/RimDroid/%1$s\n\nТеперь из него можно создать инстанс. Файл остаётся на месте — переустановить получится без повторной загрузки.</string>
+    <string name="gog_needs_all_files">Загрузки складываются в общую папку Download/KenshiDroid, а для записи туда нужен доступ ко всем файлам. Выдайте его и попробуйте снова.</string>
+    <string name="gog_saved_to">Сохранено в Download/KenshiDroid/%1$s\n\nТеперь из него можно создать инстанс. Файл остаётся на месте — переустановить получится без повторной загрузки.</string>
     <string name="gog_create_instance">Создать инстанс</string>
     <string name="gog_scanning">Проверяем библиотеку — %1$d из %2$d</string>
     <string name="gog_no_rimworld">RimWorld в этом аккаунте нет — показаны все игры с Linux-установщиком.</string>
@@ -276,10 +276,10 @@
     <string name="download_tab_game">Игра</string>
     <string name="download_tab_dlc">DLC</string>
     <string name="download_tab_mods">Моды</string>
-    <string name="download_dlc_note">Выберите DLC, которыми владеет ваш аккаунт. Каждое скачивается портативным .zip в /Download/RimDroid — затем импортируйте его в любой инстанс из меню. (Чужие DLC пропускаются.)</string>
+    <string name="download_dlc_note">Выберите DLC, которыми владеет ваш аккаунт. Каждое скачивается портативным .zip в /Download/KenshiDroid — затем импортируйте его в любой инстанс из меню. (Чужие DLC пропускаются.)</string>
     <string name="download_dlc_start">Скачать выбранные DLC</string>
     <string name="download_install_content">Установить мод / DLC в инстанс</string>
-    <string name="download_mods_note">Скачивание модов Мастерской по ID или ссылке (…/sharedfiles/filedetails/?id=ЧИСЛО). Логин Steam не нужен. Несколько ID — через пробел. Ссылка на коллекцию скачивает все её моды в порядке коллекции. Каждый мод сохраняется в .zip в /Download/RimDroid.</string>
+    <string name="download_mods_note">Скачивание модов Мастерской по ID или ссылке (…/sharedfiles/filedetails/?id=ЧИСЛО). Логин Steam не нужен. Несколько ID — через пробел. Ссылка на коллекцию скачивает все её моды в порядке коллекции. Каждый мод сохраняется в .zip в /Download/KenshiDroid.</string>
     <string name="download_mods_hint">ID или ссылки Мастерской — моды или коллекция</string>
     <string name="download_mods_hint_single">ID Мастерской</string>
     <string name="download_mods_start">Скачать моды</string>
@@ -420,12 +420,12 @@
     <string name="nav_saves_transfer">Импорт / экспорт сейвов</string>
     <string name="nav_settings_transfer">Импорт / экспорт настроек</string>
     <string name="saves_transfer_import_title">Импорт сейвов</string>
-    <string name="saves_transfer_import_hint">Zip с сейвами, выгруженный из RimDroid. Сейвы с такими же именами в этом экземпляре заменятся.</string>
+    <string name="saves_transfer_import_hint">Zip с сейвами, выгруженный из KenshiDroid. Сейвы с такими же именами в этом экземпляре заменятся.</string>
     <string name="saves_transfer_import_confirm">Загрузить %1$s в сейвы %2$s? Сейвы с такими же именами заменятся.</string>
     <string name="saves_transfer_export_title">Экспорт сейвов</string>
     <string name="saves_transfer_export_hint">Сохраняет сейвы этого экземпляра в zip — для резервной копии или чтобы перенести их в другой экземпляр или на другой телефон.</string>
     <string name="settings_transfer_import_title">Импорт настроек</string>
-    <string name="settings_transfer_import_hint">Zip с настройками, выгруженный из RimDroid. Заменяет настройки игры этого экземпляра: параметры, клавиши, список модов и настройки модов.</string>
+    <string name="settings_transfer_import_hint">Zip с настройками, выгруженный из KenshiDroid. Заменяет настройки игры этого экземпляра: параметры, клавиши, список модов и настройки модов.</string>
     <string name="settings_transfer_import_confirm">Загрузить %1$s в настройки игры %2$s? Текущие настройки, включая список модов, заменятся.</string>
     <string name="settings_transfer_export_title">Экспорт настроек</string>
     <string name="settings_transfer_export_hint">Сохраняет настройки игры этого экземпляра (параметры, клавиши, список модов и настройки модов) в zip.</string>
@@ -433,7 +433,7 @@
     <string name="transfer_export_failed">Не удалось выгрузить: %1$s</string>
     <string name="transfer_imported">Восстановлено: %1$s → %2$s</string>
     <string name="transfer_import_failed">Не удалось загрузить: %1$s</string>
-    <string name="news_title">Новости RimWorld</string>
+    <string name="news_title">Новости Kenshi</string>
 
     <!-- Steam Workshop screen and copying mods to another instance (2026-11) -->
     <string name="workshop_menu">Steam Workshop</string>
@@ -445,7 +445,7 @@
     <string name="workshop_download_n">Скачать (%1$d)</string>
     <string name="workshop_download_busy">Загрузка из Steam уже идёт. Дождитесь её окончания.</string>
     <string name="workshop_download_title">Скачать: %1$d шт.?</string>
-    <string name="workshop_download_message">%1$s\n\nОни скачиваются по очереди, вход в Steam не нужен. Каждый мод сохраняется как .zip в Download/RimDroid; установите их через «Установить мод / DLC (ZIP)», можно сразу несколько.</string>
+    <string name="workshop_download_message">%1$s\n\nОни скачиваются по очереди, вход в Steam не нужен. Каждый мод сохраняется как .zip в Download/KenshiDroid; установите их через «Установить мод / DLC (ZIP)», можно сразу несколько.</string>
     <string name="workshop_download_many">⚠ Это %1$d модов. Они качаются по одному, это может занять много времени, и каждый займёт примерно вдвое больше своего размера (ZIP-копия в Download плюс установленный мод).</string>
     <string name="workshop_download_go">Скачать</string>
     <string name="workshop_clear_queue">Очистить очередь</string>
@@ -569,4 +569,23 @@
     <string name="mods_update_download">Скачать</string>
     <string name="language_label">Язык игры</string>
     <string name="language_hint">Переводы из вашей копии Kenshi. Применяется при следующем запуске игры.</string>
+    <string name="kenshi_mods_add">Добавить мод (zip)</string>
+    <string name="kenshi_mods_workshop">Мастерская Steam</string>
+    <string name="kenshi_mods_hint">Включённые моды загружаются сверху вниз: нижний мод побеждает верхний там, где они меняют одно и то же. Изменения сохраняются сразу и применяются при следующем запуске игры.</string>
+    <string name="kenshi_mods_no_instance">Пока нет экземпляра Kenshi. Сначала создайте его.</string>
+    <string name="kenshi_mods_none">В этом экземпляре нет модов. Добавьте zip или скачайте моды из мастерской Steam.</string>
+    <string name="kenshi_mods_enabled">Включены (%1$d)</string>
+    <string name="kenshi_mods_disabled">Выключены (%1$d)</string>
+    <string name="kenshi_mods_missing">не установлен</string>
+    <string name="kenshi_mods_delete">Удалить этот мод из экземпляра?</string>
+    <string name="kenshi_mods_delete_workshop">Удалить этот мод мастерской из экземпляра? Повторное скачивание вернёт его.</string>
+    <string name="gog_download_kenshi">Скачать %1$s в новый экземпляр</string>
+    <string name="download_backup_zip">Сохранить ещё копию в zip в Загрузки/KenshiDroid, чтобы создать экземпляр заново без скачивания (ещё около 12 ГБ; свободно %1$d ГБ)</string>
+    <string name="instance_backup_zip">Сохранить в zip</string>
+    <string name="instance_backup_confirm">Упаковать экземпляр «%1$s» в zip в Загрузки/KenshiDroid? Нужно около %2$d МБ, свободно %3$d МБ. Из zip экземпляр можно создать заново кнопкой +.</string>
+    <string name="instance_backup_no_space">Не хватает места: zip нужно около %1$d МБ, свободно только %2$d МБ.</string>
+    <string name="instance_backup_packing">Упаковываю «%1$s»…</string>
+    <string name="instance_backup_done">Сохранено: %1$s</string>
+    <string name="instance_backup_failed">Zip не создан: %1$s</string>
+    <string name="instance_backup_keepalive">Упаковка экземпляра Kenshi в zip</string>
 </resources>

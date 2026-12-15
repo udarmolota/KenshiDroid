@@ -70,7 +70,7 @@ public class AppStorage {
     }
 
     /** Short, always-fits default instance name (stays well under the sun_path byte budget). */
-    public static final String DEFAULT_INSTANCE_NAME = "RimWorld";
+    public static final String DEFAULT_INSTANCE_NAME = "Kenshi";
 
     /** "RimWorld", or "RimWorld2"/"RimWorld3"/... — the first name with no existing instance
      *  directory. Short on purpose: the name is part of every game path (see NewInstanceFragment). */
@@ -96,7 +96,7 @@ public class AppStorage {
      */
     public File getDownloadsDir() {
         return new File(android.os.Environment.getExternalStoragePublicDirectory(
-                android.os.Environment.DIRECTORY_DOWNLOADS), "RimDroid");
+                android.os.Environment.DIRECTORY_DOWNLOADS), "KenshiDroid");
     }
 
     public File getDownloadDir(String name) {

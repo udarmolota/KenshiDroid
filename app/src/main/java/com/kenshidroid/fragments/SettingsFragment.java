@@ -463,6 +463,16 @@ public class SettingsFragment extends Fragment {
      */
     private void bindLanguage(View view, GameInstance gi) {
         boolean kenshi = gi != null && com.kenshidroid.game.KenshiEngine.isKenshi(gi);
+        // Kenshi has no gamepad support in KenshiDroid yet: its mapping and the stick swap stay hidden.
+        // Its Video card (GL renderer, custom Vulkan driver) is RimWorld's: Kenshi renders through MeitouClient
+        // straight on the phone's own Vulkan driver, and its launch reads none of it. Dragging a finger is always
+        // the left button there (a selection box), so the drag-to-pan switch has nothing to choose.
+        if (kenshi) {
+            view.findViewById(R.id.card_video).setVisibility(View.GONE);
+            view.findViewById(R.id.sw_drag_pan).setVisibility(View.GONE);
+            view.findViewById(R.id.btn_gamepad_mapper).setVisibility(View.GONE);
+            view.findViewById(R.id.sw_swap_sticks).setVisibility(View.GONE);
+        }
         view.findViewById(R.id.card_language).setVisibility(kenshi ? View.VISIBLE : View.GONE);
         if (!kenshi) return;
 

@@ -62,7 +62,7 @@
 
     <fragment
         android:id="@+id/mods_fragment"
-        android:name="com.kenshidroid.fragments.ModsFragment"
+        android:name="com.kenshidroid.fragments.KenshiModsFragment"
         android:label="@string/nav_mods" />
 
 

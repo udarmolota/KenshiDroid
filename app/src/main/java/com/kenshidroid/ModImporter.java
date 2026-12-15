@@ -48,6 +48,9 @@ public final class ModImporter {
 
             // 1. Find every mod root: the prefix before an "About/About.xml" entry.
             List<String> roots = new ArrayList<>();
+            // A Kenshi mod is the folder holding its <Name>.mod file, installed as mods/<Name> (the game needs the
+            // folder to be named after the file); a RimWorld mod is the folder above About/About.xml.
+            java.util.Map<String, String> kenshiNames = new java.util.HashMap<>();
             Enumeration<? extends ZipEntry> e = zf.entries();
             while (e.hasMoreElements()) {
                 String name = e.nextElement().getName().replace('\\', '/');
@@ -55,6 +58,14 @@ public final class ModImporter {
                 if (lower.endsWith(MARKER)) {
                     String prefix = name.substring(0, lower.length() - MARKER.length()); // keeps original case, ends with '/' or ""
                     if (!roots.contains(prefix)) roots.add(prefix);
+                } else if (name.endsWith(".mod")) {
+                    int slash = name.lastIndexOf('/');
+                    String prefix = name.substring(0, slash + 1);
+                    String stem = name.substring(slash + 1, name.length() - 4);
+                    if (!roots.contains(prefix) && !stem.isEmpty()) {
+                        roots.add(prefix);
+                        kenshiNames.put(prefix, stem);
+                    }
                 }
             }
             // Zips inside the zip that are not part of a mod found above: a mod may ship its own, like a
@@ -73,7 +84,7 @@ public final class ModImporter {
                 }
             }
             if (roots.isEmpty() && innerZips.isEmpty()) {
-                r.errors.add("No RimWorld mod found (missing About/About.xml).");
+                r.errors.add("No mod found (no .mod file in the archive).");
                 return r;
             }
 
@@ -84,7 +95,7 @@ public final class ModImporter {
 
             // 2. Extract each mod root into Mods/<folderName>.
             for (String prefix : roots) {
-                String destName = sanitize(lastSegment(prefix));
+                String destName = kenshiNames.containsKey(prefix) ? kenshiNames.get(prefix) : sanitize(lastSegment(prefix));
                 if (destName.isEmpty()) destName = sanitize(fallbackName);
                 if (destName.isEmpty()) destName = "mod";
 

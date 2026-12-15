@@ -21,18 +21,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * RimWorld's official news for the launcher's home screen: Ludeon's own Steam announcements from
+ * Kenshi's official news for the launcher's home screen: Lo-Fi Games' own Steam announcements from
  * Steam's public news feed (no key, no login). The last answer is kept in a file, so the block is not
  * empty without a network; images are cached too. Everything here runs off the main thread.
  */
 public final class SteamNews {
     private static final String TAG = "RimDroid/News";
     private static final String FEED = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
-            + "?appid=294100&count=2&maxlength=0&feeds=steam_community_announcements&format=json";
+            + "?appid=233860&count=2&maxlength=0&feeds=steam_community_announcements&format=json";
     private static final String CLAN_IMAGES = "https://clan.akamai.steamstatic.com/images/";
     /** For a post with no picture of its own: RimWorld's store header. */
     private static final String FALLBACK_IMAGE =
-            "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/294100/header.jpg";
+            "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233860/header.jpg";
     private static final Pattern CLAN_IMAGE = Pattern.compile("\\{STEAM_CLAN_IMAGE\\}/([^\\[\\]\"\\s]+)");
     private static final int SNIPPET_CHARS = 180;
 
@@ -112,7 +112,7 @@ public final class SteamNews {
             // store.steampowered.com, so a store news link went to it, and it did not open the
             // post; the announcement page on steamcommunity.com it does.
             String link = gid.isEmpty() ? n.optString("url")
-                    : "https://steamcommunity.com/games/294100/announcements/detail/" + gid;
+                    : "https://steamcommunity.com/games/233860/announcements/detail/" + gid;
             items.add(new Item(clean(n.optString("title")), snippet(contents), link, image, n.optLong("date")));
         }
         return items;

@@ -191,7 +191,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         System.loadLibrary("glfw");
         String instanceName = getIntent().getStringExtra(EXTRA_INSTANCE);
         InstanceSettings settings = instanceName != null ? new InstanceSettings(instanceName) : null;
-        dragPan = settings == null || settings.isDragPan();
+        // Kenshi: a finger drag is the left button (a selection box). The middle button that pans RimWorld's map
+        // turns Kenshi's camera, which the stick already does.
+        kenshiGame = instanceName != null && com.kenshidroid.game.KenshiEngine.isKenshi(new GameInstance(instanceName));
+        dragPan = (settings == null || settings.isDragPan()) && !kenshiGame;
         float refresh = useFastestRefreshRate(settings != null ? settings.getFpsCap() : 0);
         surface = new android.view.SurfaceView(this);
         // The instance's render size (Settings: render scale or a black-margin preset), as on the 1.6
@@ -285,6 +288,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         root.setPointerIcon(noPointer);
         surface.setPointerIcon(noPointer);
         input.controls.setPointerIcon(noPointer);
+        // Kenshi (MeitouClient) shows its own cursor: the drawn one doubled it.
+        GameInstance shown = instanceName == null ? null : new GameInstance(instanceName);
+        input.controls.setGameDrawsCursor(shown != null && com.kenshidroid.game.KenshiEngine.isKenshi(shown));
         // A game: the screen stays on while it runs (it went dark mid-menu).
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // The log strip starts hidden (it covered the loading screen for 8 s; dotnet.log and the game's
@@ -321,6 +327,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Canonical game path, like DotnetEngine.propertiesFor (the engine compares paths as strings).
             String gamePath = new File(gi.getGamePath()).getCanonicalPath();
             boolean kenshi = com.kenshidroid.game.KenshiEngine.isKenshi(gi);
+            if (kenshi) {
+                // Our libvulkan.so (vulkan_wrapper.c: the FPS counter, BC re-encoding for GPUs without BC) must be
+                // the Vulkan the game gets. Silk.NET first loads "libvulkan.so" by its bare name, which Android
+                // answers with the system's public library; a library already loaded in the app's namespace under
+                // that name wins over it, so the wrapper is loaded here by its full path, before the runtime.
+                System.load(new File(getApplicationInfo().nativeLibraryDir, "libvulkan.so").getAbsolutePath());
+            }
             String assembly = kenshi ? com.kenshidroid.game.KenshiEngine.mainAssembly(this).getAbsolutePath()
                     : new File(gamePath, "RimWorld.dll").getAbsolutePath();
             // The game keeps its saves and settings where Linux does, under $XDG_CONFIG_HOME
@@ -344,7 +357,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // that libvulkan.so's shrink takes (see vulkan_wrapper.c): No = only the giants, the
             // 8192 atlas pages and such; Low = the 1024 sprites too; Ultra low = from 512.
             int tier = gi.settings().getTexTier();
-            android.system.Os.setenv("RIMDROID_TEX_SHRINK", "1", true);
+            // Kenshi: MeitouClient lowers texture resolution itself (its texture quality, mip levels dropped as
+            // the textures load); the wrapper's shrink, which hides a dropped top level from the engine, would
+            // come on top of it and works behind the back of MeitouClient's bindless texture table.
+            android.system.Os.setenv("RIMDROID_TEX_SHRINK", kenshi ? "0" : "1", true);
             // Text size (Settings, 120 % by default; libimgui.so, see imgui_brutal.h): at phone size the
             // game's text was too small to read; windows and boxes keep their size.
             android.system.Os.setenv("RIMDROID_TEXT_SCALE", String.valueOf(gi.settings().getTextScale() / 100f), true);
@@ -361,7 +377,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 if (!data.isDirectory()) data.mkdirs();
                 android.system.Os.setenv("KENSHI_PATH", gamePath, true);
                 android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
-                args = kenshiArgs(new File(gamePath));
+                args = kenshiArgs(new File(gamePath), gi.settings().getTexTier());
             } else {
                 DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
                 // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
@@ -382,21 +398,31 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     // Back is Escape, as on a PC: the game's menu (quitting is there), not an instant close.
     /**
-     * MeitouClient's command line: the options in the instance's args.txt (one per line, # starts a comment),
-     * or the low-end preset without that file: the game's default graphics lose the Vulkan device on the
-     * Adreno driver tried so far, and the preset runs.
+     * MeitouClient's command line: the options in the instance's args.txt (one per line, # starts a comment), or the
+     * low-end preset without that file (the game's default graphics lose the Vulkan device on the Adreno driver tried
+     * so far, and the preset runs), then the texture quality of the instance's texture setting
+     * (KenshiEngine.textureQuality), unless the options already choose one. Last, so it wins over the preset's own.
      */
-    private static String[] kenshiArgs(File game) {
-        File file = new File(game, "args.txt");
-        if (!file.isFile()) return new String[] { "--low-end" };
+    private static String[] kenshiArgs(File game, int texTier) {
         List<String> args = new java.util.ArrayList<>();
-        try {
-            for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
-                line = line.trim();
-                if (!line.isEmpty() && line.charAt(0) != '#') args.add(line);
+        File file = new File(game, "args.txt");
+        if (!file.isFile()) args.add("--low-end");
+        else {
+            try {
+                for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
+                    line = line.trim();
+                    if (!line.isEmpty() && line.charAt(0) != '#') args.add(line);
+                }
+            } catch (java.io.IOException e) {
+                Log.w(TAG, "cannot read " + file, e);
             }
-        } catch (java.io.IOException e) {
-            Log.w(TAG, "cannot read " + file, e);
+        }
+
+        boolean chosen = false;
+        for (String a : args) chosen |= a.endsWith("texture-quality");
+        if (!chosen) {
+            args.add("--texture-quality");
+            args.add(String.valueOf(com.kenshidroid.game.KenshiEngine.textureQuality(texTier)));
         }
         return args.toArray(new String[0]);
     }
@@ -632,6 +658,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      */
     /** Settings → "Drag the map to pan" (on by default), as on the 1.6 engines. */
     private boolean dragPan = true;
+    /** Kenshi (MeitouClient): a long press holds the right button until the finger lifts (see longPress). */
+    private boolean kenshiGame;
     /** Two-finger pan on every engine (ClrActivity, GameActivity, NativeGameOverlay). */
     static final boolean TWO_FINGER_PAN = true;
     /**
@@ -673,12 +701,26 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             rightClicked = true;
             hasPreview = false; previewCell = -1;
             inMouse(1, 1, gx(downX), gy(downY));
-            inMouse(1, 0, gx(downX), gy(downY));
+            // Kenshi opens a target's action menu while the right button is held (0.2 s), so it stays down until the finger
+            // lifts: the menu then stays open (Meitou's Android patch) for a tap on a verb, or the finger slides onto one
+            // and lifts there, as the mouse does on PC.
+            if (kenshiGame) rightHeld = true;
+            else inMouse(1, 0, gx(downX), gy(downY));
             input.controls.maybeHaptic();
         };
 
         /** The game's pointer to the finger; the drawn cursor stays. */
         private void pointerTo(float x, float y) { inTouch(2, gx(x), gy(y)); }
+
+        /** Kenshi: the right button a long press holds down (released when the finger lifts or a second finger lands). */
+        private boolean rightHeld;
+
+        private void releaseRight(float x, float y) {
+            if (!rightHeld) return;
+            rightHeld = false;
+            pointerTo(x, y);
+            inMouse(1, 0, gx(x), gy(y));
+        }
 
         // Touch positions are the surface's view pixels; the game's are its buffer's.
         private float gx(float x) { return surface.getWidth() > 0 && bufferW > 0 ? x * bufferW / surface.getWidth() : x; }
@@ -774,6 +816,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_DOWN:
                     ui.removeCallbacks(longPress);
+                    releaseRight(e.getX(0), e.getY(0));
                     pending = false;
                     release(x, y);
                     endTwoPan();
@@ -800,7 +843,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         }
                         break;
                     }
-                    if (rightClicked) break;
+                    if (rightClicked) {
+                        if (rightHeld) pointerTo(x, y);   // the held menu's verb under the finger
+                        break;
+                    }
                     if (placeMode == 1) {
                         // A single building: sliding moves its ghost, no button down.
                         if (pending && Math.hypot(x - downX, y - downY) > dp(6)) {
@@ -826,6 +872,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 case android.view.MotionEvent.ACTION_UP:
                 case android.view.MotionEvent.ACTION_CANCEL:
                     ui.removeCallbacks(longPress);
+                    releaseRight(x, y);
                     if (!gesture && !rightClicked) {
                         if (hovering) {
                             latchPreviewCell();               // the ghost stays where the finger left it

@@ -141,7 +141,8 @@ public final class ContentInstaller {
                                Extras extras) {
         if (zipUris == null || zipUris.isEmpty()) return;
         final Handler main = new Handler(Looper.getMainLooper());
-        final File destDir = new File(instance.getGamePath(), intoData ? "Data" : "Mods");
+        final File destDir = intoData ? new File(instance.getGamePath(), "Data")
+                : com.kenshidroid.game.KenshiEngine.modsFolder(instance);
         final int totalFiles = zipUris.size();
         Toast.makeText(act, totalFiles > 1 ? "Installing " + totalFiles + " files…" : "Installing…", Toast.LENGTH_SHORT).show();
 

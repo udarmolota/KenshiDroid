@@ -113,7 +113,8 @@ public final class LogExporter {
                 zos.closeEntry();
                 r.items.add(f.getName());
             }
-            addGame17Logs(zos, buf, r, gamePath, userDir);
+            if (gamePath != null && new File(gamePath, "data/gamedata.base").isFile()) addKenshiLogs(zos, buf, r, gamePath, ctx);
+            else addGame17Logs(zos, buf, r, gamePath, userDir);
             addLogcat(zos, buf, r);
             if (ctx != null) addExitInfo(ctx, zos, buf, r);
         } catch (Exception e) {
@@ -122,6 +123,53 @@ public final class LogExporter {
         }
         if (r.items.isEmpty()) r.error = "No logs found yet (run the game first).";
         return r;
+    }
+
+    /**
+     * Kenshi (MeitouClient on .NET): the game's log and its log of what every character does (both beside
+     * MeitouClient's assemblies, where it writes them, under the app's files/dotnet/meitou), the runtime's
+     * dotnet.log, libvulkan.so's diagnosis, and the settings a report needs: MeitouClient's meitou.user.json,
+     * Kenshi's settings.cfg (the language) and data/mods.cfg (the mods and their order). Entries are prefixed
+     * "game_"; logs are tail-capped like RimWorld 1.7's.
+     */
+    private static void addKenshiLogs(ZipOutputStream zos, byte[] buf, Result r, File gamePath, android.content.Context ctx)
+            throws java.io.IOException {
+        java.util.List<File> files = new java.util.ArrayList<>();
+        if (ctx != null) {
+            File meitou = new File(ctx.getFilesDir(), "dotnet/meitou");
+            files.add(new File(meitou, "log.txt"));
+            files.add(new File(meitou, "log_actions.txt"));
+        }
+        File data = new File(gamePath, "Meitou");
+        files.add(new File(data, "meitou.user.json"));
+        files.add(new File(gamePath, "settings.cfg"));
+        files.add(new File(gamePath, "data/mods.cfg"));
+        files.add(new File(gamePath, "args.txt"));
+        files.add(new File(gamePath, "dotnet.log"));
+        files.add(new File(gamePath, "vk_bcdiag.log"));
+        files.add(new File(gamePath, "vk_pipe.log"));
+        for (File f : files) addTail(zos, buf, r, f, "game_" + f.getName());
+    }
+
+    /** One file into the zip under a name, only its last GAME17_LOG_TAIL_BYTES; skipped when missing. */
+    private static void addTail(ZipOutputStream zos, byte[] buf, Result r, File f, String name) throws java.io.IOException {
+        if (!f.isFile()) return;
+        zos.putNextEntry(new ZipEntry(name));
+        try (FileInputStream in = new FileInputStream(f)) {
+            long skip = f.length() - GAME17_LOG_TAIL_BYTES;
+            while (skip > 0) {
+                long n = in.skip(skip);
+                if (n <= 0) break;
+                skip -= n;
+            }
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                zos.write(buf, 0, n);
+                r.bytes += n;
+            }
+        }
+        zos.closeEntry();
+        r.items.add(name);
     }
 
     /**
