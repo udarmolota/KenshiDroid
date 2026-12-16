@@ -377,7 +377,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 if (!data.isDirectory()) data.mkdirs();
                 android.system.Os.setenv("KENSHI_PATH", gamePath, true);
                 android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
-                args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality());
+                // An imported Vulkan driver (Turnip, PanVK): libvulkan.so opens it through its private loader, which
+                // needs libvkdriverhook.so from the app's native libraries.
+                com.kenshidroid.game.KenshiDrivers.Driver driver =
+                        com.kenshidroid.game.KenshiDrivers.find(this, gi.settings().getKenshiVkDriver());
+                if (driver != null) {
+                    android.system.Os.setenv("KENSHIDROID_VK_DRIVER", driver.library.getCanonicalPath(), true);
+                    android.system.Os.setenv("KENSHIDROID_NATIVE_LIB_DIR", getApplicationInfo().nativeLibraryDir, true);
+                } else {
+                    android.system.Os.unsetenv("KENSHIDROID_VK_DRIVER");
+                }
+                args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
+                        gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale());
                 // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
                 // crash's backtrace stays for the report after the logcat buffer has moved on.
                 com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
@@ -407,10 +418,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * so far, and the preset runs), then the instance's texture level (Settings: Texture quality, MeitouClient's
      * 0..4), unless the options already choose one. Last, so it wins over the preset's own.
      */
-    private static String[] kenshiArgs(File game, int texLevel) {
+    private static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d) {
         List<String> args = new java.util.ArrayList<>();
         File file = new File(game, "args.txt");
-        if (!file.isFile()) args.add("--low-end");
+        if (!file.isFile()) args.addAll(com.kenshidroid.game.KenshiEngine.presetArgs(preset));
         else {
             try {
                 for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
@@ -420,6 +431,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             } catch (java.io.IOException e) {
                 Log.w(TAG, "cannot read " + file, e);
             }
+        }
+
+        // The 3D resolution chosen apart from the preset: last, so it wins over the preset's own (MeitouClient reads its
+        // command line in order). Options of args.txt that already choose one keep theirs.
+        if (scale3d > 0 && !(file.isFile() && args.contains("--render-scale"))) {
+            args.add("--render-scale");
+            args.add(String.valueOf(scale3d / 100f));
         }
 
         boolean chosen = false;

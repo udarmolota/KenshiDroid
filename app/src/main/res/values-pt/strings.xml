@@ -598,4 +598,19 @@ Na nuvem: %2$s
     <string name="kenshi_mods_workshop">Steam Workshop</string>
     <string name="language_hint">As traduções do próprio jogo, da sua cópia do Kenshi. Vale a partir do próximo início do jogo.</string>
     <string name="language_label">Idioma do jogo</string>
+    <string name="kp_label">Predefinição gráfica</string>
+    <string name="kp_minimal">Mínima</string>
+    <string name="kp_medium">Média</string>
+    <string name="kp_high">Alta</string>
+    <string name="kp_hint">Quanto o celular desenha: a resolução da imagem 3D, a distância de desenho de objetos e cidades distantes, a água e os efeitos do clima. Mínima serve para a maioria dos celulares; se o jogo rodar liso, tente Média ou Alta. Aplica-se no próximo início.</string>
+    <string name="kd_label">Driver Vulkan</string>
+    <string name="kd_system">O do celular</string>
+    <string name="kd_import">Importar um driver (.zip ou .so)…</string>
+    <string name="kd_remove">Remover um driver importado…</string>
+    <string name="kd_hint">Outro driver Vulkan no lugar do do celular: uma build do Turnip para Adreno, PanVK para Mali (.zip do AdrenoTools ou .so). Dá para importar vários e comparar. Se o driver não carregar, o jogo roda no do celular; o relatório de erro diz qual rodou. Aplica-se no próximo início.</string>
+    <string name="kd_imported">Driver importado: %1$s</string>
+    <string name="kd_import_failed">Não foi possível importar o driver: %1$s</string>
+    <string name="k3_label">Resolução 3D</string>
+    <string name="k3_preset">Como na predefinição (Alta 83 %, Média 67 %, Mínima 50 %)</string>
+    <string name="k3_hint">A resolução em que o mundo é desenhado, em porcentagem da tela do jogo (Resolução, acima); a interface continua nítida. Mais baixa é mais rápida e mais borrada. Aplica-se no próximo início.</string>
 </resources>

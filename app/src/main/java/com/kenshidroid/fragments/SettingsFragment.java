@@ -25,6 +25,12 @@ import com.kenshidroid.game.GameInstanceManager;
 import java.util.List;
 
 public class SettingsFragment extends Fragment {
+
+    /** Kenshi: the driver file picker (bindKenshiDriver); the instance it imports for. */
+    private GameInstance driverTarget;
+    private final androidx.activity.result.ActivityResultLauncher<String[]> pickDriver =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                    this::importDriver);
     // While the native engine is chosen the renderer group shows Vulkan and ignores its own checks.
     private boolean rendererLocked;
     private boolean waylithInstance;   // RimWorld 1.7: its own Vulkan renderer, none of the box64 video options
@@ -483,6 +489,114 @@ public class SettingsFragment extends Fragment {
             for (int level = 0; level < ids.length; level++)
                 if (ids[level] == checkedId) inst.setKenshiTexQuality(level);
         });
+
+        bindKenshiDriver(view, gi);
+
+        // The 3D resolution: as the preset has it, or a percent of the screen of its own.
+        android.widget.RadioGroup scales = view.findViewById(R.id.rg_kenshi_3d);
+        final int[] scaleIds = { R.id.rb_k3_0, R.id.rb_k3_1, R.id.rb_k3_2, R.id.rb_k3_3, R.id.rb_k3_4 };
+        for (int i = 1; i < scaleIds.length; i++)
+            ((RadioButton) view.findViewById(scaleIds[i])).setText(
+                    com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i] + " %");
+        for (int i = 0; i < scaleIds.length; i++)
+            if (com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i] == inst.getKenshi3dScale()) scales.check(scaleIds[i]);
+        scales.setOnCheckedChangeListener((g, checkedId) -> {
+            for (int i = 0; i < scaleIds.length; i++)
+                if (scaleIds[i] == checkedId) inst.setKenshi3dScale(com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i]);
+        });
+
+        // The graphics preset (KenshiEngine.presetArgs): Minimal, Medium, High.
+        view.findViewById(R.id.ll_kenshi_preset).setVisibility(View.VISIBLE);
+        android.widget.RadioGroup presets = view.findViewById(R.id.rg_kenshi_preset);
+        final int[] presetIds = { R.id.rb_kp_0, R.id.rb_kp_1, R.id.rb_kp_2 };
+        presets.check(presetIds[inst.getKenshiPreset()]);
+        presets.setOnCheckedChangeListener((g, checkedId) -> {
+            for (int level = 0; level < presetIds.length; level++)
+                if (presetIds[level] == checkedId) inst.setKenshiPreset(level);
+        });
+    }
+
+    /**
+     * Kenshi's Vulkan driver: the phone's own or an imported one (game.KenshiDrivers: Turnip for Adreno, PanVK for
+     * Mali). The button names the instance's choice; tapping it lists the phone's driver, the imported ones, import
+     * and remove.
+     */
+    private void bindKenshiDriver(View view, GameInstance gi) {
+        android.widget.Button button = view.findViewById(R.id.btn_kenshi_driver);
+        com.kenshidroid.game.KenshiDrivers.Driver current =
+                com.kenshidroid.game.KenshiDrivers.find(requireContext(), gi.settings().getKenshiVkDriver());
+        button.setText(current != null ? current.name : getString(R.string.kd_system));
+        button.setOnClickListener(b -> {
+            List<com.kenshidroid.game.KenshiDrivers.Driver> drivers =
+                    com.kenshidroid.game.KenshiDrivers.list(requireContext());
+            List<String> items = new java.util.ArrayList<>();
+            items.add(getString(R.string.kd_system));
+            for (com.kenshidroid.game.KenshiDrivers.Driver d : drivers) items.add(d.name);
+            items.add(getString(R.string.kd_import));
+            if (!drivers.isEmpty()) items.add(getString(R.string.kd_remove));
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.kd_label)
+                    .setItems(items.toArray(new String[0]), (dlg, which) -> {
+                        if (which == 0) {
+                            gi.settings().setKenshiVkDriver("");
+                        } else if (which <= drivers.size()) {
+                            gi.settings().setKenshiVkDriver(drivers.get(which - 1).id);
+                        } else if (which == drivers.size() + 1) {
+                            driverTarget = gi;
+                            pickDriver.launch(new String[] { "application/zip", "application/octet-stream", "*/*" });
+                            return;
+                        } else {
+                            removeDriver(view, gi, drivers);
+                            return;
+                        }
+                        bindKenshiDriver(view, gi);
+                    })
+                    .show();
+        });
+    }
+
+    private void removeDriver(View view, GameInstance gi, List<com.kenshidroid.game.KenshiDrivers.Driver> drivers) {
+        String[] names = new String[drivers.size()];
+        for (int i = 0; i < names.length; i++) names[i] = drivers.get(i).name;
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.kd_remove)
+                .setItems(names, (dlg, which) -> {
+                    com.kenshidroid.game.KenshiDrivers.Driver d = drivers.get(which);
+                    com.kenshidroid.game.KenshiDrivers.remove(requireContext(), d);
+                    if (d.id.equals(gi.settings().getKenshiVkDriver())) gi.settings().setKenshiVkDriver("");
+                    bindKenshiDriver(view, gi);
+                })
+                .show();
+    }
+
+    private void importDriver(android.net.Uri uri) {
+        GameInstance gi = driverTarget;
+        if (uri == null || gi == null || getContext() == null) return;
+        android.content.Context app = requireContext().getApplicationContext();
+        String name = null;
+        try (android.database.Cursor c = app.getContentResolver().query(uri,
+                new String[] { android.provider.OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (c != null && c.moveToFirst()) name = c.getString(0);
+        } catch (RuntimeException ignored) { }
+        final String displayName = name;
+        new Thread(() -> {
+            String message;
+            try {
+                com.kenshidroid.game.KenshiDrivers.Driver d =
+                        com.kenshidroid.game.KenshiDrivers.importFrom(app, uri, displayName);
+                gi.settings().setKenshiVkDriver(d.id);
+                message = app.getString(R.string.kd_imported, d.name);
+            } catch (java.io.IOException e) {
+                message = app.getString(R.string.kd_import_failed, e.getMessage());
+            }
+            final String text = message;
+            android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+            ui.post(() -> {
+                android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_LONG).show();
+                View root = getView();
+                if (root != null) bindKenshiDriver(root, gi);
+            });
+        }, "DriverImport").start();
     }
 
     private void bindLanguage(View view, GameInstance gi) {

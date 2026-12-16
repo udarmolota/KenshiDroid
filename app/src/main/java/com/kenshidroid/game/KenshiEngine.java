@@ -39,6 +39,18 @@ public final class KenshiEngine {
         return new File(gi.getGamePath(), "data/gamedata.base").isFile();
     }
 
+    /** The game's executable names, as MeitouClient's GameInstall looks for them: Steam's, then GOG's. */
+    private static final String STEAM_EXE = "kenshi_x64.exe", GOG_EXE = "kenshi_GOG_x64.exe";
+
+    /** The Kenshi executable in a folder (Steam's or GOG's), or null when it has neither. */
+    public static File executable(File dir) {
+        for (String name : new String[] { STEAM_EXE, GOG_EXE }) {
+            File f = new File(dir, name);
+            if (f.isFile()) return f;
+        }
+        return null;
+    }
+
     /** The size of kenshi_x64.exe in Kenshi 1.0.68 (Steam), the build MeitouClient is written against. */
     private static final long EXE_SIZE_1_0_68 = 36_718_592L;
 
@@ -49,7 +61,41 @@ public final class KenshiEngine {
      */
     public static String versionOf(File dir) {
         if (!new File(dir, "data/gamedata.base").isFile()) return null;
-        return new File(dir, "kenshi_x64.exe").length() == EXE_SIZE_1_0_68 ? "1.0.68" : "";
+        if (new File(dir, STEAM_EXE).length() == EXE_SIZE_1_0_68) return "1.0.68";
+        // GOG's build: its executable's size for 1.0.68 is not known yet, so the card names the store instead.
+        return new File(dir, GOG_EXE).isFile() ? "GOG" : "";
+    }
+
+    /** The graphics presets' names, for a report: InstanceSettings.getKenshiPreset() 0..2. */
+    private static final String[] PRESETS = { "Minimal", "Medium", "High" };
+
+    public static String presetLabel(int preset) {
+        return PRESETS[Math.max(0, Math.min(PRESETS.length - 1, preset))];
+    }
+
+    /**
+     * MeitouClient's options for a graphics preset, one argument per element. All start from --low-end (MeitouClient's
+     * potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the screen); the
+     * options after it override its values, as MeitouClient reads its command line in order.
+     * High: --low-end as it is. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
+     * water. Minimal: the 3D at half the screen, shorter ranges still, no weather particles, the lightest water.
+     */
+    public static java.util.List<String> presetArgs(int preset) {
+        java.util.List<String> a = new java.util.ArrayList<>();
+        a.add("--low-end");
+        if (preset == 1) {
+            java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
+                    "--distant-range", "4", "--water-ocean", "128");
+        } else if (preset <= 0) {
+            java.util.Collections.addAll(a, "--render-scale", "0.5", "--object-distance", "3000",
+                    "--distant-range", "2", "--no-particles", "--water-grid", "256", "--water-ocean", "64");
+        }
+        return a;
+    }
+
+    /** The 3D resolution a preset gives, in percent of the screen (presetArgs' --render-scale; --low-end's 0.83). */
+    public static int presetRenderScale(int preset) {
+        return preset <= 0 ? 50 : preset == 1 ? 67 : 83;
     }
 
     /** MeitouClient's names of its texture levels (--texture-quality 0..4), for a report. */

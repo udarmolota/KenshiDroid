@@ -58,8 +58,13 @@ public final class ReportSummary {
                     "A mod's Harmony patch failed: the mod named next to it in Player.log is the first suspect."),
             new Rule("XML error|Error in Xml|XmlException",
                     "A mod has broken XML (defs or patches): Player.log names the file."),
-            new Rule("the game needs 1\\.3",
-                    "The phone's Vulkan driver is older than 1.3, which MeitouClient needs: Kenshi cannot run on it."),
+            new Rule("the game needs 1\\.3|No Vulkan 1\\.3 device",
+                    "The phone's GPU driver offers an older Vulkan than 1.3, which MeitouClient needs: Kenshi cannot run"
+                    + " on this phone. Only a newer GPU driver from the maker could change that."),
+            new Rule("lacks Vulkan features Meitou requires",
+                    "The phone's GPU driver offers Vulkan 1.3 but lacks features MeitouClient needs (named in game_log.txt"
+                    + " after \"lacks Vulkan features\"): Kenshi cannot run on this driver. Another driver (settings,"
+                    + " Vulkan driver) may have them."),
             new Rule("Could not find think node",
                     "The save was made with another mod list (\"Could not find think node\"): usually harmless."),
     };
@@ -111,7 +116,10 @@ public final class ReportSummary {
         sb.append("Instance : ").append(gi.getName()).append(" (")
           .append(version.isEmpty() ? "version unknown" : version)
           .append(gi.isComplete() ? "" : ", INCOMPLETE game files").append(")\n");
-        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) return sb.append(kenshiLines(s, gamePath)).toString();
+        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) {
+            currentKenshi = gi;
+            return sb.append(kenshiLines(s, gamePath)).toString();
+        }
         String engine;
         if (waylith) engine = ".NET (RimWorld 1.7)";
         else switch (s.getEngine()) {
@@ -155,15 +163,29 @@ public final class ReportSummary {
     }
 
     /** The engine, video settings, language and mods of a Kenshi instance (MeitouClient). */
+    /** The Kenshi instance build() is reporting on, for the helpers below. */
+    private static com.kenshidroid.game.GameInstance currentKenshi;
+
     private static String kenshiLines(InstanceSettings s, File gamePath) {
         StringBuilder sb = new StringBuilder();
         sb.append("Engine   : MeitouClient on .NET\n");
         sb.append("GPU      : ").append(kenshiGpu()).append('\n');
+        com.kenshidroid.game.KenshiDrivers.Driver driver = currentKenshi == null ? null
+                : com.kenshidroid.game.KenshiDrivers.find(RimDroidApplication.APP, s.getKenshiVkDriver());
+        sb.append("Memory   : ").append(kenshiMemory()).append('\n');
+        sb.append("Driver   : ").append(driver != null ? "imported: " + driver.name + " (" + driver.library.getName() + ")"
+                : "the phone's own").append('\n');
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
           .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()))
           .append(", FPS cap ").append(s.getFpsCap() > 0 ? String.valueOf(s.getFpsCap()) : "off").append('\n');
         File args = new File(gamePath, "args.txt");
-        sb.append("Options  : ").append(args.isFile() ? readFirstLines(args) : "--low-end (default)").append('\n');
+        int scale3d = s.getKenshi3dScale();
+        sb.append("3D       : ").append(scale3d > 0 ? scale3d + " % of the screen (chosen)"
+                : com.kenshidroid.game.KenshiEngine.presetRenderScale(s.getKenshiPreset()) + " % of the screen (preset)")
+          .append('\n');
+        sb.append("Options  : ").append(args.isFile() ? "args.txt: " + readFirstLines(args)
+                : "preset " + com.kenshidroid.game.KenshiEngine.presetLabel(s.getKenshiPreset()) + ": "
+                  + String.join(" ", com.kenshidroid.game.KenshiEngine.presetArgs(s.getKenshiPreset()))).append('\n');
         sb.append("Language : ").append(com.kenshidroid.game.KenshiLanguage.current(gamePath)).append('\n');
         List<String> mods = com.kenshidroid.game.KenshiEngine.activeMods(gamePath);
         sb.append("Mods     : ").append(mods.size()).append(" active\n");
@@ -187,7 +209,7 @@ public final class ReportSummary {
     private static String kenshiGpu() {
         String text = kenshiLog();
         int at = text.lastIndexOf("\nvulkan    ");
-        if (at < 0) return "unknown (no game run yet)";
+        if (at < 0) return gpuFromGameLogcat();
         int end = text.indexOf('\n', at + 1);
         String line = text.substring(at + 1, end < 0 ? text.length() : end).substring("vulkan    ".length()).trim();
         // The driver's own lines follow (Adreno: date, compiler, then "Driver Branch: (...), Vulkan x.y.z").
@@ -200,6 +222,52 @@ public final class ReportSummary {
         String driver = null;
         while (d.find()) driver = d.group(1) != null ? d.group(1) : d.group(2);
         return gpu + (v.find() ? ", Vulkan " + v.group(1) : "") + (driver != null ? ", driver " + driver.trim() : "");
+    }
+
+    /**
+     * The GPU from the game's logcat (native_engine.log, libvulkan.so's "device '<name>' api <x.y.z>" line), for a
+     * run that ended before MeitouClient logged its own vulkan line: a driver below Vulkan 1.3 stops it there.
+     */
+    private static String gpuFromGameLogcat() {
+        com.kenshidroid.game.GameInstance gi = currentKenshi;
+        if (gi == null) return "unknown (no game run yet)";
+        File log = new File(gi.getGamePath(), com.kenshidroid.game.NativeLog.FILE);
+        if (!log.isFile()) return "unknown (no game run yet)";
+        String text;
+        try { text = tail(log); } catch (IOException e) { return "unknown (no game run yet)"; }
+        java.util.regex.Matcher m = Pattern.compile("device '([^']+)' api (\\d+\\.\\d+(\\.\\d+)?)").matcher(text);
+        String found = null;
+        while (m.find()) found = m.group(1) + ", Vulkan " + m.group(2);
+        return found != null ? found : "unknown (no game run yet)";
+    }
+
+    /**
+     * The game's memory: the whole :clr process at its last exit (Android's exit record: .NET, the game's data, the
+     * GPU's share of the phone's memory and the rest) and the GPU's memory alone in the latest run (libvulkan.so's
+     * RimDroid/vkmem lines in native_engine.log: what MeitouClient allocated through Vulkan, live and peak).
+     */
+    private static String kenshiMemory() {
+        String process = "unknown";
+        try {
+            for (ApplicationExitInfo e : exits(RimDroidApplication.APP)) {
+                String p = e.getProcessName();
+                if (p != null && p.endsWith(":clr") && e.getRss() > 0) {
+                    process = String.format(Locale.US, "%.1f GB", e.getRss() / (1024.0 * 1024.0));
+                    break;
+                }
+            }
+        } catch (RuntimeException ignored) { }
+        String gpu = "unknown";
+        if (currentKenshi != null) {
+            File log = new File(currentKenshi.getGamePath(), com.kenshidroid.game.NativeLog.FILE);
+            try {
+                java.util.regex.Matcher m = Pattern.compile("device memory live (\\d+) MB [^\\n]*?\\(peak (\\d+) MB")
+                        .matcher(log.isFile() ? tail(log) : "");
+                while (m.find()) gpu = String.format(Locale.US, "%.1f GB (peak %.1f GB)",
+                        Integer.parseInt(m.group(1)) / 1024.0, Integer.parseInt(m.group(2)) / 1024.0);
+            } catch (IOException ignored) { }
+        }
+        return "game process " + process + " at the last exit, GPU " + gpu + " in the latest run";
     }
 
     /** Active Kenshi mods with a .dll in their folder: RE_Kenshi plugins, whose code MeitouClient does not run. */
@@ -285,6 +353,9 @@ public final class ReportSummary {
             String text = logText(gi, gamePath);
             if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) text += kenshiLog();
             for (Rule rule : LOG_RULES) if (rule.pattern.matcher(text).find()) findings.add(rule.finding);
+            // A driver below Vulkan 1.3 is the whole story: the abort after it is MeitouClient giving up, not a crash.
+            if (findings.stream().anyMatch(f -> f.startsWith("The phone's GPU driver offers")))
+                findings.removeIf(f -> f.startsWith("The last exit was a native crash"));
         }
         if (findings.isEmpty()) return "Diagnosis: nothing known found\n";
         StringBuilder sb = new StringBuilder("Diagnosis:\n");

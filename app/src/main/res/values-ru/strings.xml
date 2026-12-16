@@ -598,4 +598,19 @@
     <string name="editor_move_toolbar">Передвинуть панель</string>
     <string name="gog_no_kenshi">В этом аккаунте GOG нет Kenshi.</string>
     <string name="download_instance_name_title">Имя нового экземпляра</string>
+    <string name="kp_label">Пресет графики</string>
+    <string name="kp_minimal">Минимальный</string>
+    <string name="kp_medium">Средний</string>
+    <string name="kp_high">Высокий</string>
+    <string name="kp_hint">Сколько рисует телефон: разрешение 3D-картинки, дальность прорисовки объектов и дальних городов, вода и погодные эффекты. Минимальный подходит большинству телефонов; если игра идёт плавно, попробуйте Средний или Высокий. Применяется при следующем запуске.</string>
+    <string name="kd_label">Драйвер Vulkan</string>
+    <string name="kd_system">Системный</string>
+    <string name="kd_import">Импортировать драйвер (.zip или .so)…</string>
+    <string name="kd_remove">Удалить импортированный драйвер…</string>
+    <string name="kd_hint">Другой драйвер Vulkan вместо системного: сборка Turnip для Adreno, PanVK для Mali (.zip AdrenoTools или .so). Можно импортировать несколько и сравнить. Если драйвер не загрузится, игра запустится на системном; отчёт об ошибке покажет, на каком. Применяется при следующем запуске.</string>
+    <string name="kd_imported">Драйвер импортирован: %1$s</string>
+    <string name="kd_import_failed">Не удалось импортировать драйвер: %1$s</string>
+    <string name="k3_label">Разрешение 3D</string>
+    <string name="k3_preset">Как в пресете (Высокий 83 %, Средний 67 %, Минимальный 50 %)</string>
+    <string name="k3_hint">Разрешение, в котором рисуется мир, в процентах от экрана игры (настройка «Разрешение» выше); интерфейс остаётся чётким. Чем ниже, тем быстрее и мыльнее. Применяется при следующем запуске.</string>
 </resources>

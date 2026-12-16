@@ -29,10 +29,22 @@ add_library(vulkan_wrapper SHARED
     texcache/etcpak/ProcessRGB.cpp
     texcache/etcpak/Tables.cpp
     texcache/etcpak/Dither.cpp
+    vulkan_wrapper/vulkan_private_loader.c
 )
 set_target_properties(vulkan_wrapper PROPERTIES OUTPUT_NAME "vulkan")
 target_compile_options(vulkan_wrapper PRIVATE -O2 $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)
-target_link_libraries(vulkan_wrapper glfw dl log)   # glfw: rd_frame_tick, the FPS counter
+target_link_libraries(vulkan_wrapper glfw linkernsbypass dl log)   # glfw: rd_frame_tick, the FPS counter
+
+# liblinkernsbypass (BSD-2-Clause, Billy Laws): linker namespaces for the private Vulkan loader below.
+add_subdirectory(liblinkernsbypass)
+
+# libvkdriverhook.so: with vulkan_private_loader.c (in libvulkan.so above), runs the game on an imported Vulkan
+# driver (a Turnip build for Adreno, PanVK for Mali) instead of the phone's own. Loaded into a linker namespace of
+# its own ahead of a private copy of the system libvulkan.so; -z global puts it before libdl there, so the copy's
+# lookup of the phone's driver gets the imported one. Ported from DAO (XDroid360).
+add_library(vkdriverhook SHARED vulkan_wrapper/vkdriverhook.c)
+target_compile_options(vkdriverhook PRIVATE -fvisibility=hidden -Wall -Wextra)
+target_link_options(vkdriverhook PRIVATE -Wl,-z,global -Wl,-z,max-page-size=16384)
 
 # librdglibc.so — glibc's ABI for the libc calls where bionic differs (__errno_location, sysconf, mmap):
 # MonoMod inside Harmony P/Invokes "libc" as on desktop Linux; the startup hook sends them here.

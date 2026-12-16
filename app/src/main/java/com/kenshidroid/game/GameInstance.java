@@ -216,8 +216,9 @@ public class GameInstance {
             // What MeitouClient reads from the install's root besides data/: the resource list and the
             // executable (the Wwise codebooks for sound are read out of it).
             java.util.List<String> missing = new ArrayList<>();
-            for (String rel : new String[] { "data/gamedata.base", "resources.cfg", "kenshi_x64.exe" })
+            for (String rel : new String[] { "data/gamedata.base", "resources.cfg" })
                 if (!new File(root, rel).isFile()) missing.add(rel);
+            if (KenshiEngine.executable(root) == null) missing.add("kenshi_x64.exe (Steam) or kenshi_GOG_x64.exe (GOG)");
             return missing;
         }
         if (DotnetEngine.isWaylith(this)) {   // RimWorld 1.7: no Unity, no x86 launcher

@@ -29,6 +29,8 @@ static PFN_vkVoidFunction resolve_alias(const char* name, PFN_vkVoidFunction (*g
 static PFN_vkVoidFunction gipa_get(void* i, const char* n);
 static PFN_vkVoidFunction debug_utils_stub(const char* name);
 
+#include "vulkan_private_loader.h"
+
 static void* g_real;
 static PFN_vkGetInstanceProcAddr g_gipa;
 static PFN_vkGetDeviceProcAddr g_gdpa;
@@ -36,6 +38,16 @@ static PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR g_caps;
 static PFN_vkCreateSwapchainKHR g_swapchain;
 
 static void* real(const char* name) {
+    if (!g_real) {
+        // An imported driver (a Turnip or PanVK build: KENSHIDROID_VK_DRIVER, set by ClrActivity from the instance's
+        // settings) runs behind a private copy of the system loader; anything failing there falls back to the phone's.
+        const char* driver = getenv("KENSHIDROID_VK_DRIVER");
+        if (driver && driver[0]) {
+            g_real = kd_open_private_vulkan_loader(driver, getenv("KENSHIDROID_NATIVE_LIB_DIR"));
+            __android_log_print(ANDROID_LOG_INFO, "KenshiDroid/vkdriver", "Vulkan driver %s: %s", driver,
+                    g_real ? "imported, through the private loader" : "not usable, the phone's own runs the game");
+        }
+    }
     if (!g_real) {
         g_real = dlopen("/system/lib64/libvulkan.so", RTLD_NOW | RTLD_LOCAL);
         if (!g_real) g_real = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);   // never ourselves: different path
@@ -217,8 +229,30 @@ static void bcdiag_imageprops(VkFormat asked, VkImageType type, VkImageTiling ti
         BCDIAG("image props format %d type %d tiling %d usage 0x%x flags 0x%x: result %d", asked, type, tiling, usage, flags, r);
 }
 
+// ---- multiDrawIndirect for drivers without it (Mali-G68 and its Valhall kin, 2026-12-16) -------------------------
+// MeitouClient requires the feature, but draws one object per indirect command everywhere except its GPU grass, which
+// also needs drawIndirectCount (and reads gl_DrawID). On a driver without multiDrawIndirect the game is told it has it,
+// drawIndirectCount is hidden (the grass takes its CPU path), the device is made without it, and an indirect draw of
+// several objects is split into one command each: the same draws, in the same order.
+static int g_realMdi = -1;   // the driver's own multiDrawIndirect, -1 not yet asked
+
+static int mdi_emulated(void) { return g_realMdi == 0; }
+
+static void mdi_features(VkPhysicalDeviceFeatures* f, void* chain) {
+    if (g_realMdi < 0) {
+        g_realMdi = f->multiDrawIndirect;
+        if (!g_realMdi) PDIAG("multiDrawIndirect: missing in the driver, emulated (one draw per command; drawIndirectCount hidden)");
+    }
+    if (g_realMdi) return;
+    f->multiDrawIndirect = VK_TRUE;
+    for (VkBaseOutStructure* x = (VkBaseOutStructure*)chain; x; x = x->pNext)
+        if (x->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES)
+            ((VkPhysicalDeviceVulkan12Features*)x)->drawIndirectCount = VK_FALSE;
+}
+
 static void VKAPI_CALL getfeatures_wrap(VkPhysicalDevice pd, VkPhysicalDeviceFeatures* f) {
     g_getFeatures(pd, f);
+    mdi_features(f, NULL);
     if (!g_featuresLogged) {
         g_featuresLogged = 1;
         PDIAG("features: robustBufferAccess %d depthClamp %d dualSrcBlend %d independentBlend %d shaderClipDistance %d fillModeNonSolid %d BC %d ETC2 %d ASTC %d samplerAnisotropy %d vertexStoresAtomics %d fragmentStoresAtomics %d",
@@ -231,6 +265,7 @@ static void VKAPI_CALL getfeatures_wrap(VkPhysicalDevice pd, VkPhysicalDeviceFea
 
 static void VKAPI_CALL getfeatures2_wrap(VkPhysicalDevice pd, VkPhysicalDeviceFeatures2* f) {
     g_getFeatures2(pd, f);
+    mdi_features(&f->features, f->pNext);
     if (g_realBc < 0) g_realBc = f->features.textureCompressionBC;
     if (bc_convert()) f->features.textureCompressionBC = VK_TRUE;
 }
@@ -291,17 +326,21 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
             getformatprops_wrap(pd, f, &p);
         }
     }
-    if (g_realBc != 0) return g_createDevice(pd, info, a, out);
+    if (g_realBc != 0 && !mdi_emulated()) return g_createDevice(pd, info, a, out);
+    // Features the driver lacks and the engine was told it has: BC (re-encoded here), multiDrawIndirect (split here).
     VkDeviceCreateInfo copy = *info;
     VkPhysicalDeviceFeatures features;
     if (info->pEnabledFeatures) {
         features = *info->pEnabledFeatures;
-        features.textureCompressionBC = VK_FALSE;
+        if (g_realBc == 0) features.textureCompressionBC = VK_FALSE;
+        if (mdi_emulated()) features.multiDrawIndirect = VK_FALSE;
         copy.pEnabledFeatures = &features;
     }
     for (VkBaseOutStructure* s = (VkBaseOutStructure*)info->pNext; s; s = s->pNext)
-        if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2)
-            ((VkPhysicalDeviceFeatures2*)s)->features.textureCompressionBC = VK_FALSE;
+        if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2) {
+            if (g_realBc == 0) ((VkPhysicalDeviceFeatures2*)s)->features.textureCompressionBC = VK_FALSE;
+            if (mdi_emulated()) ((VkPhysicalDeviceFeatures2*)s)->features.multiDrawIndirect = VK_FALSE;
+        }
     return g_createDevice(pd, &copy, a, out);
 }
 
@@ -1902,12 +1941,20 @@ static void VKAPI_CALL drawindexed_wrap(VkCommandBuffer cb, uint32_t ic, uint32_
 static void VKAPI_CALL drawindexedindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
     __atomic_add_fetch(&g_draws, 1, __ATOMIC_RELAXED);
     if (count > 100000) ring_add("drawIndexedIndirect %u draws", count);
+    if (count > 1 && mdi_emulated()) {   // no multiDrawIndirect in the driver: one command per draw
+        for (uint32_t i = 0; i < count; i++) g_drawIndexedIndirect(cb, b, off + (VkDeviceSize)i * stride, 1, stride);
+        return;
+    }
     g_drawIndexedIndirect(cb, b, off, count, stride);
 }
 
 static void VKAPI_CALL drawindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
     __atomic_add_fetch(&g_draws, 1, __ATOMIC_RELAXED);
     if (count > 100000) ring_add("drawIndirect %u draws", count);
+    if (count > 1 && mdi_emulated()) {   // no multiDrawIndirect in the driver: one command per draw
+        for (uint32_t i = 0; i < count; i++) g_drawIndirect(cb, b, off + (VkDeviceSize)i * stride, 1, stride);
+        return;
+    }
     g_drawIndirect(cb, b, off, count, stride);
 }
 

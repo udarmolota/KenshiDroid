@@ -214,6 +214,37 @@ public class InstanceSettings {
         p.edit().putInt(pfx + "kenshi_tex_quality", Math.max(0, Math.min(4, level))).apply();
     }
 
+    // --- Kenshi's graphics preset for a phone (KenshiEngine.presetArgs): 0 Minimal (default), 1 Medium, 2 High ---
+    public int getKenshiPreset() {
+        return Math.max(0, Math.min(2, p.getInt(pfx + "kenshi_preset", 0)));
+    }
+
+    public void setKenshiPreset(int level) {
+        p.edit().putInt(pfx + "kenshi_preset", Math.max(0, Math.min(2, level))).apply();
+    }
+
+    // --- Kenshi's 3D resolution: MeitouClient's --render-scale in percent of the screen, 0 = as the preset has it ---
+    public static final int[] KENSHI_3D_SCALES = { 0, 100, 83, 67, 50 };
+
+    public int getKenshi3dScale() {
+        int v = p.getInt(pfx + "kenshi_3d_scale", 0);
+        for (int s : KENSHI_3D_SCALES) if (s == v) return v;
+        return 0;
+    }
+
+    public void setKenshi3dScale(int percent) {
+        p.edit().putInt(pfx + "kenshi_3d_scale", percent).apply();
+    }
+
+    // --- Kenshi's Vulkan driver: an imported one's id (game.KenshiDrivers), "" for the phone's own ---
+    public String getKenshiVkDriver() {
+        return p.getString(pfx + "kenshi_vk_driver", "");
+    }
+
+    public void setKenshiVkDriver(String id) {
+        p.edit().putString(pfx + "kenshi_vk_driver", id == null ? "" : id).apply();
+    }
+
     // --- Text size, RimWorld 1.7: the game's text in percent (100 / 120 / 130 / 140), windows keep
     // their size. 120 by default: at 100 the text is hard to read on a phone. ---
     public static final int[] TEXT_SCALES = { 100, 120, 130, 140 };

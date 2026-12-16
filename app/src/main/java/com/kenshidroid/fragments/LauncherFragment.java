@@ -630,11 +630,13 @@ public class LauncherFragment extends Fragment {
 
         // RimWorld 1.7 (Waylith on .NET, experimental): no Unity, no box64 — .NET in its own process.
         if (com.kenshidroid.game.DotnetEngine.isWaylith(gi)) {
+            boolean kenshi = com.kenshidroid.game.KenshiEngine.isKenshi(gi);   // Kenshi runs on .NET through this path too
             if (!com.kenshidroid.game.DotnetEngine.isAvailable(requireContext())) {
-                appendLog("RimWorld 1.7 needs the .NET engine, which is not in this build of RimDroid.");
+                appendLog(kenshi ? "Kenshi needs MeitouClient, which is not in this build of KenshiDroid."
+                        : "RimWorld 1.7 needs the .NET engine, which is not in this build of RimDroid.");
                 return;
             }
-            appendLog("Starting RimWorld 1.7 on .NET (experimental)...");
+            appendLog(kenshi ? "Starting Kenshi on MeitouClient..." : "Starting RimWorld 1.7 on .NET (experimental)...");
             requireContext().startActivity(com.kenshidroid.game.DotnetEngine.launchIntent(requireContext(), gi));
             return;
         }

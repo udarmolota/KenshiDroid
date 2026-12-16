@@ -620,4 +620,19 @@ In the cloud: %2$s
     <string name="editor_move_toolbar">Move this bar</string>
     <string name="gog_no_kenshi">No Kenshi in this GOG account.</string>
     <string name="download_instance_name_title">Name of the new instance</string>
+    <string name="kp_label">Graphics preset</string>
+    <string name="kp_minimal">Minimal</string>
+    <string name="kp_medium">Medium</string>
+    <string name="kp_high">High</string>
+    <string name="kp_hint">How much the phone draws: the 3D picture\'s resolution, how far objects and distant towns are drawn, water and weather effects. Minimal suits most phones; try Medium or High if the game runs smoothly. Applies at the next start.</string>
+    <string name="kd_label">Vulkan driver</string>
+    <string name="kd_system">The phone\'s own</string>
+    <string name="kd_import">Import a driver (.zip or .so)…</string>
+    <string name="kd_remove">Remove an imported driver…</string>
+    <string name="kd_hint">Another Vulkan driver instead of the phone\'s: a Turnip build for Adreno, PanVK for Mali (AdrenoTools .zip or .so). Several can be imported to compare. If the driver does not load, the game runs on the phone\'s own; the bug report says which one ran. Applies at the next start.</string>
+    <string name="kd_imported">Driver imported: %1$s</string>
+    <string name="kd_import_failed">Could not import the driver: %1$s</string>
+    <string name="k3_label">3D resolution</string>
+    <string name="k3_preset">As in the preset (High 83 %, Medium 67 %, Minimal 50 %)</string>
+    <string name="k3_hint">The resolution the world is drawn at, in percent of the game\'s screen (Resolution above); the interface stays sharp. Lower is faster and blurrier. Applies at the next start.</string>
 </resources>
