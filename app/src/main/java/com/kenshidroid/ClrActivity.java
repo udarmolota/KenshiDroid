@@ -387,6 +387,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 } else {
                     android.system.Os.unsetenv("KENSHIDROID_VK_DRIVER");
                 }
+                // libvulkan.so's disk cache of textures it re-encodes for GPUs without BC (Mali): shared by every
+                // instance, as its files are named by their content. Unused on a GPU that reads BC.
+                android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
+                        new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
                 args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
                         gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale());
                 // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native

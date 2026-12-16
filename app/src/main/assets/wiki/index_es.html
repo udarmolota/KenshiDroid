@@ -48,24 +48,21 @@
 <ul>
     <li><a href="#quick-start">Inicio rápido</a></li>
     <li>
-        <a href="#get-game">Cómo conseguir el juego</a>
+        <a href="#get-game">Conseguir el juego</a>
         <ol>
-            <li><a href="#steam-in-app">Desde Steam, dentro de la app</a></li>
-            <li><a href="#gog">Desde GOG</a></li>
+            <li><a href="#steam-in-app">Desde Steam, en la app</a></li>
+            <li><a href="#gog">Desde GOG, en la app</a></li>
             <li><a href="#zip-archive">Desde un archivo .zip</a></li>
         </ol>
     </li>
-    <li><a href="#dlc">DLC</a></li>
     <li><a href="#mods">Mods</a></li>
-    <li><a href="#renderers">Renderizadores y controladores</a></li>
-    <li><a href="#picture">Imagen y fluidez</a></li>
+    <li><a href="#engine">Ajustes gráficos</a></li>
+    <li><a href="#renderers">Controladores Vulkan</a></li>
     <li><a href="#controls">Controles</a></li>
-    <li><a href="#saves">Partidas y ajustes</a></li>
-    <li><a href="#compat-mode">Modo de compatibilidad</a></li>
-    <li><a href="#engine">Motor</a></li>
-    <li><a href="#performance">Cómo sacar el máximo rendimiento</a></li>
+    <li><a href="#saves">Partidas guardadas y ajustes</a></li>
+    <li><a href="#performance">Cómo obtener el mejor rendimiento</a></li>
     <li><a href="#known-issues">Problemas conocidos</a></li>
-    <li><a href="#report">Cómo reportar un problema</a></li>
+    <li><a href="#report">Reportar un problema</a></li>
 </ul>
 
 <hr>
@@ -73,148 +70,81 @@
 <section id="quick-start">
     <h2>Inicio rápido</h2>
     <p>
-        RimDroid es un launcher: ejecuta <b>tu propia copia</b> de RimWorld en Android.
-        El juego no está incluido.
+        KenshiDroid es un lanzador: ejecuta <b>tu propia copia</b> de Kenshi en Android. El juego en sí no está
+        incluido. Funciona mediante <b>MeitouClient</b>, una reimplementación de código abierto del motor de Kenshi,
+        de forma nativa en el teléfono (sin emular un PC), y dibuja con Vulkan.
     </p>
     <ol>
-        <li>Necesitas tener <b>RimWorld</b> en <b>Steam</b> o <b>GOG</b>. RimDroid ejecuta la
-            versión de <b>Linux</b> del juego, <b>RimWorld 1.6</b>; la 1.5 sigue funcionando tal cual (antigua), pero las novedades y correcciones son solo para la 1.6.</li>
-        <li>Pon el juego en la app. Con Steam, toca
-            <b>Juego</b> en la barra inferior: el juego se descarga como .zip y <b>Crear una instancia</b>
-            hace con él una instancia lista. Para GOG y las demás opciones, mira <a href="#get-game">Cómo conseguir el juego</a>.</li>
-        <li>Una <b>instancia</b> es una copia instalada del juego. Cada una tiene su propia tarjeta
-            en la pantalla principal y sus propios ajustes en el <b>icono de engranaje</b>. Puedes
-            tener varias, por ejemplo 1.5 y 1.6 lado a lado.</li>
-        <li>Al crear una instancia, RimDroid detecta la GPU de tu teléfono y elige por sí solo un
-            controlador gráfico adecuado.</li>
-        <li>Toca el botón <b>▶</b> de la tarjeta. El primer inicio tarda más mientras el juego
-            prepara sus archivos. No pulses Atrás mientras carga.</li>
+        <li>Necesitas tener <b>Kenshi</b> en <b>Steam</b> o en <b>GOG</b>. KenshiDroid ejecuta la versión para
+            <b>Windows</b> del juego, la 1.0.68 (la actual).</li>
+        <li>Lleva el juego a la app: descárgalo desde Steam o GOG dentro de la app, o importa un .zip de tu carpeta
+            de Kenshi del PC. Consulta <a href="#get-game">Conseguir el juego</a>.</li>
+        <li>Una <b>instancia</b> es una copia instalada del juego. Cada una tiene su propia tarjeta en la pantalla
+            principal y sus propios ajustes tras el <b>icono del engranaje</b>.</li>
+        <li>Toca el botón <b>▶</b> de la tarjeta. El primer inicio tarda más: MeitouClient prepara sus cachés, y la
+            primera vez que recorres un lugar también tarda un poco. No pulses Atrás mientras carga.</li>
     </ol>
     <p>
-        Necesitas Android 11 o posterior, un teléfono de 64 bits y al menos <b>6 GB de RAM</b>
-        (8 GB o más para jugar cómodo), además de 5–10 GB de espacio libre.
+        Necesitas Android 11 o posterior, un teléfono de 64 bits con <b>Vulkan 1.3</b>, un procesador de clase
+        <b>Snapdragon 865 / Dimensity 1000–1100</b> o superior y al menos <b>6 GB de RAM</b> (se recomiendan 8 GB o
+        más), además de unos 13 GB de almacenamiento libre por instancia.
     </p>
-    <p>El <b>?</b> en la parte superior de cada pantalla abre esta página en la parte que habla
-        de esa pantalla.</p>
-    <p>El menú ⋮ de la tarjeta de una instancia tiene <b>Añadir a la pantalla de inicio</b>: un acceso directo que inicia el juego directamente, sin pasar por el lanzador.</p>
-    <p>¿Algo salió mal? Mira <a href="#report">Cómo reportar un problema</a>.</p>
+    <p>El <b>?</b> de la parte superior de cada pantalla abre esta página en la sección sobre esa pantalla.</p>
+    <p>El menú ⋮ de la tarjeta de una instancia tiene <b>Añadir a la pantalla de inicio</b>: un acceso directo que
+        inicia el juego al momento, sin pasar por el lanzador.</p>
+    <p>¿Algo ha fallado? Consulta <a href="#report">Reportar un problema</a>.</p>
 </section>
 
 <hr>
 
 <section id="get-game">
-    <h2>Cómo conseguir el juego</h2>
-    <p>
-        RimDroid necesita la <b>versión de Linux</b> de RimWorld, de una tienda donde tengas el
-        juego. Elige una de las opciones de abajo.
-    </p>
+    <h2>Conseguir el juego</h2>
+    <p>Elige una de las formas de abajo. Todas necesitan una copia de Kenshi que sea tuya.</p>
 
     <section id="steam-in-app">
-        <h3>1. Desde Steam, dentro de la app</h3>
+        <h3>1. Desde Steam, en la app</h3>
         <ol>
-            <li>Toca <b>Juego</b> en la barra inferior, pestaña <b>Juego</b>.</li>
-            <li>Elige <b>RimWorld 1.6</b> o, si la app lo ofrece, <b>RimWorld 1.7</b>. La 1.7
-                se descarga de la rama principal de Steam, la versión oficial.</li>
-            <li>Inicia sesión con tu cuenta de Steam. Tus datos van solo a Steam y no se guardan.
-                Aprueba el inicio de sesión en la app Steam Mobile o escribe el código de
-                Steam Guard.</li>
-            <li>Toca <b>Descargar</b>. El juego se guarda como .zip en <b>Download/RimDroid</b>
-                con el número de su compilación de Steam (necesita <b>Acceso a todos los
-                archivos</b>). Si esa compilación ya está ahí, no se vuelve a descargar.</li>
-            <li>Toca <b>Crear una instancia</b>: la nueva instancia se crea a partir de ese zip. Con
-                el mismo zip puedes crear más instancias después, como con cualquier zip del
-                juego.</li>
-            <li>Si la descarga se detiene, iníciala otra vez con la misma versión y continuará donde
-                se detuvo.</li>
+            <li>Toca <b>Juego</b> en la barra inferior.</li>
+            <li>Inicia sesión con tu cuenta de Steam. Tus datos de acceso van solo a Steam y no se guardan. Aprueba
+                el inicio de sesión en la app Steam Mobile o introduce el código de Steam Guard.</li>
+            <li>Toca <b>Descargar</b> y ponle un nombre a la nueva instancia. El juego (unos 10 GB) se descarga
+                directamente en una nueva instancia.</li>
+            <li>La opción <b>Guardar también una copia ZIP en Download/KenshiDroid</b> guarda el juego también como
+                .zip, para poder volver a crear la instancia más adelante sin descargar (unos 12 GB más; necesita
+                <b>Acceso a todos los archivos</b>).</li>
+            <li>Si la descarga se detiene, iníciala de nuevo: continúa donde se quedó.</li>
         </ol>
-        <p>
-            Para bajar otra compilación en lugar de la predeterminada, escribe su <b>ID de
-            manifiesto</b> en el campo avanzado (los ID aparecen en SteamDB). Para una compilación
-            de la rama unstable, marca también <b>Manifiesto de la rama unstable (beta)</b>. Si no,
-            déjalo vacío.
-        </p>
-        <p>
-            <b>Una compilación 1.7 más nueva para una instancia que ya tienes:</b> descárgala como
-            arriba y luego, en el menú <b>⋮</b> de la tarjeta de la instancia, toca <b>Actualizar el
-            juego</b> y <b>Actualizar</b> (el zip recién descargado ya está elegido; puedes elegir
-            otro). Los mods, las partidas y los ajustes se quedan. Se guardan la compilación anterior
-            y una copia de las partidas, y <b>Volver a …</b> en la misma pantalla regresa a ellas (la
-            compilación nueva y sus partidas pasan entonces a ser el respaldo). Solo se guarda el
-            último respaldo. Solo para instancias 1.7.
-        </p>
     </section>
 
     <section id="gog">
-        <h3>2. Desde GOG</h3>
+        <h3>2. Desde GOG, en la app</h3>
         <ol>
-            <li>Abre el menú lateral y toca <b>Iniciar sesión en GOG</b>. Inicia sesión con tu
-                correo y contraseña de GOG en la propia página de GOG: RimDroid nunca ve tu
-                contraseña.</li>
-            <li>El inicio de sesión con una cuenta vinculada, como Google, no funciona dentro de una
-                app. Si sueles entrar así, primero crea una contraseña de GOG: gog.com → Sign in →
-                Password reset.</li>
-            <li>Toca <b>Comprobar biblioteca</b>. RimWorld aparece como una tarjeta, con sus DLC
-                debajo.</li>
-            <li>Toca <b>Descargar</b> en el juego y en cada DLC que quieras. Los archivos se
-                descargan uno tras otro en la carpeta pública <b>Download/RimDroid</b>; permite el
-                <b>acceso a todos los archivos</b> cuando se te pida. Mientras tanto puedes cambiar
-                a otras apps. Si una descarga se detiene, toca el botón otra vez para
-                continuar.</li>
-            <li>Cuando el juego termina de descargarse, su botón cambia a <b>Crear una
-                instancia</b>. La nueva instancia recibe el juego junto con todos los DLC que ya
-                descargaste.</li>
+            <li>Abre el menú lateral y toca <b>Iniciar sesión en GOG</b>. Inicia sesión con tu correo y tu contraseña
+                de GOG en la propia página de GOG: KenshiDroid nunca ve tu contraseña.</li>
+            <li>El inicio de sesión mediante una cuenta vinculada, como Google, no funciona dentro de una app. Si es
+                así como entras normalmente, crea primero una contraseña de GOG: gog.com → Iniciar sesión →
+                Restablecer contraseña.</li>
+            <li>Toca <b>Comprobar biblioteca</b> y después <b>Descargar Kenshi en una nueva instancia</b>. El lanzador
+                obtiene el juego igual que GOG Galaxy. Mientras tanto puedes cambiar a otras apps.</li>
         </ol>
-        <details>
-            <summary>En una PC</summary>
-            <div class="details-content">
-                <p>En tu biblioteca de gog.com, descarga los instaladores de <b>Linux</b> (archivos
-                    .sh) de RimWorld y de los DLC que tengas. Ponlos todos en un solo archivo
-                    <b>.zip</b>, cópialo al teléfono y agrégalo como se explica en
-                    <a href="#zip-archive">Desde un archivo .zip</a>. El .zip hace falta porque los
-                    administradores de archivos no siempre le pasan bien un archivo .sh suelto a las
-                    apps.</p>
-            </div>
-        </details>
     </section>
 
     <section id="zip-archive">
         <h3>3. Desde un archivo .zip</h3>
         <p>
-            Abre el menú lateral y toca <b>Añadir instancia del juego</b>, o el <b>+</b> en la parte
-            superior de la pantalla principal. Escribe un nombre, toca <b>Elegir archivo ZIP</b>,
-            elige el archivo y toca <b>Instalar</b>.
+            Comprime en un .zip la carpeta de Kenshi de tu instalación de PC (la que tiene <code>kenshi_x64.exe</code>
+            o <code>kenshi_GOG_x64.exe</code> y la carpeta <code>data</code>) y cópialo al teléfono. Luego toca el
+            <b>+</b> de la parte superior de la pantalla principal (o <b>Añadir instancia del juego</b> en el menú
+            lateral), escribe un nombre, elige el .zip y toca <b>Instalar</b>.
         </p>
         <ul>
-            <li>El .zip puede contener la versión de <b>Linux</b> de RimWorld, la que tiene el
-                archivo <code>RimWorldLinux</code> (puede estar dentro de una carpeta, RimDroid lo
-                encuentra), o los instaladores <b>.sh</b> de GOG del juego y sus DLC.</li>
-            <li>Usa un nombre corto: letras latinas y números, hasta 40 caracteres.</li>
-            <li>No hace falta conservar el .zip, pero sirve más adelante para reinstalar o para
-                crear otra instancia de la misma versión.</li>
-            <li>Mientras se crea la instancia, una tarjeta en la pantalla principal muestra el
-                progreso. Mientras tanto puedes salir de esa pantalla o de la app.</li>
+            <li>Usa un nombre corto: letras latinas y dígitos, hasta 40 caracteres.</li>
+            <li>Mientras se crea la instancia, una tarjeta en la pantalla principal muestra el progreso. Mientras
+                tanto puedes salir de esa pantalla, o de la app.</li>
+            <li><b>Guardar como ZIP</b> en el menú ⋮ de la tarjeta de una instancia empaqueta una instancia existente
+                en un .zip en <b>Download/KenshiDroid</b>. Ese .zip se instala con <b>+</b> de la misma forma.</li>
         </ul>
     </section>
-</section>
-
-<hr>
-
-<section id="dlc">
-    <h2>DLC</h2>
-    <ul>
-        <li><b>Desde Steam:</b> en <b>Descargas de Steam</b>, pestaña <b>DLC</b>, marca los DLC que
-            tiene tu cuenta y toca <b>Descargar los DLC seleccionados</b>. Cada uno se guarda como
-            un .zip en <b>Download/RimDroid</b>.</li>
-        <li><b>Desde GOG:</b> descárgalo desde su tarjeta en <b>Iniciar sesión en GOG</b> y luego
-            toca <b>Instalar</b> en la misma tarjeta. Un DLC descargado antes de crear la instancia
-            se incluye en ella automáticamente.</li>
-        <li><b>Para instalar un archivo de DLC</b>, abre el menú lateral, toca <b>Instalar mod /
-            DLC</b>, elige el archivo y la instancia, abre la pestaña <b>DLC</b> y toca
-            <b>Instalar</b>. Los instaladores de GOG se reconocen solos.</li>
-        <li>Un DLC debe coincidir con la versión del juego de la instancia: un DLC para 1.6 va en
-            una instancia 1.6. Por eso la pantalla de instalación siempre te pide elegir la
-            instancia.</li>
-    </ul>
 </section>
 
 <hr>
@@ -222,141 +152,71 @@
 <section id="mods">
     <h2>Mods</h2>
     <ul>
-        <li><b>Descargas de Steam</b>, pestaña <b>Mods</b>, descarga mods del Workshop por ID: el
-            número al final del enlace del Workshop (<i>…/filedetails/?id=NÚMERO</i>). No hace falta
-            iniciar sesión en Steam; puedes separar varios ID con espacios. Cada mod se guarda como
-            un .zip en <b>Download/RimDroid</b>. <b>Descargar con el navegador</b>, en la misma
-            pestaña, abre en cambio un sitio de terceros.</li>
-        <li>Instálalos desde el menú lateral, <b>Instalar mod / DLC</b>, pestaña <b>MODS</b>. RimDroid
-            encuentra la carpeta real del mod (la que tiene <code>About/About.xml</code>) dentro de
-            cualquier .zip.</li>
-        <li>Una <b>colección del Workshop</b> funciona igual: pega su enlace o ID y se descargan
-            todos sus mods.</li>
-        <li><b>Workshop</b>, en la barra inferior, abre el propio Workshop de RimWorld, con la
-            búsqueda y los filtros de Steam. Toca <b>↓</b> en la tarjeta de un mod o colección (o
-            <b>A la cola</b> en su página) y luego <b>Descargar</b>: la cola pasa a <b>Descargas de
-            Steam</b> y se descarga como arriba. <b>A−</b> / <b>A+</b> cambian el tamaño del texto. En
-            <b>Instalar mod / DLC</b> puedes elegir varios .zip a la vez.</li>
-        <li><b>Mods</b>, en el menú lateral, muestra los mods de una instancia: arriba los
-            <b>Activos</b> en orden de carga, debajo los <b>Inactivos</b>, con un buscador. El
-            interruptor activa o desactiva un mod, la papelera borra un mod descargado y un toque
-            muestra sus detalles. <i>No es para 1.6</i> marca un mod que no indica esta versión del
-            juego; <i>No instalado</i>, uno que está en la lista pero cuya carpeta falta. Cierra antes
-            el juego: mientras está abierto la lista no se puede cambiar.</li>
-        <li><b>Ordenar</b> coloca los mods activos como piden sus autores (lo que un mod necesita
-            se carga antes): primero Harmony, luego Core y los DLC. Antes de cambiar nada muestra
-            cuántos mods se mueven y qué mods necesarios faltan (con su número del Workshop) o están
-            desactivados. <b>Instalar faltantes</b> descarga del Workshop los que faltan y los
-            instala en la instancia ya activados (Ordenar los coloca en su sitio); lo que una
-            descarga anónima no puede obtener (un DLC, un mod sin enlace al Workshop, uno de pago o
-            privado) se lista al final para añadirlo a mano. Los mods necesarios que están instalados pero
-            desactivados se activan, junto con lo que necesitan a su vez; si no hay nada que descargar,
-            el botón se llama <b>Activar faltantes</b>. <b>Desactivar dependientes</b> lo resuelve al revés:
-            desactiva cada mod que necesita, directamente o a través de otro mod, un mod que no está
-            activo, y los demás conservan su orden. Para mover un mod a mano, arrástralo
-            por <b>≡</b>; mantenerlo pulsado ofrece <b>Mover al principio</b> /
-            <b>Mover al final</b>.</li>
-        <li>El botón de copiar (dos hojas) copia los mods descargados de la instancia a otra
-            instancia; los que ya tiene se dejan como están. Marca <b>Activar también los mismos
-            mods, en el mismo orden</b> para pasarle también la lista de mods (se omite un DLC que no
-            tenga). Ordenar también usa las reglas de orden que los jugadores reunieron para mods que
-            no las declaran (la Community Rules Database de RimSort).</li>
-        <li>Los mods que necesitan <b>Harmony</b> funcionan: agrega también el mod Harmony, como en
-            PC.</li>
-        <li>Se probaron listas de hasta unos 50 mods. Las listas más grandes son terreno sin
-            probar.</li>
-        <li><b>Administrar almacenamiento</b>, en el menú ⋮ de una tarjeta de instancia, abre la
-            carpeta de esa instancia en el administrador de archivos del teléfono, por si quieres
-            agregar o quitar archivos a mano.</li>
-        <li>Si el texto en chino, japonés o coreano no se ve, instala el mod de fuentes
-            <a href="https://www.mediafire.com/file/s4axik3wwdvrtze/RimDroidCJKmod.zip/file" target="_blank">RimDroidCJKmod</a>:
-            agrega el .zip con <b>Instalar mod / DLC</b>, pestaña <b>MODS</b>, y actívalo en el menú de
-            mods del juego. No necesita otros mods.</li>
-        <li><b>Actualizaciones:</b> cada mod del Workshop en la lista tiene un botón con flechas
-            circulares que pregunta a Steam si hay una versión nueva; el mismo botón arriba, <b>Buscar
-            actualizaciones de todos los mods</b>, pregunta por todos a la vez. Un botón verde indica
-            una actualización: tócalo para descargarla e instalarla. Los mods quedan activados o
-            desactivados como estaban. Funciona con mods del Workshop.</li>
+        <li><b>Mods</b> en el menú lateral muestra los mods de una instancia: <b>Activados</b> arriba,
+            <b>Desactivados</b> abajo. El interruptor activa o desactiva un mod. Los mods activados se cargan de
+            arriba abajo: un mod más abajo se impone a uno más arriba cuando cambian lo mismo. Las flechas suben o
+            bajan un mod en el orden y la papelera lo borra. Los cambios se aplican la próxima vez que se inicie el
+            juego.</li>
+        <li><b>Añadir un mod (ZIP)</b> instala un mod desde un .zip; KenshiDroid encuentra dentro la carpeta del mod
+            (la que tiene el archivo <code>.mod</code>).</li>
+        <li><b>Workshop</b> en la barra inferior abre el Steam Workshop de Kenshi, con la búsqueda y los filtros de
+            Steam. Toca <b>↓</b> en un mod (o <b>A la cola</b> en su página) y después <b>Descargar</b>. No hace
+            falta iniciar sesión en Steam. Un mod del Workshop también se puede descargar por su número: el número
+            al final de su enlace (<i>…/filedetails/?id=NUMBER</i>).</li>
+        <li><b>Los mods con un .dll</b> (plugins de RE_Kenshi) no funcionan en MeitouClient. Muchos tienen versiones
+            adaptadas para él en el Workshop, marcadas como <b>[Meitou Client]</b>: instala la versión adaptada en
+            lugar del original. El reporte de errores nombra los mods con .dll que encuentra.</li>
+        <li><b>Administrar almacenamiento</b> en el menú ⋮ de la tarjeta de una instancia abre la carpeta de la
+            instancia en el gestor de archivos del teléfono, por si quieres añadir o quitar archivos a mano.</li>
+    </ul>
+</section>
+
+<hr>
+
+<section id="engine">
+    <h2>Ajustes gráficos</h2>
+    <p>Todos están en los ajustes de la instancia (icono del engranaje) y se aplican la próxima vez que se inicie el
+        juego.</p>
+    <ul>
+        <li><b>Preajuste gráfico</b>: cuánto dibuja el teléfono — la resolución de la imagen 3D, a qué distancia se
+            dibujan los objetos y las ciudades lejanas, los efectos de agua y del clima. <b>Mínimo</b> (el valor
+            predeterminado) va bien en la mayoría de teléfonos; prueba <b>Medio</b> o <b>Alto</b> si el juego va
+            fluido.</li>
+        <li><b>Resolución 3D</b>: la resolución a la que se dibuja el mundo, en porcentaje de la pantalla del juego;
+            la interfaz sigue nítida. <b>Como en el preajuste</b> sigue al preajuste (Alto 83 %, Medio y Mínimo
+            67 %), o elige tú 100, 83 o 67 %. Cuanto más baja, más rápida y más borrosa.</li>
+        <li><b>Calidad de texturas</b>: el nivel de texturas que carga MeitouClient, como en los propios ajustes
+            gráficos del juego, de Máxima a La más baja. Se recomienda <b>Baja</b>. Los niveles más bajos ocupan
+            menos memoria: con Máxima el teléfono puede quedarse sin memoria en las ciudades grandes. En un teléfono
+            menos potente, baja esto primero.</li>
+        <li><b>Resolución de renderizado</b>: el tamaño de la pantalla del juego. Pantalla completa a la resolución
+            del teléfono es lo más nítido; <b>Bordes negros 1366×768</b> es lo más rápido.</li>
+        <li><b>En pantalla durante el juego</b>: <b>FPS</b> muestra la tasa de fotogramas; <b>Info completa</b>
+            muestra una barra arriba con la carga de la GPU y la CPU, la memoria, el consumo de energía, la
+            temperatura y una gráfica de FPS — útil para ver qué ralentiza el juego.</li>
+        <li><b>Límite de FPS</b> (30, 60 o sin límite) suaviza los altibajos y mantiene el teléfono más
+            fresco.</li>
+        <li><b>Idioma del juego</b>: las traducciones propias del juego de tu copia de Kenshi.</li>
     </ul>
 </section>
 
 <hr>
 
 <section id="renderers">
-    <h2>Renderizadores y controladores</h2>
+    <h2>Controladores Vulkan</h2>
     <p>
-        Un renderizador traduce los gráficos de escritorio del juego para Android. Elígelo en los
-        ajustes de la instancia (icono de engranaje), tarjeta <b>Vídeo</b>.
-    </p>
-
-    <h3>Zink ZFA (Vulkan)</h3>
-    <p>
-        Es el predeterminado y el recomendado. Dibuja mediante el controlador Vulkan de tu
-        teléfono, que se elige justo debajo.
-    </p>
-
-    <h3>MobileGlues (sin Vulkan)</h3>
-    <p>
-        Dibuja mediante el controlador OpenGL ES del teléfono y no necesita Vulkan en absoluto.
-        Experimental. Pruébalo si Zink da una pantalla negra o una imagen rota; puede ayudar en
-        teléfonos sin una GPU Snapdragon (Adreno).
-    </p>
-    <p>
-        Con este renderizador, las texturas del juego se convierten al formato del teléfono en cada
-        inicio, lo que cuesta 10–20 segundos de carga. <b>Caché de texturas (MobileGlues)</b> en el
-        menú lateral, <b>Ajustes</b>, guarda las texturas ya convertidas en el disco (<b>Guardar las
-        texturas convertidas</b>, activado por defecto), así que a partir del segundo inicio el juego
-        llega antes al menú. La caché es común a todas las instancias y ocupa unos cientos de MB con
-        todos los DLC; <b>Borrar</b> la elimina y el siguiente inicio la vuelve a llenar.
-    </p>
-
-    <h3>Controladores Vulkan (para Zink)</h3>
-    <p>
-        Al crear una instancia, RimDroid elige un controlador para tu GPU, y
-        <b>Controlador recomendado (detectar GPU)</b> vuelve a hacerlo. Si la imagen se ve mal o
-        sigue negra, prueba otro.
+        El juego dibuja con el controlador Vulkan propio del teléfono. <b>Controlador Vulkan</b> en los ajustes de la
+        instancia permite usar otro en su lugar: una versión de <b>Turnip</b> para GPU Snapdragon (Adreno), o
+        <b>PanVK</b> para GPU Mali. Impórtalo como .zip de AdrenoTools o como archivo .so; se pueden importar varios
+        para compararlos. En algunos teléfonos Adreno, un Turnip reciente da una tasa de fotogramas claramente más
+        alta que el controlador propio del teléfono.
     </p>
     <ul>
-        <li><b>System (phone driver)</b>: el controlador propio del teléfono. Funciona con
-            cualquier GPU y es la opción correcta en teléfonos sin una GPU Snapdragon
-            (Adreno).</li>
-        <li><b>Turnip</b> y <b>Freedreno</b>: controladores de código abierto para GPU Snapdragon
-            (Adreno), cada uno hecho para la generación de GPU indicada en la lista (6xx, 7xx, 8xx,
-            830/840).</li>
-        <li><b>Turnip Adreno 7XX_new (v26.2)</b>: el primero que conviene probar en Adreno 7xx
-            cuando la pantalla sigue negra.</li>
-        <li><b>Turnip Adreno 6xx (legacy)</b>: para GPU Adreno 6xx antiguas, como la del
-            Snapdragon 685.</li>
-        <li><b>Custom driver (imported)</b>: tu propio controlador. Impórtalo en el menú lateral,
-            <b>Controlador Vulkan personalizado</b> (un archivo .so o un .zip de AdrenoTools).
-            Luego lo comparten todas las instancias.</li>
-    </ul>
-</section>
-
-<hr>
-
-<section id="picture">
-    <h2>Imagen y fluidez</h2>
-    <p>Todo esto está en los ajustes de la instancia (icono de engranaje).</p>
-    <ul>
-        <li><b>Resolución de renderizado</b>: una resolución menor da más FPS en GPU débiles y una
-            interfaz más grande; la pantalla completa a la resolución propia del teléfono es la más
-            nítida. <b>Bordes negros 1366×768</b> es la más rápida.</li>
-        <li><b>Compresión de texturas</b> reduce las texturas para ahorrar memoria y ganar FPS, y
-            hace falta para cargar varios DLC en teléfonos más débiles. Afecta sobre todo a las
-            plantas y los recursos; los colonos y los animales nunca se tocan. <b>Baja</b> es un
-            buen equilibrio; <b>Muy baja</b> es algo más rápida, pero las plantas se ven
-            borrosas.</li>
-        <li><b>Tamaño del texto</b> (solo RimWorld 1.7): 100 / 120 / 130 / 140 %, 120 por defecto.
-            Solo crecen las letras; las ventanas y los botones mantienen su tamaño. Con 130–140 %
-            algunas etiquetas en campos estrechos pueden no caber.</li>
-        <li><b>En pantalla durante el juego</b>: <b>FPS</b> muestra la tasa de fotogramas en la esquina
-            superior izquierda; <b>Info completa</b> muestra una barra arriba con la carga de GPU y CPU,
-            memoria, consumo, temperatura y un gráfico de FPS: ayuda a ver qué frena el juego. Se aplica
-            en el siguiente inicio.</li>
-        <li><b>Límite de FPS</b> (30, 60 o sin límite) suaviza los saltos y deja más procesador
-            para el juego, lo que puede subir la velocidad del juego en teléfonos más débiles.
-            Prueba 60 o 30 si el contador salta mucho.</li>
+        <li>Si un controlador importado no carga, el juego funciona con el propio del teléfono; el reporte de errores
+            indica cuál se usó.</li>
+        <li><b>Quitar un controlador importado</b> en el mismo diálogo borra uno.</li>
+        <li>El primer inicio con un controlador nuevo tarda más: los shaders del juego se compilan para él una
+            vez.</li>
     </ul>
 </section>
 
@@ -365,181 +225,67 @@
 <section id="controls">
     <h2>Controles</h2>
 
-    <h3>Toques</h3>
+    <h3>Táctil</h3>
     <ul>
-        <li><b>Toca</b> para hacer clic izquierdo.</li>
-        <li><b>Deja un dedo quieto</b> un momento para hacer clic derecho, que da órdenes como
-            «ir aquí». Una vibración corta lo confirma.</li>
-        <li><b>Pellizca</b> con dos dedos para hacer zoom.</li>
-        <li>Mueve la cámara con el stick izquierdo. Para arrastrar el mapa con un dedo, activa
-            <b>Mover el mapa arrastrando con el dedo</b> en los ajustes de la instancia.</li>
-        <li><b>Construir con un dedo</b> (RimWorld 1.7, y 1.6 con el motor nativo): con una
-            construcción elegida en el Arquitecto, desliza un dedo por el mapa para mover su contorno,
-            toca el contorno para construirla ahí, o toca otro punto para llevar el contorno allí.
-            Muros, suelos, conductos y zonas se dibujan arrastrando un dedo. Los menús y la barra de
-            abajo siguen respondiendo a un toque normal.</li>
+        <li><b>Toca</b> para hacer clic izquierdo; <b>arrastra</b> un dedo para dibujar un recuadro de
+            selección.</li>
+        <li><b>Mantén pulsado</b> para abrir el menú de órdenes, como al mantener el botón derecho en un PC: se queda
+            abierto, toca una orden para elegirla.</li>
+        <li><b>Haz zoom</b> pellizcando con dos dedos o con la barra de desplazamiento en pantalla.</li>
+        <li><b>Girar la cámara</b>: mantén <b>Ctrl</b> y mueve el stick derecho.</li>
     </ul>
 
     <h3>Controles en pantalla</h3>
     <ul>
-        <li>El diseño predeterminado tiene un stick para el cursor del mouse, un stick para la
-            cámara, clic izquierdo y derecho, menú (Esc), pausa (Space), las velocidades 1–3, el
-            arquitecto (Tab), las pestañas Trabajo, Horario y Asignar (F1–F3), rotar (E), Shift para
-            encolar órdenes y los atajos del juego B, H y L. Sus botones muestran iconos; el ojo oculta
-            y muestra los controles, el teclado abre el teclado del teléfono.</li>
-        <li>Cámbialos en el menú lateral, <b>Editar controles en pantalla</b> (si hay varias instancias,
-            pregunta cuál): toca un elemento para seleccionarlo y arrástralo para moverlo. <b>Añadir</b>
-            crea botones asignados a cualquier tecla o acción del mouse; <b>Restablecer</b> vuelve al
-            diseño predeterminado. El botón de cuadrícula alterna entre <b>Cuadrícula: no</b> (colocar
-            los botones libremente), <b>Cuadrícula: fina</b> (una cuadrícula densa para un ajuste exacto)
-            y <b>Cuadrícula: gruesa</b> (una cuadrícula amplia para alinearlos).</li>
-        <li><b>Iconos de botones</b>, en el menú lateral, muestra imágenes en lugar de las etiquetas de
-            los botones: elige la instancia y pulsa <b>Aplicar</b> junto a un paquete, y cada botón
-            recibe el icono de su acción. RimDroid trae su propio paquete; <b>Importar un paquete
-            (zip)</b> añade el tuyo, y <b>Quitar</b> junto a un paquete quita sus
-            iconos y devuelve las etiquetas. Aplicar queda en gris mientras no cambiaría nada. En el editor, <b>Iconos</b> hace lo mismo con el diseño abierto, y
-            el panel de cada botón tiene <b>Elegir icono</b> y <b>Quitar icono</b>. Un paquete es un .zip
-            de imágenes PNG, blancas sobre fondo transparente, con el nombre de la acción: click,
-            right_click, middle_click, zoom_in, zoom_out, menu, pause, accept, speed_1 a speed_4,
-            architect, work, schedule, assign, animals, wildlife, research, quests, world, history,
-            rotate_left, rotate_right, queue, forbid, prev_colonist, next_colonist, camera_up,
-            camera_down, camera_left, camera_right, keyboard, toggle_controls. Un pack.json opcional da
-            el nombre: <code>{"format": 1, "name": "Mis iconos"}</code>; añade <code>"tint": false</code>
-            para imágenes en color.</li>
-        <li>La tarjeta <b>Controles en pantalla</b> de <b>Importar / exportar</b> (barra inferior → <b>Importar</b>) guarda el diseño de una instancia
-            como archivo .json o lo carga. Los iconos no van en el archivo: en otro teléfono aplica allí
-            un paquete de iconos.</li>
-        <li>En el editor, un <b>toque</b> en un elemento abre sus ajustes; un dedo que se mueve lo
-            arrastra.</li>
-        <li><b>Mover los controles dentro del juego:</b> mantén pulsado un momento el botón del ojo
-            (<b>V</b>). Cada elemento recibe un contorno y sigue a tu dedo, y el juego ignora los toques
-            mientras tanto. Mantén V otra vez para terminar: la disposición se guarda. Un toque corto en
-            V sigue ocultando y mostrando los controles. El tamaño, la transparencia y las acciones se
-            cambian en el editor.</li>
-        <li><b>Add</b> también ofrece un <b>Touchpad (cursor)</b>, como en un portátil: desliza un dedo
-            sobre él para mover el cursor y tócalo para un clic izquierdo. En sus ajustes, <b>No
-            outline</b> lo vuelve invisible y <b>Full screen</b> convierte toda la pantalla fuera de los
-            demás controles en touchpad. Y una <b>Scroll bar (mouse wheel)</b>: desliza hacia arriba o
-            abajo sobre ella para girar la rueda del mouse, que acerca el mapa o desplaza una
-            lista.</li>
-        <li>Los botones pueden usar más teclas: Ctrl, Alt y Shift izquierdos y derechos, signos de
-            puntuación, Insert, Home, End, Page Up / Page Down, Caps Lock y el teclado numérico.</li>
-    </ul>
-
-    <h3>Escribir</h3>
-    <p>
-        Para escribir en el juego, por ejemplo para renombrar a un colono, toca el campo de texto y
-        luego el botón del teclado: se abre el teclado del teléfono y lo que escribas llega al juego. Toca
-        de nuevo para cerrarlo. Funciona solo en RimWorld 1.6 y solo con letras
-        latinas.
-    </p>
-
-    <h3>Control, mouse y teclado</h3>
-    <ul>
-        <li>Un <b>control</b> físico funciona: el stick derecho mueve el cursor, el izquierdo la
-            cámara, los gatillos hacen clic y los botones superiores hacen zoom. Si los botones
-            están cambiados, corrígelos en los ajustes de la instancia, <b>Asignación del
-            control</b>: toca <b>Empezar</b> y presiona el botón que quieras para cada
-            acción.</li>
-        <li>Un <b>mouse y un teclado</b> físicos también funcionan.</li>
-        <li>El juego siempre va en horizontal. <b>Girar la imagen (180°)</b> lo voltea para un
-            control o soporte que sostiene el teléfono al revés. Se aplica desde el siguiente
-            inicio.</li>
+        <li>La distribución predeterminada tiene un stick para el cursor del ratón y otro para la cámara, clic
+            izquierdo y derecho, menú (Esc), pausa, velocidades de juego 1–3, Ctrl, Shift, el inventario y las teclas
+            principales del juego. El ojo oculta y muestra los controles; el botón del teclado abre el teclado del
+            teléfono.</li>
+        <li>Cámbialos en el menú lateral, <b>Editar controles en pantalla</b>: toca un elemento para abrir sus
+            ajustes, arrástralo para moverlo. <b>Añadir</b> crea botones asignados a cualquier tecla o acción del
+            ratón, un <b>Touchpad (cursor)</b> o una <b>Barra de desplazamiento (rueda del ratón)</b>;
+            <b>Restablecer</b> vuelve a la distribución predeterminada. El botón de cuadrícula cambia entre una
+            distribución libre y una cuadrícula pequeña o grande.</li>
+        <li><b>Mover los controles directamente en el juego:</b> mantén pulsado un momento el botón del ojo. Cada
+            elemento recibe un contorno y sigue tu dedo. Mantén pulsado el ojo de nuevo para terminar: la
+            distribución se guarda.</li>
+        <li><b>Iconos de botones</b> en el menú lateral muestra imágenes en lugar de los textos de los botones: elige
+            la instancia y pulsa <b>Aplicar</b> junto a un paquete. <b>Importar un paquete (zip)</b> añade uno
+            propio: imágenes PNG, blancas sobre fondo transparente, con el nombre de las acciones (click,
+            right_click, menu, pause, speed_1 a speed_3, etc.).</li>
+        <li>Un <b>ratón y teclado</b> físicos funcionan. Los <b>mandos</b> aún no son compatibles.</li>
     </ul>
 </section>
 
 <hr>
 
 <section id="saves">
-    <h2>Partidas y ajustes</h2>
+    <h2>Partidas guardadas y ajustes</h2>
     <ul>
-        <li>La tarjeta <b>Partidas</b> de <b>Importar / exportar</b> (barra inferior → <b>Importar</b>) saca y mete
-            las partidas de una instancia como un .zip: como copia de seguridad o para llevarlas a
-            otra instancia u otro teléfono.</li>
-        <li>La tarjeta <b>Ajustes del juego</b> hace lo mismo con los ajustes del
-            juego: opciones, asignación de teclas, la lista de mods y los ajustes de los
-            mods.</li>
-        <li><b>Partidas en Steam Cloud</b>: si también juegas RimWorld en la PC con Steam, esto
-            trae tus partidas de la nube al teléfono y envía de vuelta las del teléfono. El inicio
-            de sesión se aprueba en la app Steam Mobile, así que Steam Guard tiene que estar
-            activado allí. Si la misma partida existe en ambos lados, tú eliges cuál conservar.
-            Cierra el juego antes de enviar.</li>
+        <li><b>Importar</b> en la barra inferior saca y mete como archivos las <b>partidas guardadas</b>, los
+            <b>ajustes del juego</b> (opciones, asignación de teclas, la lista de mods) y los <b>controles en
+            pantalla</b> de una instancia: como copia de seguridad, o para llevarlos a otra instancia u otro
+            teléfono.</li>
+        <li>Tus partidas guardadas están en la instancia. Antes de borrar una instancia, expórtalas.</li>
     </ul>
-</section>
-
-<hr>
-
-<section id="compat-mode">
-    <h2>Modo de compatibilidad</h2>
-    <p>
-        En los ajustes de la instancia, tarjeta <b>Avanzado</b> (toca su título para abrirla).
-        Actívalo si el juego no inicia: pantalla negra o se queda en la carga. Con él el juego va
-        un poco más lento, así que déjalo apagado si no lo necesitas. Es una solución provisional y
-        puede no ayudar en todos los teléfonos.
-    </p>
-    <p>
-        La misma tarjeta tiene <b>Modo de depuración</b>, que escribe un registro más detallado, y
-        <b>Variables de entorno</b>. No los toques a menos que te lo pidamos.
-    </p>
-</section>
-
-<section id="engine">
-    <h2>Motor</h2>
-    <p>
-        En los ajustes de la instancia (engranaje), la primera tarjeta. Solo RimWorld 1.6: una instancia
-        1.5 siempre funciona con emulación completa (box64), su único motor.
-    </p>
-    <ul>
-        <li><b>box64 + Mono nativo</b>: el motor se emula, el código del juego y de los mods se ejecuta de
-            forma nativa. Más rápido; el valor por defecto anterior.</li>
-        <li><b>Motor nativo (experimental)</b>: el motor del juego compilado para Android, sin emulación.
-            El más rápido y el que menos memoria usa. Solo Vulkan. Una instancia nueva empieza con él; una
-            instancia ya jugada conserva su motor hasta que lo cambies aquí, y el lanzador te avisa una vez
-            de que existe el nuevo motor.</li>
-    </ul>
-    <p>Qué cambia con el motor nativo:</p>
-    <ul>
-        <li>Los ajustes de renderizador y de controlador Vulkan no se aplican: siempre dibuja directamente
-            con Vulkan. <b>Compatibilidad Vulkan</b> debajo de la elección del motor: Auto la activa en las
-            GPU que la necesitan (Mali-G615); actívala si la imagen se congela en el logotipo o en el menú
-            mientras el juego sigue funcionando.</li>
-        <li><b>Compresión de texturas</b> (No / Baja / Muy baja) también funciona aquí, pero solo reduce
-            las texturas grandes; los iconos y los colonos siguen nítidos. Baja es el valor por defecto de
-            una instancia nueva: en un teléfono de 8 GB con muchos mods el juego puede no cargar sin
-            ella.</li>
-        <li>Los preajustes de resolución funcionan como en box64: <b>Bordes negros 1366×768</b> dibuja
-            el juego en un recuadro 16:9 con márgenes negros.</li>
-        <li>La rueda del ratón acerca el mapa y desplaza las listas, como en un PC (las listas necesitan
-            el mod Harmony). El pellizco y los botones Zoom in / Zoom out hacen lo mismo.</li>
-        <li>Al inicio puede aparecer un mensaje de que Steam no se pudo iniciar: pulsa Ignore.</li>
-        <li>Si algo va mal, vuelve aquí a box64 + Mono nativo; las partidas son las mismas para los tres
-            motores.</li>
-    </ul>
-    <p><b>Informar de un error</b> adjunta el registro propio del motor nativo.</p>
 </section>
 
 <hr>
 
 <section id="performance">
-    <h2>Cómo sacar el máximo rendimiento</h2>
+    <h2>Cómo obtener el mejor rendimiento</h2>
     <p>
-        RimWorld exige mucho del procesador, y la emulación suma a eso. Un inicio nuevo con tres
-        colonos es ligero; una colonia grande y antigua con muchos colonos y mods es mucho más
-        pesada, y hasta un teléfono potente lo nota.
+        La carga crece con la partida: un escuadrón grande, una base extensa y las ciudades y batallas grandes pesan
+        más sobre el procesador que los gráficos, y sobre la memoria más que nada.
     </p>
     <ul>
-        <li>Activa el <b>modo de juego</b> de tu teléfono y elige su perfil de máximo rendimiento:
-            Samsung Game Booster, Xiaomi/POCO Game Turbo, Realme/OPPO/OnePlus Game Space, vivo/iQOO
-            Ultra Game Mode, Infinix/Tecno Game Mode.</li>
-        <li>Instala un <b>mod de rendimiento</b> como RocketMan. El límite es el procesador, y
-            estos mods reducen directamente el costo de la simulación.</li>
-        <li>Pon un <b>Límite de FPS</b> de 60 o 30 y, en teléfonos más débiles, prueba
-            <b>Compresión de texturas: Baja</b> y una <b>Resolución de renderizado</b> menor.</li>
-        <li>En teléfonos más débiles, mantén la colonia y la lista de mods modestas, y cierra las
-            apps en segundo plano.</li>
-        <li>En teléfonos más débiles, los botones de velocidad del juego pueden no cambiar la tasa
-            de fotogramas en absoluto. Es lo esperado: el límite es la simulación, no los
-            gráficos.</li>
+        <li>Activa el <b>modo juego</b> de tu teléfono y ponlo en su perfil de máximo rendimiento (Samsung Game
+            Booster, Xiaomi/POCO Game Turbo, Realme/OPPO/OnePlus Game Space y similares).</li>
+        <li>En un teléfono menos potente, deja el preajuste <b>Mínimo</b> y la calidad de texturas <b>Baja</b>; con
+            6 GB de RAM prueba <b>La más baja</b>.</li>
+        <li>Prueba un controlador <b>Turnip</b> en Adreno: consulta <a href="#renderers">Controladores
+            Vulkan</a>.</li>
+        <li>Cierra las apps en segundo plano: cuando falta memoria, Android cierra primero el juego.</li>
     </ul>
 </section>
 
@@ -548,60 +294,35 @@
 <section id="known-issues">
     <h2>Problemas conocidos</h2>
 
-    <h3>Pantalla negra al iniciar el juego otra vez</h3>
+    <h3>GPU Mali</h3>
     <p>
-        Si sales del juego mientras sigue en marcha y luego tocas <b>▶</b> otra vez, la pantalla
-        puede quedarse negra. En su lugar, vuelve al juego en marcha desde la pantalla de apps
-        recientes. Si ya está negra, cierra RimDroid por completo (deslízalo fuera en apps
-        recientes) e inícialo de nuevo.
-    </p>
-
-    <h3>Imagen cortada en ambos lados (OPPO y otros teléfonos con ColorOS)</h3>
-    <p>
-        El ajuste de pantalla por app <b>Ocultar cámara</b> (Hide camera) encoge el juego y corta
-        ambos lados. <b>Solución:</b> desactiva <b>Ocultar cámara</b> para RimDroid, deja
-        <b>Pantalla completa</b> (Full screen) activada, cierra la app por completo e iníciala de
-        nuevo. Los nombres de estos ajustes cambian según el teléfono; busca «pantalla completa»
-        en los ajustes del teléfono.
-    </p>
-
-    <h3>Artefactos en GPU Mali antiguas</h3>
-    <p>
-        En teléfonos con una GPU Mali antigua, la imagen puede mostrar artefactos que cambian de un
-        inicio a otro. Prueba el renderizador <b>MobileGlues</b>.
+        Las GPU Mali no pueden leer las texturas de PC (formatos BC), así que KenshiDroid las convierte al cargarlas
+        a un formato que Mali sí lee. Esto cuesta tiempo de procesador y memoria: los FPS pueden bajar, sobre todo
+        mientras cargan lugares nuevos.
     </p>
 </section>
 
 <hr>
 
 <section id="report">
-    <h2>Cómo reportar un problema</h2>
+    <h2>Reportar un problema</h2>
     <p>
-        Abre el menú lateral, toca <b>Reportar un error</b> y elige la instancia donde ocurrió el
-        problema. RimDroid adjunta sus registros y los datos de tu teléfono a un mensaje para
-        nosotros: elige tu app de correo, describe el problema y toca <b>Enviar</b>. Repórtalo
-        justo después de que pase, mientras el registro todavía lo guarda.
-        Solo aparecen apps de correo. ¿No hay app de correo en el dispositivo? <b>Guardar el reporte
-        en un archivo</b>, en la misma pantalla, guarda los mismos registros como archivo (también
-        para un issue en GitHub): envíalo a la dirección que se muestra allí desde otro dispositivo.
+        Abre el menú lateral y toca <b>Reportar un error</b>, luego elige la instancia en la que ocurrió el problema.
+        KenshiDroid adjunta sus registros y los datos de tu teléfono a un mensaje para nosotros: elige tu app de
+        correo, describe el problema y toca <b>Enviar</b>. Repórtalo justo después de que ocurra el problema,
+        mientras el registro aún lo conserva. ¿No hay app de correo en el dispositivo? <b>Guardar el reporte en un
+        archivo</b> en la misma pantalla guarda los mismos registros como archivo (también para un issue de
+        GitHub).
     </p>
     <p>
-        Los iconos en la parte superior del menú lateral llevan a las nuevas versiones en GitHub y a
-        RimDroid en X y Reddit.
+        El reporte empieza con un breve resumen (<code>report.txt</code>): la GPU y el controlador de tu teléfono,
+        los ajustes con los que se ejecutó el juego, su memoria y tasa de fotogramas, cómo terminó el juego las
+        últimas veces y la causa probable. Varios cierres seguidos por falta de memoria significan que los ajustes
+        son demasiado pesados para el teléfono: baja primero la calidad de texturas.
     </p>
     <p>
-        El reporte empieza con un resumen corto (<code>report.txt</code>): cómo terminó el juego las
-        últimas veces, por ejemplo un cierre inesperado o Android cerrándolo por falta de memoria, y la
-        causa probable. Varios cierres seguidos por falta de memoria suelen significar demasiados mods,
-        o mods demasiado pesados, para el teléfono.
-    </p>
-    <p>
-        <b>Inicio seguro</b> en el menú ⋮ de la tarjeta de una instancia comprueba si el juego en sí
-        funciona en el teléfono: lo inicia una vez sin tus mods y con los ajustes por defecto. Tus mods,
-        ajustes y partidas guardadas no se tocan; durante un inicio seguro el juego no muestra tus
-        partidas, es lo esperado. Si llega al menú principal, el problema está en tus mods o ajustes:
-        desactiva los mods por mitades para encontrar el culpable. Si no llega, envía un reporte de
-        error enseguida.
+        Los iconos de la parte superior del menú lateral llevan a las nuevas versiones en GitHub y a KenshiDroid en X
+        y Reddit.
     </p>
 </section>
 </body>

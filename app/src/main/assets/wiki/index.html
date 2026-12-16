@@ -51,18 +51,15 @@
         <a href="#get-game">Getting the game</a>
         <ol>
             <li><a href="#steam-in-app">From Steam, in the app</a></li>
-            <li><a href="#gog">From GOG</a></li>
+            <li><a href="#gog">From GOG, in the app</a></li>
             <li><a href="#zip-archive">From a .zip archive</a></li>
         </ol>
     </li>
-    <li><a href="#dlc">DLC</a></li>
     <li><a href="#mods">Mods</a></li>
-    <li><a href="#renderers">Renderers and drivers</a></li>
-    <li><a href="#picture">Picture and frame rate</a></li>
+    <li><a href="#engine">Graphics settings</a></li>
+    <li><a href="#renderers">Vulkan drivers</a></li>
     <li><a href="#controls">Controls</a></li>
     <li><a href="#saves">Saves and settings</a></li>
-    <li><a href="#compat-mode">Compatibility mode</a></li>
-    <li><a href="#engine">Engine</a></li>
     <li><a href="#performance">Getting the best performance</a></li>
     <li><a href="#known-issues">Known issues</a></li>
     <li><a href="#report">Reporting a problem</a></li>
@@ -73,29 +70,28 @@
 <section id="quick-start">
     <h2>Quick start</h2>
     <p>
-        RimDroid is a launcher: it runs <b>your own copy</b> of RimWorld on Android.
-        The game itself is not included.
+        KenshiDroid is a launcher: it runs <b>your own copy</b> of Kenshi on Android. The game itself is not
+        included. It runs through <b>MeitouClient</b>, an open-source reimplementation of Kenshi's engine, natively
+        on the phone (no PC emulation), and draws with Vulkan.
     </p>
     <ol>
-        <li>You need to own <b>RimWorld</b> on <b>Steam</b> or <b>GOG</b>. RimDroid runs the
-            <b>Linux</b> version of the game, <b>RimWorld 1.6</b>; 1.5 still runs as it is (legacy), but new features and fixes are for 1.6 only.</li>
-        <li>Get the game into the app. With Steam, tap
-            <b>Game</b> on the bottom bar: the game downloads as a .zip, and <b>Create an instance</b> makes
-            a ready instance from it. For GOG and the other ways, see <a href="#get-game">Getting the game</a>.</li>
-        <li>An <b>instance</b> is one installed copy of the game. Each one has its own card on the
-            main screen and its own settings behind the <b>gear icon</b>. You can keep several, for
-            example 1.5 and 1.6 side by side.</li>
-        <li>When an instance is created, RimDroid detects your phone's GPU and picks a matching
-            graphics driver by itself.</li>
-        <li>Tap the <b>▶</b> button on the card. The first launch takes longer while the game
-            prepares its files. Do not press Back while it loads.</li>
+        <li>You need to own <b>Kenshi</b> on <b>Steam</b> or <b>GOG</b>. KenshiDroid runs the <b>Windows</b> version
+            of the game, 1.0.68 (the current one).</li>
+        <li>Get the game into the app: download it from Steam or GOG inside the app, or import a .zip of your PC
+            Kenshi folder. See <a href="#get-game">Getting the game</a>.</li>
+        <li>An <b>instance</b> is one installed copy of the game. Each one has its own card on the main screen and
+            its own settings behind the <b>gear icon</b>.</li>
+        <li>Tap the <b>▶</b> button on the card. The first launch takes longer: MeitouClient prepares its caches,
+            and the first look around a place takes a while too. Do not press Back while it loads.</li>
     </ol>
     <p>
-        You need Android 11 or newer, a 64-bit phone and at least <b>6 GB of RAM</b> (8 GB or
-        more for comfortable play), plus 5–10 GB of free storage.
+        You need Android 11 or newer, a 64-bit phone with <b>Vulkan 1.3</b>, a <b>Snapdragon 865 / Dimensity
+        1000–1100</b> class processor or better and at least <b>6 GB of RAM</b> (8 GB or more recommended), plus
+        about 13 GB of free storage per instance.
     </p>
     <p>The <b>?</b> at the top of each screen opens this page at the part about that screen.</p>
-    <p>The ⋮ menu of an instance card has <b>Add to home screen</b>: a shortcut that starts the game right away, without the launcher.</p>
+    <p>The ⋮ menu of an instance card has <b>Add to home screen</b>: a shortcut that starts the game right away,
+        without the launcher.</p>
     <p>Something went wrong? See <a href="#report">Reporting a problem</a>.</p>
 </section>
 
@@ -103,108 +99,51 @@
 
 <section id="get-game">
     <h2>Getting the game</h2>
-    <p>
-        RimDroid needs the <b>Linux version</b> of RimWorld, from a store where you own the game.
-        Pick one of the ways below.
-    </p>
+    <p>Pick one of the ways below. All of them need a copy of Kenshi you own.</p>
 
     <section id="steam-in-app">
         <h3>1. From Steam, in the app</h3>
         <ol>
-            <li>Tap <b>Game</b> on the bottom bar, tab <b>Game</b>.</li>
-            <li>Choose <b>RimWorld 1.6</b> or, where the app offers it, <b>RimWorld 1.7</b>. 1.7 comes
-                from Steam's main branch, the official release.</li>
-            <li>Sign in with your Steam account. Your login goes to Steam only and is not stored.
-                Approve the sign-in in the Steam Mobile app, or enter the Steam Guard code.</li>
-            <li>Tap <b>Download</b>. The game is saved as a .zip into <b>Download/RimDroid</b>,
-                named after its Steam build (this needs <b>All files access</b>). If that build is
-                already there, nothing is downloaded again.</li>
-            <li>Tap <b>Create an instance</b>: the new instance is made from that zip. The same zip
-                can make more instances later, like any game zip.</li>
-            <li>If the download stops, start it again with the same version and it continues where
-                it stopped.</li>
+            <li>Tap <b>Game</b> on the bottom bar.</li>
+            <li>Sign in with your Steam account. Your login goes to Steam only and is not stored. Approve the
+                sign-in in the Steam Mobile app, or enter the Steam Guard code.</li>
+            <li>Tap <b>Download</b> and give the new instance a name. The game (about 10 GB) is downloaded straight
+                into a new instance.</li>
+            <li>The option <b>Also keep a zip copy in Download/KenshiDroid</b> keeps the game as a .zip too, so the
+                instance can be created again later without downloading (about 12 GB more; it needs
+                <b>All files access</b>).</li>
+            <li>If the download stops, start it again: it continues where it stopped.</li>
         </ol>
-        <p>
-            To get another build instead of the default one, enter its <b>Manifest ID</b> in
-            the advanced field (the IDs are listed on SteamDB). For a build of the unstable branch,
-            also tick <b>Manifest from the unstable branch (beta)</b>. Otherwise leave the field
-            empty.
-        </p>
-        <p>
-            <b>A newer 1.7 build for an instance you already have:</b> download it as above, then in
-            the instance card's <b>⋮</b> menu tap <b>Update the game</b> and <b>Update</b> (the zip
-            just downloaded is already chosen; another one can be picked). Mods, saves and settings
-            stay. The previous build and a copy of the saves are kept, and <b>Back to …</b> on the
-            same screen returns to them (the newer build and its saves then become the backup). Only
-            the latest backup is kept. 1.7 instances only.
-        </p>
     </section>
 
     <section id="gog">
-        <h3>2. From GOG</h3>
+        <h3>2. From GOG, in the app</h3>
         <ol>
-            <li>Open the side menu and tap <b>Sign in to GOG</b>. Sign in with your GOG e-mail and
-                password on GOG's own page: RimDroid never sees your password.</li>
-            <li>Signing in through a linked account, such as Google, does not work inside an app.
-                If that is how you normally log in, set a GOG password first: gog.com → Sign in →
-                Password reset.</li>
-            <li>Tap <b>Check library</b>. RimWorld appears as a card, with its DLC below it.</li>
-            <li>Tap <b>Download</b> on the game and on every DLC you want. The files download one
-                after another into the public <b>Download/RimDroid</b> folder; allow <b>All files
-                access</b> when asked. You can switch to other apps meanwhile. If a download stops,
-                tap the button again to continue.</li>
-            <li>Once the game is downloaded, its button becomes <b>Create an instance</b>. The new
-                instance gets the game together with every DLC you have already downloaded.</li>
+            <li>Open the side menu and tap <b>Sign in to GOG</b>. Sign in with your GOG e-mail and password on GOG's
+                own page: KenshiDroid never sees your password.</li>
+            <li>Signing in through a linked account, such as Google, does not work inside an app. If that is how you
+                normally log in, set a GOG password first: gog.com → Sign in → Password reset.</li>
+            <li>Tap <b>Check library</b>, then <b>Download Kenshi into a new instance</b>. The launcher fetches the
+                game the way GOG Galaxy does. You can switch to other apps meanwhile.</li>
         </ol>
-        <details>
-            <summary>On a PC</summary>
-            <div class="details-content">
-                <p>In your library on gog.com, download the <b>Linux</b> installers (.sh files) of
-                    RimWorld and of the DLC you own. Pack them all into one <b>.zip</b> archive,
-                    copy it to the phone and add it as described in
-                    <a href="#zip-archive">From a .zip archive</a>. The .zip is needed because file
-                    managers do not reliably hand a bare .sh file to apps.</p>
-            </div>
-        </details>
     </section>
 
     <section id="zip-archive">
         <h3>3. From a .zip archive</h3>
         <p>
-            Open the side menu and tap <b>Add game instance</b>, or the <b>+</b> at the top of the
-            main screen. Enter a name, tap <b>Pick ZIP file</b>, choose the archive and tap
-            <b>Install</b>.
+            Pack the Kenshi folder of your PC install (the one with <code>kenshi_x64.exe</code> or
+            <code>kenshi_GOG_x64.exe</code> and the <code>data</code> folder) into a .zip and copy it to the phone.
+            Then tap the <b>+</b> at the top of the main screen (or <b>Add game instance</b> in the side menu),
+            enter a name, pick the .zip and tap <b>Install</b>.
         </p>
         <ul>
-            <li>The .zip can hold the RimWorld <b>Linux</b> build, the one with the
-                <code>RimWorldLinux</code> file (a folder around it is fine, RimDroid finds it), or
-                GOG's <b>.sh</b> installers of the game and its DLC.</li>
             <li>Keep the name short: Latin letters and digits, up to 40 characters.</li>
-            <li>Keeping the .zip is not required, but it is handy later to reinstall or to create
-                another instance of the same version.</li>
-            <li>While the instance is created, a card on the main screen shows the progress. You
-                can leave that screen, or the app, meanwhile.</li>
+            <li>While the instance is created, a card on the main screen shows the progress. You can leave that
+                screen, or the app, meanwhile.</li>
+            <li><b>Save as zip</b> in the ⋮ menu of an instance card packs an existing instance into a .zip in
+                <b>Download/KenshiDroid</b>. Such a .zip is installed with <b>+</b> the same way.</li>
         </ul>
     </section>
-</section>
-
-<hr>
-
-<section id="dlc">
-    <h2>DLC</h2>
-    <ul>
-        <li><b>From Steam:</b> in <b>Steam Downloads</b>, tab <b>DLC</b>, tick the DLC your account
-            owns and tap <b>Download selected DLC</b>. Each one is saved as a .zip in
-            <b>Download/RimDroid</b>.</li>
-        <li><b>From GOG:</b> download it from its card in <b>Sign in to GOG</b>, then tap
-            <b>Install</b> on the same card. A DLC downloaded before you create the instance is
-            included in it automatically.</li>
-        <li><b>To install a DLC file</b>, open the side menu, tap <b>Install mod / DLC</b>, choose
-            the file and the instance, open the <b>DLC</b> tab and tap <b>Install</b>. GOG
-            installers are recognised by themselves.</li>
-        <li>A DLC must match the game version of the instance: a DLC for 1.6 goes into a 1.6
-            instance. That is why the install screen always asks you to choose the instance.</li>
-    </ul>
 </section>
 
 <hr>
@@ -212,133 +151,64 @@
 <section id="mods">
     <h2>Mods</h2>
     <ul>
-        <li><b>Steam Downloads</b>, tab <b>Mods</b>, downloads Workshop mods by ID: the number at
-            the end of the Workshop link (<i>…/filedetails/?id=NUMBER</i>). No Steam login needed;
-            several IDs can be separated by spaces. Each mod is saved as a .zip in
-            <b>Download/RimDroid</b>. <b>Download via browser</b> on the same tab opens a
-            third-party site instead.</li>
-        <li>Install them in the side menu, <b>Install mod / DLC</b>, tab <b>MODS</b>. RimDroid finds
-            the mod's real folder (the one with <code>About/About.xml</code>) inside any
-            .zip.</li>
-        <li>A <b>Workshop collection</b> works the same way: paste its link or ID, and every mod in
-            it is downloaded.</li>
-        <li><b>Workshop</b> on the bottom bar opens the RimWorld Workshop itself, with Steam's
-            search and filters. Tap <b>↓</b> on a mod or collection card (or <b>Add to queue</b> on
-            its page) to queue it, then <b>Download</b>: the queue goes to <b>Steam Downloads</b> and
-            downloads as above. <b>A−</b> / <b>A+</b> change the text size. In <b>Install mod /
-            DLC</b> you can pick several .zip files at once.</li>
-        <li><b>Mods</b> in the side menu lists an instance's mods: <b>Active</b> in load order on top,
-            <b>Inactive</b> below, with a search field. The switch turns a mod on or off, the bin
-            deletes a downloaded mod, a tap shows its details. A mod marked <i>Not for 1.6</i> does not
-            list this game version; <i>Not installed</i> is in the list but its folder is gone. Close the
-            game first: while it runs the list cannot be changed.</li>
-        <li><b>Sort</b> puts the active mods in the order their authors ask for (what a mod needs
-            loads before it), Harmony first, then Core and the DLC. It shows how many mods move, and
-            which needed mods are missing (with their Workshop number) or switched off, before
-            anything changes. <b>Install missing</b> downloads the missing ones from the Workshop
-            and installs them into the instance, switched on (Sort then puts them in place); what an
-            anonymous download cannot get (a DLC, a mod without a Workshop link, a paid or private
-            item) is listed at the end to add by hand. Needed mods that are installed but switched off
-            are switched on, with what they need in turn; when nothing has to be downloaded the button
-            reads <b>Enable missing</b>. <b>Disable dependents</b> goes the other way: it
-            switches off every mod that needs a mod which is not on, directly or through another mod,
-            and the rest keep their order. To move a mod by hand, drag it by <b>≡</b>; a
-            long press offers <b>Move to the top</b> / <b>Move to the bottom</b>.</li>
-        <li>The copy button (two sheets) copies the instance's downloaded mods into another
-            instance; mods it already has are left alone. Tick <b>Also switch on the same mods, in
-            the same order</b> to give it this instance's mod list too (a DLC it lacks is left
-            out). Sort also uses the load-order rules players collected for mods that declare none
-            (RimSort's Community Rules Database).</li>
-        <li>Mods that need <b>Harmony</b> work: add the Harmony mod itself, as on a PC.</li>
-        <li>Mod lists of up to about 50 mods have been tested. Bigger lists are untested
-            territory.</li>
-        <li><b>Manage Storage</b> in the ⋮ menu of an instance card opens that instance's folder in
-            your phone's file manager, if you want to add or remove files by hand.</li>
-        <li>If Chinese, Japanese or Korean text does not show, install the
-            <a href="https://www.mediafire.com/file/s4axik3wwdvrtze/RimDroidCJKmod.zip/file" target="_blank">RimDroidCJKmod</a>
-            font mod: add the .zip with <b>Install mod / DLC</b>, tab <b>MODS</b>, then turn it on in
-            the game's Mods menu. It needs no other mods.</li>
-        <li><b>Updates:</b> every Workshop mod in the list has a button with round arrows that asks
-            Steam whether a newer version is out; the same button at the top, <b>Check all mods for
-            updates</b>, asks for all of them at once. A green button means an update: tap it to
-            download and install it. The mods stay on or off as they were. This works for mods from the
-            Workshop.</li>
+        <li><b>Mods</b> in the side menu lists an instance's mods: <b>Enabled</b> on top, <b>Disabled</b> below. The
+            switch turns a mod on or off. Enabled mods load from top to bottom: a lower mod wins over a higher one
+            where they change the same thing. The arrows move a mod up or down in the order, the bin deletes it. Changes apply the next time the game
+            starts.</li>
+        <li><b>Add a mod (zip)</b> installs a mod from a .zip; KenshiDroid finds the mod's folder (the one with the
+            <code>.mod</code> file) inside it.</li>
+        <li><b>Workshop</b> on the bottom bar opens the Kenshi Steam Workshop, with Steam's search and filters. Tap
+            <b>↓</b> on a mod (or <b>Add to queue</b> on its page) and then <b>Download</b>. No Steam login is
+            needed. A Workshop mod can be downloaded by its number too: the number at the end of its link
+            (<i>…/filedetails/?id=NUMBER</i>).</li>
+        <li><b>Mods with a .dll</b> (RE_Kenshi plugins) do not run in MeitouClient. Many have ports made for it on
+            the Workshop, marked <b>[Meitou Client]</b>: install the port instead of the original. The bug report
+            names the .dll mods it finds.</li>
+        <li><b>Manage Storage</b> in the ⋮ menu of an instance card opens the instance's folder in your phone's file
+            manager, if you want to add or remove files by hand.</li>
+    </ul>
+</section>
+
+<hr>
+
+<section id="engine">
+    <h2>Graphics settings</h2>
+    <p>All of these are in the instance settings (gear icon) and apply the next time the game starts.</p>
+    <ul>
+        <li><b>Graphics preset</b>: how much the phone draws — the 3D picture's resolution, how far objects and
+            distant towns are drawn, water and weather effects. <b>Minimal</b> (the default) suits most phones; try
+            <b>Medium</b> or <b>High</b> if the game runs smoothly.</li>
+        <li><b>3D resolution</b>: the resolution the world is drawn at, in percent of the game's screen; the
+            interface stays sharp. <b>As in the preset</b> follows the preset (High 83 %, Medium and Minimal
+            67 %), or choose 100, 83 or 67 % yourself. Lower is faster and blurrier.</li>
+        <li><b>Texture quality</b>: the texture level MeitouClient loads, as in the game's own graphics settings,
+            from Maximum to Lowest. <b>Low</b> is recommended. Lower levels take less memory: Maximum may run a
+            phone out of memory in big towns. On a weaker phone lower this first.</li>
+        <li><b>Render resolution</b>: the size of the game's screen. Fullscreen at the phone's resolution is the
+            sharpest; <b>Black margins 1366×768</b> is the fastest.</li>
+        <li><b>In-game display</b>: <b>FPS</b> shows the frame rate; <b>Full info</b> shows a bar at the top with GPU
+            and CPU load, memory, power draw, temperature and an FPS graph — handy to see what slows the game
+            down.</li>
+        <li><b>Frame rate limit</b> (30, 60 or no limit) smooths out swings and keeps the phone cooler.</li>
+        <li><b>Game language</b>: the game's own translations from your copy of Kenshi.</li>
     </ul>
 </section>
 
 <hr>
 
 <section id="renderers">
-    <h2>Renderers and drivers</h2>
+    <h2>Vulkan drivers</h2>
     <p>
-        A renderer translates the game's desktop graphics for Android. Pick it in the instance
-        settings (gear icon), card <b>Video</b>.
-    </p>
-
-    <h3>Zink ZFA (Vulkan)</h3>
-    <p>
-        The default and the recommended one. It draws through your phone's Vulkan driver, chosen
-        right below it.
-    </p>
-
-    <h3>MobileGlues (no Vulkan)</h3>
-    <p>
-        Draws through the phone's OpenGL ES driver instead and needs no Vulkan at all.
-        Experimental. Try it if Zink gives a black screen or a broken picture; it can help on
-        phones without a Snapdragon (Adreno) GPU.
-    </p>
-    <p>
-        On this renderer the game's textures are converted to the phone's format on every launch,
-        which takes 10–20 seconds of loading. <b>Texture cache (MobileGlues)</b> in the side menu,
-        <b>Settings</b>, keeps the converted textures on disk (<b>Keep converted textures</b>, on by
-        default), so from the second launch on the game reaches the menu faster. The cache is shared
-        by all instances and takes a few hundred MB with all DLC; <b>Clear</b> removes it, and the
-        next launch fills it again.
-    </p>
-
-    <h3>Vulkan drivers (for Zink)</h3>
-    <p>
-        When you create an instance, RimDroid picks a driver for your GPU, and
-        <b>Recommended driver (detect GPU)</b> does the same again. If the picture looks wrong or
-        stays black, try another one.
+        The game draws with the phone's own Vulkan driver. <b>Vulkan driver</b> in the instance settings can use
+        another one instead: a <b>Turnip</b> build for Snapdragon (Adreno) GPUs, or <b>PanVK</b> for Mali GPUs.
+        Import it as an AdrenoTools .zip or a .so file; several can be imported to compare. On some Adreno phones
+        a recent Turnip gives a clearly higher frame rate than the phone's own driver.
     </p>
     <ul>
-        <li><b>System (phone driver)</b>: the phone's own driver. Works on any GPU and is the right
-            choice on phones without a Snapdragon (Adreno) GPU.</li>
-        <li><b>Turnip</b> and <b>Freedreno</b>: open-source drivers for Snapdragon (Adreno) GPUs,
-            each built for the GPU generation named in the list (6xx, 7xx, 8xx, 830/840).</li>
-        <li><b>Turnip Adreno 7XX_new (v26.2)</b>: the first one to try on Adreno 7xx when the
-            screen stays black.</li>
-        <li><b>Turnip Adreno 6xx (legacy)</b>: for older Adreno 6xx GPUs, such as the one in the
-            Snapdragon 685.</li>
-        <li><b>Custom driver (imported)</b>: your own driver. Import it in the side menu,
-            <b>Custom Vulkan driver</b> (a .so file or an AdrenoTools .zip). It is then shared by all
-            instances.</li>
-    </ul>
-</section>
-
-<hr>
-
-<section id="picture">
-    <h2>Picture and frame rate</h2>
-    <p>All of these are in the instance settings (gear icon).</p>
-    <ul>
-        <li><b>Render resolution</b>: a lower resolution gives more FPS on weak GPUs and a bigger
-            interface; fullscreen at the phone's own resolution is the sharpest.
-            <b>Black margins 1366×768</b> is the fastest.</li>
-        <li><b>Texture compression</b> shrinks textures to save memory and gain FPS, and is needed
-            to load several DLC on weaker phones. It mainly affects plants and resources; pawns and
-            animals are never touched. <b>Low</b> is a good balance, <b>Ultra low</b> is a bit
-            faster but plants look blurry.</li>
-        <li><b>Text size</b> (RimWorld 1.7 only): 100 / 120 / 130 / 140 %, 120 by default. Only the
-            letters grow, windows and buttons keep their size; at 130–140 % some labels in narrow
-            fields may not fit.</li>
-        <li><b>In-game display</b>: <b>FPS</b> puts the frame rate in the top-left corner; <b>Full info</b>
-            shows a bar at the top with GPU and CPU load, memory, power draw, temperature and an FPS
-            graph — handy to see what slows the game down. Takes effect on the next launch.</li>
-        <li><b>Frame rate limit</b> (30, 60 or no limit) smooths out swings and leaves more of the
-            processor to the game, which can raise the game speed on weaker phones. Try 60 or 30 if
-            the counter jumps around.</li>
+        <li>If an imported driver does not load, the game runs on the phone's own; the bug report says which one
+            ran.</li>
+        <li><b>Remove an imported driver</b> in the same dialog deletes one.</li>
+        <li>The first start on a new driver takes longer: the game's shaders are built for it once.</li>
     </ul>
 </section>
 
@@ -349,81 +219,29 @@
 
     <h3>Touch</h3>
     <ul>
-        <li><b>Tap</b> for a left click.</li>
-        <li><b>Hold a finger still</b> for a moment for a right click, which gives orders such as
-            "move here". A short vibration confirms it.</li>
-        <li><b>Pinch</b> with two fingers to zoom.</li>
-        <li>Move the camera with the left stick. To drag the map with one finger instead, turn on
-            <b>Drag the map with a finger to pan</b> in the instance settings.</li>
-        <li><b>Building with one finger</b> (RimWorld 1.7, and 1.6 on the native engine): with a
-            building chosen in the Architect, slide a finger over the map to move its outline, tap the
-            outline to build it there, or tap another spot to move the outline there. Walls, floors,
-            conduits and zones are drawn by dragging a finger. The menus and the bar at the bottom
-            still take a plain tap.</li>
+        <li><b>Tap</b> for a left click; <b>drag</b> a finger to draw a selection box.</li>
+        <li><b>Long press</b> for the orders menu, as holding the right button on a PC: it stays open, tap an order
+            to pick it.</li>
+        <li><b>Zoom</b> with a two-finger pinch or the on-screen scroll bar.</li>
+        <li><b>Turn the camera</b>: hold <b>Ctrl</b> and move the right stick.</li>
     </ul>
 
     <h3>On-screen controls</h3>
     <ul>
-        <li>The default layout has a stick for the mouse cursor, a stick for the camera, left and
-            right click, menu (Esc), pause (Space), game speeds 1–3, the Architect (Tab), the Work,
-            Schedule and Assign tabs (F1–F3), rotate (E), Shift for queuing orders and the game's
-            hotkeys B, H and L. Its buttons show icons; the eye hides and shows the controls, the
-            keyboard opens the phone's keyboard.</li>
-        <li>Change them in the side menu, <b>Edit on-screen controls</b> (it asks which instance when
-            there are several): tap an element to select it and drag it to move it. <b>Add</b> creates
-            buttons bound to any key or mouse action; <b>Reset</b> returns to the default layout. The
-            grid button switches between <b>Grid: off</b> (place buttons freely), <b>Grid: small</b> (a
-            fine grid for exact placement) and <b>Grid: large</b> (a coarse grid that lines buttons up
-            evenly).</li>
-        <li><b>Button icons</b> in the side menu shows pictures instead of button labels: pick the
-            instance and press <b>Apply</b> next to a pack, and every button gets the icon of its action.
-            RimDroid comes with its own pack; <b>Import a pack (zip)</b> adds yours, and
-            <b>Remove</b> next to a pack takes its icons off and brings the labels back. Apply stays grey
-            while it would change nothing. In the editor,
-            <b>Icons</b> does the same for the open layout, and a button's own panel has
-            <b>Choose icon</b> and <b>Remove icon</b>. A pack is a .zip of PNG pictures, white on a
-            transparent background, named after the actions: click, right_click, middle_click, zoom_in,
-            zoom_out, menu, pause, accept, speed_1 to speed_4, architect, work, schedule, assign,
-            animals, wildlife, research, quests, world, history, rotate_left, rotate_right, queue,
-            forbid, prev_colonist, next_colonist, camera_up, camera_down, camera_left, camera_right,
-            keyboard, toggle_controls. An optional pack.json names it:
-            <code>{"format": 1, "name": "My icons"}</code>; add <code>"tint": false</code> for colour
-            pictures.</li>
-        <li>The <b>On-screen controls</b> card of <b>Import / export</b> (bottom bar → <b>Import</b>) saves an instance's layout as a .json file
-            or loads one. Icons are not inside the file: on another phone apply an icon pack there.</li>
-        <li>In the editor a <b>tap</b> on an element opens its settings; a finger that moves drags
-            it.</li>
-        <li><b>Moving the controls right in the game:</b> hold the eye button (<b>V</b>) for a
-            moment. Every element gets an outline and follows your finger, and the game ignores the
-            touches meanwhile. Hold V again to finish: the layout is saved. A short tap on V still
-            hides and shows the controls. Size, transparency and actions are changed in the
-            editor.</li>
-        <li><b>Add</b> also offers a <b>Touchpad (cursor)</b>, as on a laptop: slide a finger over it
-            to move the cursor, tap it for a left click. In its settings <b>No outline</b> makes it
-            invisible, and <b>Full screen</b> turns all of the screen outside the other controls into
-            the touchpad. And a <b>Scroll bar (mouse wheel)</b>: slide up or down on it to turn the
-            mouse wheel, which zooms the map or scrolls a list.</li>
-        <li>Buttons can be bound to more keys: left and right Ctrl, Alt and Shift, punctuation,
-            Insert, Home, End, Page Up / Page Down, Caps Lock and the numeric keypad.</li>
-    </ul>
-
-    <h3>Typing</h3>
-    <p>
-        To type in the game, for example to rename a colonist, tap the text field, then the keyboard button:
-        the phone's keyboard opens and what you type goes into the game. Tap it again to
-        close it. This works on RimWorld 1.6 only, and types Latin letters only.
-    </p>
-
-    <h3>Gamepad, mouse and keyboard</h3>
-    <ul>
-        <li>A physical <b>gamepad</b> works: the right stick moves the cursor, the left stick moves
-            the camera, the triggers click and the bumpers zoom. If buttons are swapped, fix them in
-            the instance settings, <b>Gamepad mapping</b>: tap <b>Start</b> and press the button you
-            want for each action.</li>
-        <li>A physical <b>mouse and keyboard</b> work too.</li>
-        <li>The game always runs in landscape. <b>Mirror the picture (180°)</b> flips it for a
-            gamepad or cradle that holds the phone the other way up. It applies from the next
-            launch.</li>
+        <li>The default layout has a stick for the mouse cursor and one for the camera, left and right click,
+            menu (Esc), pause, game speeds 1–3, Ctrl, Shift, the inventory and the game's main keys. The eye hides
+            and shows the controls; the keyboard button opens the phone's keyboard.</li>
+        <li>Change them in the side menu, <b>Edit on-screen controls</b>: tap an element to open its settings, drag
+            it to move it. <b>Add</b> creates buttons bound to any key or mouse action, a <b>Touchpad (cursor)</b>
+            or a <b>Scroll bar (mouse wheel)</b>; <b>Reset</b> returns to the default layout. The grid button
+            switches between a free layout and a small or large grid.</li>
+        <li><b>Moving the controls right in the game:</b> hold the eye button for a moment. Every element gets an
+            outline and follows your finger. Hold the eye again to finish: the layout is saved.</li>
+        <li><b>Button icons</b> in the side menu shows pictures instead of button labels: pick the instance and
+            press <b>Apply</b> next to a pack. <b>Import a pack (zip)</b> adds your own: PNG pictures, white on a
+            transparent background, named after the actions (click, right_click, menu, pause, speed_1 to speed_3
+            and so on).</li>
+        <li>A physical <b>mouse and keyboard</b> work. <b>Gamepads</b> are not supported yet.</li>
     </ul>
 </section>
 
@@ -432,67 +250,11 @@
 <section id="saves">
     <h2>Saves and settings</h2>
     <ul>
-        <li>The <b>Saves</b> card of <b>Import / export</b> (bottom bar → <b>Import</b>) moves an instance's saves
-            out and in as a .zip: for a backup, or to carry them to another instance or
-            phone.</li>
-        <li>The <b>Game settings</b> card does the same for the game's settings:
-            options, key bindings, the mod list and mod settings.</li>
-        <li><b>Steam Cloud saves</b>: if you also play RimWorld on a PC through Steam, this brings
-            your cloud saves onto the phone and sends the phone's saves back. The sign-in is
-            approved in the Steam Mobile app, so Steam Guard must be on there. When the same save
-            exists on both sides, you choose which one to keep. Close the game before
-            sending.</li>
+        <li><b>Import</b> on the bottom bar moves an instance's <b>saves</b>, <b>game settings</b> (options, key
+            bindings, the mod list) and <b>on-screen controls</b> out and in as files: for a backup, or to carry
+            them to another instance or phone.</li>
+        <li>Your saves live in the instance. Before deleting an instance, export them.</li>
     </ul>
-</section>
-
-<hr>
-
-<section id="compat-mode">
-    <h2>Compatibility mode</h2>
-    <p>
-        In the instance settings, card <b>Advanced</b> (tap its title to open it). Turn it on if the
-        game will not start: a black screen, or stuck on loading. The game runs a bit slower with
-        it, so leave it off when you do not need it. It is a workaround and may not help on every
-        phone.
-    </p>
-    <p>
-        The same card has <b>Debug mode</b>, which writes a more detailed log, and
-        <b>Environment variables</b>. Leave both alone unless we ask you to change them.
-    </p>
-</section>
-
-<section id="engine">
-    <h2>Engine</h2>
-    <p>
-        In the instance settings (gear icon), the first card. RimWorld 1.6 only: a 1.5 instance always
-        runs with full emulation (box64), the only engine for it.
-    </p>
-    <ul>
-        <li><b>box64 + native Mono</b>: the engine is emulated, the game's and the mods' code runs
-            natively. Faster; the previous default.</li>
-        <li><b>Native engine (experimental)</b>: the game's own engine built for Android, nothing
-            emulated. The fastest and the lightest on memory. Vulkan only. A new instance starts on it;
-            an instance that played before keeps its engine until you switch it here, and the launcher
-            tells you once that the new engine exists.</li>
-    </ul>
-    <p>What is different on the native engine:</p>
-    <ul>
-        <li>The renderer and Vulkan driver settings do not apply: it always draws directly with
-            Vulkan. <b>Vulkan compatibility</b> below the engine choice: Auto turns it on for the GPUs
-            known to need it (Mali-G615); turn it on if the picture freezes on the logo or in the menu
-            while the game keeps running.</li>
-        <li><b>Texture compression</b> (No / Low / Ultra low) works here too, but shrinks only the big
-            textures; icons and pawns stay sharp. Low is the default for a new instance: on an 8 GB phone
-            with many mods the game may not load without it.</li>
-        <li>The resolution presets work as on box64: <b>Black margins 1366×768</b> draws the game in a
-            16:9 box with black margins.</li>
-        <li>The mouse wheel zooms the map and scrolls lists, as on a PC (lists need the Harmony mod).
-            The pinch and the Zoom in / Zoom out buttons do the same.</li>
-        <li>A message that Steam could not be initialised may appear at the start: tap Ignore.</li>
-        <li>If something is wrong, switch back to box64 + native Mono here; the saves are the same for
-            all three engines.</li>
-    </ul>
-    <p><b>Report a bug</b> attaches the native engine's own log.</p>
 </section>
 
 <hr>
@@ -500,22 +262,16 @@
 <section id="performance">
     <h2>Getting the best performance</h2>
     <p>
-        RimWorld is very demanding on the processor, and emulation adds to that. A fresh
-        three-colonist start is light; a large, old colony with many pawns and mods is far heavier,
-        and even a strong phone feels it.
+        The load grows with the game: a big squad, a large base and big towns and fights weigh on the processor
+        more than the graphics do, and on memory more than anything.
     </p>
     <ul>
-        <li>Turn on your phone's <b>game booster</b> and set it to its highest-performance profile:
-            Samsung Game Booster, Xiaomi/POCO Game Turbo, Realme/OPPO/OnePlus Game Space, vivo/iQOO
-            Ultra Game Mode, Infinix/Tecno Game Mode.</li>
-        <li>Install a <b>performance mod</b> such as RocketMan. The processor is the limit, and
-            these mods cut the cost of the simulation directly.</li>
-        <li>Set a <b>Frame rate limit</b> of 60 or 30, and on weaker phones try
-            <b>Texture compression: Low</b> and a lower <b>Render resolution</b>.</li>
-        <li>Keep the colony and the mod list modest on weaker phones, and close background
-            apps.</li>
-        <li>On weaker phones the game speed buttons may not change the frame rate at all. That is
-            expected: the simulation, not the graphics, is the limit.</li>
+        <li>Turn on your phone's <b>game booster</b> and set it to its highest-performance profile (Samsung Game
+            Booster, Xiaomi/POCO Game Turbo, Realme/OPPO/OnePlus Game Space and the like).</li>
+        <li>Keep the <b>Minimal</b> preset and <b>Low</b> texture quality on a weaker phone; on 6 GB of RAM try
+            <b>Lowest</b>.</li>
+        <li>Try a <b>Turnip</b> driver on Adreno: see <a href="#renderers">Vulkan drivers</a>.</li>
+        <li>Close background apps: Android closes the game first when memory runs short.</li>
     </ul>
 </section>
 
@@ -524,26 +280,11 @@
 <section id="known-issues">
     <h2>Known issues</h2>
 
-    <h3>Black screen after starting the game again</h3>
+    <h3>Mali GPUs</h3>
     <p>
-        If you leave the game while it is still running and then tap <b>▶</b> again, the screen
-        can stay black. Return to the running game from the recent-apps screen instead. If it is
-        already black, close RimDroid completely (swipe it away in recent apps) and launch
-        again.
-    </p>
-
-    <h3>Picture cut off at both sides (OPPO and other ColorOS phones)</h3>
-    <p>
-        The per-app display setting <b>Hide camera</b> shrinks the game and cuts off both sides.
-        <b>Fix:</b> turn <b>Hide camera</b> off for RimDroid, keep <b>Full screen</b> on, close the
-        app completely and launch again. The names of these settings vary between phones; search
-        the phone's settings for "full screen".
-    </p>
-
-    <h3>Artifacts on older Mali GPUs</h3>
-    <p>
-        On phones with an older Mali GPU the picture may show artifacts that change from launch to
-        launch. Try the <b>MobileGlues</b> renderer.
+        Mali GPUs cannot read the PC textures (BC formats), so KenshiDroid converts them as they load to a format
+        Mali reads. This costs processor time and memory: the frame rate can drop, especially while new places
+        load.
     </p>
 </section>
 
@@ -552,29 +293,21 @@
 <section id="report">
     <h2>Reporting a problem</h2>
     <p>
-        Open the side menu and tap <b>Report a bug</b>, then choose the instance where the problem
-        happened. RimDroid attaches its logs and your phone's details to a message to us: pick your
-        email app, describe the problem and tap <b>Send</b>. Report right after the problem
-        happens, while the log still holds it. Only mail apps are listed. No mail app on the
-        device? <b>Save report to a file</b> on the same screen saves the same logs as a file (for
-        a GitHub issue, too): send it to the address shown there from any other device.
+        Open the side menu and tap <b>Report a bug</b>, then choose the instance where the problem happened.
+        KenshiDroid attaches its logs and your phone's details to a message to us: pick your email app, describe
+        the problem and tap <b>Send</b>. Report right after the problem happens, while the log still holds it. No
+        mail app on the device? <b>Save report to a file</b> on the same screen saves the same logs as a file (for
+        a GitHub issue, too).
     </p>
     <p>
-        The icons at the top of the side menu lead to new versions on GitHub and to RimDroid on X
-        and Reddit.
+        The report opens with a short summary (<code>report.txt</code>): your phone's GPU and driver, the settings
+        the game ran with, its memory and frame rate, how the game ended the last few times and the likely cause.
+        Several closings for lack of memory in a row mean the settings are too heavy for the phone: lower the
+        texture quality first.
     </p>
     <p>
-        The report opens with a short summary (<code>report.txt</code>): how the game ended the last
-        few times, for example a crash or Android closing it for lack of memory, and the likely cause.
-        Several closings for lack of memory in a row usually mean too many or too heavy mods for the
-        phone.
-    </p>
-    <p>
-        <b>Safe start</b> in the ⋮ menu of an instance card checks whether the game itself runs on the
-        phone: it starts the game once without your mods and with default settings. Your mods,
-        settings and saves are not touched; the game does not show your saves during a safe start,
-        that is expected. If it reaches the main menu, the trouble is in your mods or settings: turn
-        mods off in halves to find the one. If it does not, send a bug report right away.
+        The icons at the top of the side menu lead to new versions on GitHub and to KenshiDroid on X and
+        Reddit.
     </p>
 </section>
 </body>

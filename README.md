@@ -37,8 +37,6 @@ Tested so far on a Snapdragon phone (Adreno GPU): the game plays smoothly in tow
   load: it works, but it costs memory and loading time, and it is being tested with this release.
 - **RE_Kenshi plugin mods** (mods with a `.dll`) do not run in MeitouClient. Many have ports made for it on the
   Workshop, marked "[Meitou Client]": install the port instead of the original.
-- **Bodies** of characters killed before a save may stand up after loading it. This is in MeitouClient, not in
-  the launcher.
 - **Gamepads** are not supported yet.
 
 The load grows with the game: a big squad, a large base and big towns and fights weigh on the processor more
@@ -48,8 +46,8 @@ than graphics do, and on memory more than anything.
 
 - Android 11 or newer, ARM64, Vulkan 1.3
 - ✅ **Minimum: 6 GB of RAM.** Kenshi keeps much of the world in memory; with less, Android closes the game.
-- ⭐ **Recommended: 8 GB or more**, and a Snapdragon 8 Gen 1 class processor or newer. The minimum processor is
-  still being found: reports from your phone help
+- ✅ **Minimum processor: Snapdragon 865 / Dimensity 1000–1100 class or better.**
+- ⭐ **Recommended: 8 GB of RAM or more**
 - About 13 GB of free storage per instance (the game, MeitouClient's caches and saves), and as much again for
   the ZIP copy of the game
 

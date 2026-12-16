@@ -296,5 +296,22 @@
     "shape": "RECT",
     "text": "BTN",
     "type": "BUTTON"
+  },
+  {
+    "alpha": 28,
+    "bindings": [
+      "KEY_LALT"
+    ],
+    "centerXRelative": 0.8219697,
+    "centerYRelative": 0.0875,
+    "fullScreen": false,
+    "iconNoTint": false,
+    "isToggle": false,
+    "noOutline": false,
+    "scale": 0.5,
+    "sensitivity": 2.0,
+    "shape": "RECT",
+    "text": "Alt",
+    "type": "BUTTON"
   }
 ]

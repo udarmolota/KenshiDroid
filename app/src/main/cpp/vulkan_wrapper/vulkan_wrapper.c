@@ -986,6 +986,13 @@ static void bc_summary(void) {
          (unsigned long long)(g_convBlocks * 16 >> 20), (unsigned long long)(g_convNanos / 1000000), g_convRelayed, g_convUnmapped,
          g_convReadbacks, g_convNoEncoder);
     pthread_mutex_unlock(&g_cvmu);
+    RdBcCacheStats c;
+    rd_bc_cache_stats(&c);
+    if (c.enabled)
+        MLOG("BC cache: %llu regions / %llu MB read from the disk cache, %llu / %llu MB written, %llu ms of hashing and "
+             "I/O, %llu files evicted", (unsigned long long)c.hits, (unsigned long long)(c.hitBytes >> 20),
+             (unsigned long long)c.writes, (unsigned long long)(c.writeBytes >> 20), (unsigned long long)(c.ioNanos / 1000000),
+             (unsigned long long)c.evicted);
 }
 
 static PFN_vkBindBufferMemory g_bindBuf;

@@ -19,6 +19,14 @@ typedef struct {
 // blocks done; regions in a format without an encoder here are left as they are.
 uint64_t rd_bc_transcode(const RdBcRegion* regions, uint32_t count);
 
+// The disk cache's work so far (see bctranscode.cpp, "Disk cache"): regions found there and their bytes,
+// regions written and their bytes, time spent hashing, reading and writing, regions evicted.
+typedef struct {
+    uint64_t hits, hitBytes, writes, writeBytes, ioNanos, evicted;
+    int enabled;
+} RdBcCacheStats;
+void rd_bc_cache_stats(RdBcCacheStats* out);
+
 #ifdef __cplusplus
 }
 #endif
