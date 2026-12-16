@@ -373,7 +373,7 @@
     <string name="vk_compat_off">关闭</string>
     <string name="vk_compat_hint">如果画面在标志或菜单处卡住而游戏仍在运行，请开启。画面相同，只是 Unity 构建每一帧的方式不同。下次启动生效。</string>
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>– 第一个测试版本</b>\nKenshi 通过 MeitouClient 在 Android 上运行，使用你自己的游戏副本。可能还有不完善之处，请告诉我们在你的手机上运行得如何。\n\n<b>– 获取游戏</b>\n在应用内从 Steam 或 GOG 下载，或用 + 导入电脑上 Kenshi 文件夹的 ZIP。\n\n<b>– 操作</b>\n点按即点击，长按打开命令菜单（菜单会保持打开：点一个命令）。在按键布局编辑器里修改按钮。\n\n<b>– 手机性能较弱？</b>\n在实例设置中降低纹理质量：这最能节省内存。\n\n<b>– 出了问题？</b>\n侧边菜单 → 报告问题，在问题发生后立即操作。</string>
+    <string name="release_notes_body"><b>– 修复 GOG 版本</b>\n现在可以直接识别 GOG 版游戏（kenshi_GOG_x64.exe），无需重命名。\n\n<b>– Mali</b>\n草地上的黑斑和远处树木周围的黑框已经消失。转换后的纹理会保存到缓存中，从第二次启动起加载更快。\n\n<b>– 图形预设</b>\n实例设置：图形预设（最低、中、高）和 3D 分辨率（100、83 或 67%）。\n\n<b>– Vulkan 驱动</b>\n实例设置 → Vulkan 驱动：导入 Turnip（Adreno）或 PanVK（Mali），并与手机自带的驱动进行比较。\n\n<b>– 其他</b>\n默认布局新增 Alt 按钮（在编辑器中点击重置即可获得），错误报告中包含帧率和内存信息，Wiki 已为 Kenshi 重写。\n\n基于 MeitouClient v0.28.1 运行。</string>
     <string name="nav_mods">模组</string>
     <string name="mods_active">已启用（%1$d）— 按加载顺序</string>
     <string name="mods_inactive">未启用（%1$d）</string>

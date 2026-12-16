@@ -33,7 +33,7 @@ using **your own copy of the game**.
 
 Tested so far on a Snapdragon phone (Adreno GPU): the game plays smoothly in towns.
 
-- **Mali and PowerVR GPUs** cannot read the PC textures (BC formats). KenshiDroid converts them to ETC2 as they
+- **Mali GPUs** cannot read the PC textures (BC formats). KenshiDroid converts them to ETC2 as they
   load: it works, but it costs memory and loading time, and it is being tested with this release.
 - **RE_Kenshi plugin mods** (mods with a `.dll`) do not run in MeitouClient. Many have ports made for it on the
   Workshop, marked "[Meitou Client]": install the port instead of the original.
