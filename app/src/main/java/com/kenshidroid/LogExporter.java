@@ -16,20 +16,15 @@ import java.util.zip.ZipOutputStream;
 /**
  * Collects an instance's diagnostic logs into a single zip for sharing/support.
  *
- * <p>In our in-process setup box64 has no separate file — its output folds into Unity's
- * Player.log — so the most useful artifacts are Player.log + Player-prev.log (the
- * previous run, which often holds the crash). We also include box64.log / rimdroid.log
- * if present and Config/Prefs.xml (handy for resolution / settings issues), plus
- * exit_info.txt — the system's record of WHY our previous processes died (ANR / native
- * crash / LMK / user swipe), with the stored ANR thread dump when one exists. Missing
- * files are skipped silently.
+ * <p>report.txt (ReportSummary), the game process's logcat (game.NativeLog), MeitouClient's logs and
+ * settings (addKenshiLogs), the app's uncaught-crash log, plus exit_info.txt — the system's record of
+ * WHY our previous processes died (ANR / native crash / LMK / user swipe), with the stored ANR thread
+ * dump when one exists. Missing files are skipped silently.
  */
 public final class LogExporter {
 
-    /** Ship only this much of the end of a sigsegv_fault log (a fault storm can grow it to tens of MB). */
-    private static final long SIGSEGV_TAIL_BYTES = 256 * 1024;
     private static final long NATIVE_LOG_TAIL_BYTES = 2L * 1024 * 1024;
-    private static final long GAME17_LOG_TAIL_BYTES = 4L * 1024 * 1024;
+    private static final long GAME_LOG_TAIL_BYTES = 4L * 1024 * 1024;
 
     private LogExporter() {}
 
@@ -45,8 +40,6 @@ public final class LogExporter {
         if (gi == null) { r.error = "No game instance selected."; return r; }
 
         File gamePath = new File(gi.getGamePath());
-        File userDir  = gi.getUserDataDir();
-        File configDir = new File(userDir, "Config");
 
         // Global (not instance-scoped) uncaught-crash log — e.g. an in-app Steam download that
         // hard-crashed the app. Lives in the app's private files dir.
@@ -54,26 +47,10 @@ public final class LogExporter {
                 RimDroidApplication.CRASH_LOG);
 
         File[] candidates = {
-                new File(userDir, "Player.log"),
-                new File(userDir, "Player-prev.log"),
-                new File(gamePath, "box64.log"),
-                new File(gamePath, "rimdroid.log"),
-                // box64 appends one line per SIGSEGV here (raw write(), so it survives a hard crash)
-                // with the guest RIP/RSP, the native pc and the tid — often the only crash locator we
-                // get, since rimdroid.log can lose its tail and a non-root app cannot read the system
-                // tombstone. Written to $HOME = the instance dir. GameLauncher rotates it per launch
-                // (.prev = the run before), and the copy below ships only the tail: the GC/dynarec
-                // hotpage dance can repeat one fault endlessly (91 MB in a field report), and for a
-                // crash locator only the end of the file matters.
-                new File(gamePath, "sigsegv_fault.log"),
-                new File(gamePath, "sigsegv_fault.prev.log"),
-                // The native engine's own log (game.NativeLog): the game process's logcat for this run
-                // and the one before, with the launch config at the top. Nothing else in this list
-                // comes from that engine: rimdroid.log, box64.log and Player.log are the box64 launch's.
+                // The game process's logcat for this run and the one before (game.NativeLog), with the
+                // launch config at the top.
                 new File(gamePath, com.kenshidroid.game.NativeLog.FILE),
                 new File(gamePath, com.kenshidroid.game.NativeLog.PREV),
-                new File(configDir, "Prefs.xml"),
-                new File(configDir, "ModsConfig.xml"),   // active mods + load order — vital for mod/Harmony issues
                 crashLog,
         };
 
@@ -92,10 +69,8 @@ public final class LogExporter {
                 if (f == null || !f.isFile()) continue;
                 zos.putNextEntry(new ZipEntry(f.getName()));
                 try (FileInputStream in = new FileInputStream(f)) {
-                    // Tail cap for the per-fault SIGSEGV logs (see the candidates note above) and for
-                    // the native engine's logs (a long session is mostly frames; the end has the crash).
-                    long cap = f.getName().startsWith("sigsegv_fault") ? SIGSEGV_TAIL_BYTES
-                            : f.getName().startsWith("native_engine") ? NATIVE_LOG_TAIL_BYTES : Long.MAX_VALUE;
+                    // Tail cap for the game process's logs (a long session is mostly frames; the end has the crash).
+                    long cap = f.getName().startsWith("native_engine") ? NATIVE_LOG_TAIL_BYTES : Long.MAX_VALUE;
                     if (f.length() > cap) {
                         long skip = f.length() - cap;
                         while (skip > 0) {
@@ -113,8 +88,7 @@ public final class LogExporter {
                 zos.closeEntry();
                 r.items.add(f.getName());
             }
-            if (gamePath != null && new File(gamePath, "data/gamedata.base").isFile()) addKenshiLogs(zos, buf, r, gamePath, ctx);
-            else addGame17Logs(zos, buf, r, gamePath, userDir);
+            addKenshiLogs(zos, buf, r, gamePath, ctx);
             addLogcat(zos, buf, r);
             if (ctx != null) addExitInfo(ctx, zos, buf, r);
         } catch (Exception e) {
@@ -130,7 +104,7 @@ public final class LogExporter {
      * MeitouClient's assemblies, where it writes them, under the app's files/dotnet/meitou), the runtime's
      * dotnet.log, libvulkan.so's diagnosis, and the settings a report needs: MeitouClient's meitou.user.json,
      * Kenshi's settings.cfg (the language) and data/mods.cfg (the mods and their order). Entries are prefixed
-     * "game_"; logs are tail-capped like RimWorld 1.7's.
+     * "game_"; logs are tail-capped.
      */
     private static void addKenshiLogs(ZipOutputStream zos, byte[] buf, Result r, File gamePath, android.content.Context ctx)
             throws java.io.IOException {
@@ -162,7 +136,7 @@ public final class LogExporter {
      * line: from the KENSHI_RUNS-th last such line on (the whole tail when it has fewer), tail-capped.
      */
     public static String kenshiLatestRuns(File log) throws java.io.IOException {
-        long len = log.length(), start = Math.max(0, len - GAME17_LOG_TAIL_BYTES);
+        long len = log.length(), start = Math.max(0, len - GAME_LOG_TAIL_BYTES);
         byte[] bytes = new byte[(int) (len - start)];
         try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(log, "r")) {
             f.seek(start);
@@ -190,12 +164,12 @@ public final class LogExporter {
         r.items.add("game_log.txt");
     }
 
-    /** One file into the zip under a name, only its last GAME17_LOG_TAIL_BYTES; skipped when missing. */
+    /** One file into the zip under a name, only its last GAME_LOG_TAIL_BYTES; skipped when missing. */
     private static void addTail(ZipOutputStream zos, byte[] buf, Result r, File f, String name) throws java.io.IOException {
         if (!f.isFile()) return;
         zos.putNextEntry(new ZipEntry(name));
         try (FileInputStream in = new FileInputStream(f)) {
-            long skip = f.length() - GAME17_LOG_TAIL_BYTES;
+            long skip = f.length() - GAME_LOG_TAIL_BYTES;
             while (skip > 0) {
                 long n = in.skip(skip);
                 if (n <= 0) break;
@@ -209,48 +183,6 @@ public final class LogExporter {
         }
         zos.closeEntry();
         r.items.add(name);
-    }
-
-    /**
-     * RimWorld 1.7 (Waylith on .NET) writes its own log to Logs/Player.log under the user data dir,
-     * not where the box64 engine's Player.log is, plus dotnet.log (the runtime's) in the instance and
-     * one crash-*.txt per crash. None of it was in the report: a Mali tester's broken icons came with
-     * nothing from the game (2026-10-17). Entries are prefixed "rw17_" so they cannot clash with the
-     * box64 engine's names; logs are tail-capped, and only the newest crash report goes in.
-     */
-    private static void addGame17Logs(ZipOutputStream zos, byte[] buf, Result r, File gamePath, File userDir)
-            throws java.io.IOException {
-        File logs = new File(userDir, "Logs");
-        java.util.List<File> files = new java.util.ArrayList<>(java.util.Arrays.asList(
-                new File(logs, "Player.log"), new File(logs, "Player-prev.log"), new File(gamePath, "dotnet.log"),
-                new File(gamePath, "vk_bcdiag.log"),     // libvulkan.so's BC-conversion diagnosis (Mali)
-                new File(gamePath, "vk_pipe.log")));     // libvulkan.so's pipeline/draw diagnosis (Mali icons)
-        File[] crashes = new File(userDir, "Crashes").listFiles((d, n) -> n.startsWith("crash-") && n.endsWith(".txt"));
-        if (crashes != null && crashes.length > 0) {
-            File newest = crashes[0];
-            for (File c : crashes) if (c.lastModified() > newest.lastModified()) newest = c;
-            files.add(newest);
-        }
-        for (File f : files) {
-            if (!f.isFile()) continue;
-            String name = "rw17_" + f.getName();
-            zos.putNextEntry(new ZipEntry(name));
-            try (FileInputStream in = new FileInputStream(f)) {
-                long skip = f.length() - GAME17_LOG_TAIL_BYTES;
-                while (skip > 0) {
-                    long n = in.skip(skip);
-                    if (n <= 0) break;
-                    skip -= n;
-                }
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    zos.write(buf, 0, n);
-                    r.bytes += n;
-                }
-            }
-            zos.closeEntry();
-            r.items.add(name);
-        }
     }
 
     /**

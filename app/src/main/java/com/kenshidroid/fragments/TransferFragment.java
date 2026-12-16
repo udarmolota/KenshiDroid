@@ -165,7 +165,7 @@ public class TransferFragment extends Fragment {
         GameInstance gi = current();
         pending = NONE;
         if (uris == null || uris.isEmpty() || gi == null || !isAdded()) return;
-        ContentInstaller.install(requireActivity(), uris, gi, false);
+        ContentInstaller.install(requireActivity(), uris, gi);
     }
 
     private void importData(Uri uri, GameInstance gi, String part) {
@@ -249,9 +249,7 @@ public class TransferFragment extends Fragment {
                     out.write(json.getBytes(StandardCharsets.UTF_8));
                     msg = app.getString(R.string.controls_exported);
                 } else if (what == MODS) {
-                    int count = com.kenshidroid.game.KenshiEngine.isKenshi(gi)
-                            ? exportKenshiMods(com.kenshidroid.game.KenshiEngine.modsFolder(gi), out)
-                            : exportMods(new File(gi.getGamePath()), out);
+                    int count = exportKenshiMods(com.kenshidroid.game.KenshiEngine.modsFolder(gi), out);
                     msg = app.getString(R.string.transfer_mods_exported, count);
                 } else {
                     String part = what == SAVES ? GameDataTransfer.SAVES : GameDataTransfer.CONFIG;
@@ -270,16 +268,14 @@ public class TransferFragment extends Fragment {
     /**
      * Kenshi's saves (MeitouClient's Meitou/save, one folder per save) and settings (the game's settings.cfg,
      * MeitouClient's meitou.user.json and the mod list data/mods.cfg): where they are, and what of it goes in the
-     * zip. RimWorld's are the user data folder's Saves/ and Config/.
+     * zip.
      */
     private static File dataRoot(GameInstance gi, String part) {
-        if (!com.kenshidroid.game.KenshiEngine.isKenshi(gi)) return gi.getUserDataDir();
         File game = new File(gi.getGamePath());
         return GameDataTransfer.SAVES.equals(part) ? new File(game, "Meitou") : game;
     }
 
     private static String[] dataParts(GameInstance gi, String part) {
-        if (!com.kenshidroid.game.KenshiEngine.isKenshi(gi)) return new String[]{part};
         return GameDataTransfer.SAVES.equals(part) ? new String[]{"save"}
                 : new String[]{"settings.cfg", "Meitou/meitou.user.json", "data/mods.cfg"};
     }
@@ -294,23 +290,6 @@ public class TransferFragment extends Fragment {
             File[] dirs = mods.listFiles(File::isDirectory);
             if (dirs != null) for (File d : dirs) {
                 addTree(zip, d, d.getName() + "/");
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Every downloaded mod of the instance (its Mods/ folders with About/About.xml), each under its
-     * own folder in one zip: the mod installer takes such a zip back whole, here or on another phone.
-     * Symbolic links are skipped.
-     */
-    private static int exportMods(File instance, OutputStream raw) throws java.io.IOException {
-        int count = 0;
-        try (ZipOutputStream zip = new ZipOutputStream(new java.io.BufferedOutputStream(raw))) {
-            for (com.kenshidroid.mods.ModList.Mod m : com.kenshidroid.mods.ModList.installed(instance)) {
-                if (m.official) continue;
-                addTree(zip, m.folder, m.folder.getName() + "/");
                 count++;
             }
         }

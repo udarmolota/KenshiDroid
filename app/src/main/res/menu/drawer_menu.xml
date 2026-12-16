@@ -36,15 +36,10 @@
             android:title="@string/nav_icon_packs" />
     </group>
 
-    <!-- 3) Stores (Steam, GOG). Steam Cloud saves stay hidden: they pull RimWorld's, Kenshi keeps its saves on the
+    <!-- 3) Stores (Steam, GOG). Kenshi keeps its saves on the
          phone. The game download (Game) and the Workshop are on the bottom bar, not
          repeated here (2026-11-19). -->
     <group android:id="@+id/group_store" android:checkableBehavior="none">
-        <item
-            android:id="@+id/action_cloud_saves"
-            android:visible="false"
-            android:icon="@drawable/mt_icon_save"
-            android:title="@string/nav_cloud_saves" />
         <item
             android:id="@+id/action_gog_login"
             android:icon="@drawable/ic_gog"

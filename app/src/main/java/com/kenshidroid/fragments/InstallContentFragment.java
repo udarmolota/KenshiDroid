@@ -17,7 +17,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.tabs.TabLayout;
 import com.kenshidroid.ContentInstaller;
 import com.kenshidroid.R;
 import com.kenshidroid.game.GameInstance;
@@ -27,24 +26,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dedicated "Install mod / DLC" page: pick one or multiple .zip files from anywhere on the phone (SAF),
- * choose the target instance and the MODS/DLC tab, then Install. A persistent page (not a dialog-from-callback)
+ * Dedicated "Install mod" page: pick one or multiple .zip files from anywhere on the phone (SAF),
+ * choose the target instance, then Install. A persistent page (not a dialog-from-callback)
  * so the selection survives the file-picker round trip reliably. Install itself reuses {@link ContentInstaller}.
  */
 public class InstallContentFragment extends Fragment {
 
-    /**
-     * Optional navigation argument: the absolute path of a file to install, so the page opens with it
-     * already chosen. The GOG downloader sends an expansion it has just fetched. Which instance it
-     * goes into is still the user's choice when there is more than one — see onViewCreated.
-     */
-    public static final String ARG_PRESELECTED_FILE = "preselected_file";
-
-    /** Tab order is the contract the Install button reads: tab 0 = mods, tab 1 = DLC. */
-    private static final int TAB_DLC = 1;
-
     private Spinner spInstance;
-    private TabLayout tabsType;
     private TextView tvFile;
     private List<GameInstance> instances = new ArrayList<>();
     private final List<Uri> selectedZips = new ArrayList<>();
@@ -68,27 +56,9 @@ public class InstallContentFragment extends Fragment {
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(v, savedInstanceState);
         spInstance = v.findViewById(R.id.sp_install_instance);
-        tabsType   = v.findViewById(R.id.tabs_install_type);
-        tabsType.addTab(tabsType.newTab().setText(R.string.install_content_mod));
-        tabsType.addTab(tabsType.newTab().setText(R.string.install_content_dlc));
         tvFile     = v.findViewById(R.id.tv_install_file);
         Button btnPick = v.findViewById(R.id.btn_install_pick);
         Button btnGo   = v.findViewById(R.id.btn_install_go);
-
-        // Opened with the file already chosen (see ARG_PRESELECTED_FILE). The picker is ZIP-only
-        // because file explorers do not reliably hand over a bare .sh; a path we produced ourselves
-        // never goes through it, and ContentInstaller sniffs content rather than the extension.
-        String preselected = getArguments() == null
-                ? null : getArguments().getString(ARG_PRESELECTED_FILE);
-        if (preselected != null && !preselected.isEmpty()) {
-            java.io.File chosen = new java.io.File(preselected);
-            if (chosen.isFile()) {
-                selectedZips.clear();
-                selectedZips.add(Uri.fromFile(chosen));
-                updateFileText();
-                tabsType.selectTab(tabsType.getTabAt(TAB_DLC));
-            }
-        }
 
         GameInstanceManager.requireSingleton().reload();
         instances = GameInstanceManager.requireSingleton().getInstances();
@@ -99,8 +69,7 @@ public class InstallContentFragment extends Fragment {
         } else {
             // With more than one instance, index 0 is a deliberate "choose an instance" placeholder
             // rather than a real instance: preselecting one makes it far too easy to install content
-            // into the wrong instance without ever looking at this field (e.g. 1.5 content into a 1.6
-            // install). Install refuses to run while the placeholder is selected.
+            // into the wrong instance without ever looking at this field. Install refuses to run while the placeholder is selected.
             // With exactly one instance there is no wrong choice to make, so the prompt would be
             // nothing but an extra tap - the instance is selected outright instead.
             hasInstancePrompt = instances.size() > 1;
@@ -112,7 +81,7 @@ public class InstallContentFragment extends Fragment {
         a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spInstance.setAdapter(a);
 
-        // Mod/DLC .zip, or a zip wrapping a GOG DLC .sh installer (ContentInstaller sniffs and routes it).
+        // A mod .zip.
         btnPick.setOnClickListener(x -> picker.launch(com.kenshidroid.C.mime.GAME_ARCHIVE));
 
         btnGo.setOnClickListener(x -> {
@@ -129,8 +98,7 @@ public class InstallContentFragment extends Fragment {
                 return;
             }
             GameInstance inst = instances.get(idx);
-            boolean intoData = tabsType.getSelectedTabPosition() == TAB_DLC;
-            ContentInstaller.install(requireActivity(), selectedZips, inst, intoData);
+            ContentInstaller.install(requireActivity(), selectedZips, inst);
         });
     }
 

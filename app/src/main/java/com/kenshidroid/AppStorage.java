@@ -43,24 +43,6 @@ public class AppStorage {
     /** Native .so libs dir (ARM64, installed by APK) */
     public String getLibraryPath() { return LIBRARY_DIR_PATH; }
 
-    // ---- Convenience helpers ----
-
-    public String getDepsPath() {
-        return HOME_DIR_PATH + "/" + C.deps.ROOT;
-    }
-
-    public String getLibsLinuxX86Path() {
-        return HOME_DIR_PATH + "/" + C.deps.LIBS_LINUX_X86_64;
-    }
-
-    public String getGl4esLibsPath() {
-        return HOME_DIR_PATH + "/" + C.deps.LIBS_GL4ES;
-    }
-
-    public String getZinkLibsPath() {
-        return HOME_DIR_PATH + "/" + C.deps.LIBS_ZINK;
-    }
-
     public File getInstancesDir() {
         return new File(HOME_DIR_PATH, "instances");
     }
@@ -72,7 +54,7 @@ public class AppStorage {
     /** Short, always-fits default instance name (stays well under the sun_path byte budget). */
     public static final String DEFAULT_INSTANCE_NAME = "Kenshi";
 
-    /** "RimWorld", or "RimWorld2"/"RimWorld3"/... — the first name with no existing instance
+    /** "Kenshi", or "Kenshi2"/"Kenshi3"/... — the first name with no existing instance
      *  directory. Short on purpose: the name is part of every game path (see NewInstanceFragment). */
     public static String freeDefaultInstanceName() {
         AppStorage st = requireSingleton();
@@ -81,29 +63,20 @@ public class AppStorage {
             String n = DEFAULT_INSTANCE_NAME + i;
             if (!st.getInstanceDir(n).exists()) return n;
         }
-        return DEFAULT_INSTANCE_NAME;   // 1000 instances named RimWorld* — practically unreachable
+        return DEFAULT_INSTANCE_NAME;   // 1000 instances named Kenshi* — practically unreachable
     }
 
     /**
-     * Shared library for DLC and Workshop mods, in the PUBLIC Android "Download" folder
-     * (/storage/emulated/0/Download/RimDroid) so the user can see/move/share/delete them with any
-     * file manager — portable content, NOT tied to a single instance.
+     * Shared folder for downloaded Workshop mods and instance zips, in the PUBLIC Android "Download"
+     * folder (/storage/emulated/0/Download/KenshiDroid) so the user can see/move/share/delete them with
+     * any file manager — portable content, NOT tied to a single instance.
      *
      * NOTE: writing here on Android 11+ requires All-files access (MANAGE_EXTERNAL_STORAGE), granted
-     * once by the user in system settings. RimDroid is sideloaded (no Play Store review), so this is
-     * acceptable. DepotDownloader writes raw file paths (staging + many files), which MediaStore
-     * can't model — hence the broad permission rather than the MediaStore Downloads API.
+     * once by the user in system settings. KenshiDroid is sideloaded (no Play Store review), so this is
+     * acceptable.
      */
     public File getDownloadsDir() {
         return new File(android.os.Environment.getExternalStoragePublicDirectory(
                 android.os.Environment.DIRECTORY_DOWNLOADS), "KenshiDroid");
-    }
-
-    public File getDownloadDir(String name) {
-        return new File(getDownloadsDir(), name);
-    }
-
-    public File getRimWorldBin(String instanceName) {
-        return new File(getInstanceDir(instanceName), C.files.RIMWORLD_BIN);
     }
 }

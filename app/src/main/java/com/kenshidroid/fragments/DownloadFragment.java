@@ -27,45 +27,29 @@ import com.kenshidroid.SteamDownloadSpike;
 import com.kenshidroid.SteamDownloadState;
 import com.kenshidroid.StorageAccess;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * "Download game (Steam)" screen — front-end for the in-app Steam downloader (SteamDownloadSpike).
- * One page, three tabs sharing the Steam login + console log:
- *   • Game — downloads RimWorld 1.6 or 1.7 as a .zip into /Download/RimDroid, then offers to create
- *     an instance from it (needs All-files access).
- *   • DLC  — downloads each owned DLC as a portable .zip into /Download/RimDroid (needs All-files access).
- *   • Mods — Workshop (anonymous) — coming soon.
+ * One page, two tabs sharing the console log:
+ *   • Game — downloads Kenshi under the player's Steam account straight into a new instance, optionally
+ *     keeping a zip copy in the public Download folder.
+ *   • Mods — public Workshop items, anonymously, as zips (needs All-files access).
  * Login is sent to Steam (like DepotDownloader) and never stored; the token lives only in memory.
  */
 public class DownloadFragment extends Fragment implements SteamDownloadState.View {
     /** Workshop ids to download right away, space-separated (from the Steam Workshop screen). */
     public static final String ARG_MOD_IDS = "mod_ids";
-    /**
-     * With {@link #ARG_MOD_IDS}: install the downloaded mods into this instance when the download is
-     * over ("Install missing" in the mod sorter). {@link #ARG_INSTALL_NAMES} names each of the IDs
-     * for the report, {@link #ARG_INSTALL_MANUAL} lists what cannot be downloaded at all,
-     * {@link #ARG_INSTALL_PACKAGES} the packageIds to switch on once they are installed.
-     */
-    public static final String ARG_INSTALL_INSTANCE = "install_instance";
-    public static final String ARG_INSTALL_NAMES = "install_names";
-    public static final String ARG_INSTALL_MANUAL = "install_manual";
-    public static final String ARG_INSTALL_PACKAGES = "install_packages";
-
-    /** The install to attach to the next mods download (see ARG_INSTALL_INSTANCE). */
-    private SteamDownloadState.ModInstall pendingInstall;
 
     private final Handler mainH = new Handler(Looper.getMainLooper());
 
-    private EditText etUser, etPass, etManifest, etModsIds, etModsBrowserId;
-    private Button btnStart, btnDlcStart, btnModsStart, btnModsBrowser, btnCancel, btnCreateInstance;
-    private CheckBox cbRoyalty, cbIdeology, cbBiotech, cbAnomaly, cbOdyssey, cbUnstable, cbKnownGood17, cbBackupZip;
-    private android.widget.RadioGroup rgVersion;
+    private EditText etUser, etPass, etModsIds, etModsBrowserId;
+    private Button btnStart, btnModsStart, btnModsBrowser, btnCancel;
+    private CheckBox cbBackupZip;
     private ProgressBar progress;
     private TextView tvStatus;
-    private View blockLogin, sectionGame, sectionDlc, sectionMods, sectionModsBrowser, tvLoginNote, btnInstallContent;
+    private View blockLogin, sectionGame, sectionMods, sectionModsBrowser, tvLoginNote, btnInstallContent;
     private android.content.Context appCtx;   // for the keep-alive service (valid even if detached)
 
     @Override
@@ -81,18 +65,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         cbBackupZip = v.findViewById(R.id.cb_dl_backup_zip);
         cbBackupZip.setText(getString(R.string.download_backup_zip, InstanceBackup.freeSpace() >> 30));
         etPass     = v.findViewById(R.id.et_dl_pass);
-        etManifest = v.findViewById(R.id.et_dl_manifest);
-        cbUnstable = v.findViewById(R.id.cb_dl_unstable);
-        cbKnownGood17 = v.findViewById(R.id.cb_dl_17_known_good);
-        rgVersion  = v.findViewById(R.id.rg_dl_version);
         btnStart   = v.findViewById(R.id.btn_dl_start);
-        btnCreateInstance = v.findViewById(R.id.btn_dl_create_instance);
-        btnDlcStart = v.findViewById(R.id.btn_dlc_start);
-        cbRoyalty  = v.findViewById(R.id.cb_dlc_royalty);
-        cbIdeology = v.findViewById(R.id.cb_dlc_ideology);
-        cbBiotech  = v.findViewById(R.id.cb_dlc_biotech);
-        cbAnomaly  = v.findViewById(R.id.cb_dlc_anomaly);
-        cbOdyssey  = v.findViewById(R.id.cb_dlc_odyssey);
         etModsIds  = v.findViewById(R.id.et_mods_ids);
         btnModsStart = v.findViewById(R.id.btn_mods_start);
         etModsBrowserId = v.findViewById(R.id.et_mods_browser_id);
@@ -101,7 +74,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         tvStatus   = v.findViewById(R.id.tv_dl_status);
         blockLogin  = v.findViewById(R.id.block_login);
         sectionGame = v.findViewById(R.id.section_game);
-        sectionDlc  = v.findViewById(R.id.section_dlc);
         sectionMods = v.findViewById(R.id.section_mods);
         sectionModsBrowser = v.findViewById(R.id.section_mods_browser);
         tvLoginNote = v.findViewById(R.id.tv_login_note);
@@ -110,17 +82,15 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         btnCancel = v.findViewById(R.id.btn_dl_cancel);
         tvStatus.setMovementMethod(new ScrollingMovementMethod());   // make the log area scrollable
         btnStart.setOnClickListener(view -> startGame());
-        btnCreateInstance.setOnClickListener(view -> createInstance());
-        btnDlcStart.setOnClickListener(view -> startDlc());
         btnModsStart.setOnClickListener(view -> startMods());
         btnModsBrowser.setOnClickListener(view -> openModInBrowser());
         btnCancel.setOnClickListener(view -> confirmCancel());
         btnInstallContent.setOnClickListener(view ->
                 androidx.navigation.Navigation.findNavController(view).navigate(R.id.action_open_install));
 
-        // Game / DLC / Mods selector → swap the visible section. Login block shown for Game + DLC.
-        // The "install downloaded content" button is for DLC/Mods only (Game has its own "Create an
-        // instance" button for the zip it downloaded).
+        // Game / Mods selector → swap the visible section. The login block is for the game only (mods
+        // download anonymously); the "install downloaded content" button is for mods only (the game
+        // download becomes an instance by itself).
         com.google.android.material.button.MaterialButtonToggleGroup toggle =
                 v.findViewById(R.id.toggle_dl_type);
         toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -128,10 +98,8 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
             boolean game = checkedId == R.id.btn_type_game;
             boolean mods = checkedId == R.id.btn_type_mods;
             sectionGame.setVisibility(game ? View.VISIBLE : View.GONE);
-            sectionDlc.setVisibility(checkedId == R.id.btn_type_dlc ? View.VISIBLE : View.GONE);
             sectionMods.setVisibility(mods ? View.VISIBLE : View.GONE);
             sectionModsBrowser.setVisibility(mods ? View.VISIBLE : View.GONE);
-            // Login (and its privacy preamble) is needed for game + DLC; mods download anonymously.
             blockLogin.setVisibility(mods ? View.GONE : View.VISIBLE);
             tvLoginNote.setVisibility(mods ? View.GONE : View.VISIBLE);
             btnInstallContent.setVisibility(game ? View.GONE : View.VISIBLE);
@@ -141,26 +109,9 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         if (queued != null && !queued.trim().isEmpty()) {
             toggle.check(R.id.btn_type_mods);
             etModsIds.setText(queued);
-            pendingInstall = installArgs(getArguments(), queued);
             getArguments().remove(ARG_MOD_IDS);   // once: coming back here must not start it again
-            getArguments().remove(ARG_INSTALL_INSTANCE);
             if (!SteamDownloadState.get().isDownloading()) v.post(this::startMods);
         }
-
-        // 1.7 only in APKs that carry its .NET engine; its note says where the build comes from.
-        View rb17 = v.findViewById(R.id.rb_dl_17), note17 = v.findViewById(R.id.tv_dl_17_note);
-        if (!com.kenshidroid.game.DotnetEngine.isAvailable(appCtx)) rb17.setVisibility(View.GONE);
-        rgVersion.setOnCheckedChangeListener((group, checkedId) -> {
-            note17.setVisibility(checkedId == R.id.rb_dl_17 ? View.VISIBLE : View.GONE);
-        });
-        // The branch checkbox belongs to a manifest number: shown once one is typed.
-        etManifest.addTextChangedListener(new android.text.TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(android.text.Editable s) {
-                cbUnstable.setVisibility(s.toString().trim().isEmpty() ? View.GONE : View.VISIBLE);
-            }
-        });
 
         // Re-attach to a download already running in the background (the worker thread outlives this
         // fragment via SteamDownloadState), restoring the log + progress + "busy" state on return.
@@ -171,7 +122,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         boolean busy = st.isDownloading();
         setControlsEnabled(!busy);
         btnCancel.setVisibility(busy ? View.VISIBLE : View.GONE);
-        showCreateInstance(!busy);
         if (busy) {
             progress.setVisibility(View.VISIBLE);
             if (st.isIndeterminate() || st.getPercent() < 0) {
@@ -216,58 +166,11 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
             return;
         }
 
-        long manifestId = 0L;   // 0 = the chosen version's default build
-        try {
-            String mt = text(etManifest);
-            if (!mt.isEmpty()) manifestId = Long.parseUnsignedLong(mt);
-        } catch (NumberFormatException ignored) { /* blank/invalid → default */ }
-
         SteamDownloadState st = SteamDownloadState.get();
-        SteamDownloadSpike dl = new SteamDownloadSpike(text(etUser), etPass.getText().toString(),
-                manifestId, cbUnstable.isChecked(), selectedVersion(), st).knownGoodBuild(
-                        // Hidden since 1.7's release (the main branch is the tested build): off then.
-                        cbKnownGood17.getVisibility() == View.VISIBLE && cbKnownGood17.isChecked())
+        SteamDownloadSpike dl = new SteamDownloadSpike(text(etUser), etPass.getText().toString(), st)
                 .backupZip(backup)
                 .instanceName(instanceName);
-        st.begin(appCtx, null);          // the instance (and its driver) comes later, from the zip
-        st.setActive(dl);
-        beginUi();
-        new Thread(dl, "rd-download").start();
-    }
-
-    // ---- DLC ----
-    private void startDlc() {
-        if (SteamDownloadState.get().isDownloading()) return;
-        if (!loginFilled()) return;
-
-        List<SteamDownloadSpike.Dlc> dlcs = new ArrayList<>();
-        if (cbRoyalty.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(1149640, "Royalty"));
-        if (cbIdeology.isChecked()) dlcs.add(new SteamDownloadSpike.Dlc(1392840, "Ideology"));
-        if (cbBiotech.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(1826140, "Biotech"));
-        if (cbAnomaly.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(2380740, "Anomaly"));
-        if (cbOdyssey.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(3022790, "Odyssey"));
-        if (dlcs.isEmpty()) {
-            Toast.makeText(requireContext(), "Pick at least one DLC", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // DLC zip lands in the public /Download folder → needs All-files access on Android 11+.
-        if (!StorageAccess.hasAllFilesAccess()) {
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
-                    .setTitle("Storage access needed")
-                    .setMessage("DLC are saved as zips into the public Download folder so you can see, "
-                            + "share and reuse them. Please grant \"All files access\" to KenshiDroid, "
-                            + "then tap Download again.")
-                    .setPositiveButton("Grant", (d, w) -> StorageAccess.requestAllFilesAccess(requireActivity()))
-                    .setNegativeButton("Cancel", null)
-                    .show();
-            return;
-        }
-
-        SteamDownloadState st = SteamDownloadState.get();
-        SteamDownloadSpike dl = SteamDownloadSpike.forDlc(text(etUser), etPass.getText().toString(), dlcs,
-                selectedVersion(), st);
-        st.begin(appCtx, null);
+        st.begin(appCtx);
         st.setActive(dl);
         beginUi();
         new Thread(dl, "rd-download").start();
@@ -275,7 +178,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
 
     // ---- Mods (by Workshop ID) — ANONYMOUS, no login. We resolve each item's owning game
     //      (consumer_app_id) ourselves, so this works for ANY public Workshop item, not just
-    //      RimWorld. Items that require ownership fall back to the browser/ggntw option below. ----
+    //      Kenshi. Items that require ownership fall back to the browser/ggntw option below. ----
     private void startMods() {
         if (SteamDownloadState.get().isDownloading()) return;
         // Numbers, Workshop links (…?id=NUMBER) of mods or of collections: a collection is unfolded
@@ -301,9 +204,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
 
         SteamDownloadState st = SteamDownloadState.get();
         SteamAnonModDownloader dl = new SteamAnonModDownloader(ids, st);
-        st.begin(appCtx, null);
-        st.setModInstall(pendingInstall);
-        pendingInstall = null;
+        st.begin(appCtx);
         st.setActive(dl);
         beginUi();
         new Thread(dl, "rd-anon-mod").start();
@@ -378,28 +279,7 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         }, "rd-ggntw").start();
     }
 
-    // ---- Create an instance from the downloaded game zip (same screen the GOG downloader uses) ----
-    private void createInstance() {
-        java.io.File zip = SteamDownloadState.get().getGameZip();
-        if (zip == null || !zip.isFile()) { showCreateInstance(false); return; }
-        Bundle args = new Bundle();
-        args.putString(NewInstanceFragment.ARG_PRESELECTED_FILE, zip.getAbsolutePath());
-        androidx.navigation.Navigation.findNavController(requireView()).navigate(R.id.action_install_instance, args);
-    }
-
-    /** The button shows while a downloaded game zip is there to create an instance from. */
-    private void showCreateInstance(boolean allowed) {
-        if (btnCreateInstance == null) return;
-        java.io.File zip = SteamDownloadState.get().getGameZip();
-        btnCreateInstance.setVisibility(allowed && zip != null && zip.isFile() ? View.VISIBLE : View.GONE);
-    }
-
     // ---- shared ----
-    private SteamDownloadSpike.Version selectedVersion() {
-        return (rgVersion != null && rgVersion.getCheckedRadioButtonId() == R.id.rb_dl_17)
-                ? SteamDownloadSpike.Version.V1_7 : SteamDownloadSpike.Version.V1_6;
-    }
-
     private boolean loginFilled() {
         if (text(etUser).isEmpty()) { etUser.setError("Required"); return false; }
         if (etPass.getText().toString().isEmpty()) { etPass.setError("Required"); return false; }
@@ -411,21 +291,16 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         btnCancel.setVisibility(View.VISIBLE);
         progress.setVisibility(View.VISIBLE);
         progress.setIndeterminate(true);   // until the first real percent arrives
-        if (btnCreateInstance != null) btnCreateInstance.setVisibility(View.GONE);
         tvStatus.setText("");              // SteamDownloadState already cleared its log buffer in begin()
     }
 
     /** Enable/disable the start controls (everything except Cancel) while a download runs. */
     private void setControlsEnabled(boolean enabled) {
         if (btnStart != null) btnStart.setEnabled(enabled);
-        if (btnDlcStart != null) btnDlcStart.setEnabled(enabled);
         if (btnModsStart != null) btnModsStart.setEnabled(enabled);
         if (btnModsBrowser != null) btnModsBrowser.setEnabled(enabled);
         if (etUser != null) etUser.setEnabled(enabled);
         if (etPass != null) etPass.setEnabled(enabled);
-        if (etManifest != null) etManifest.setEnabled(enabled);
-        if (cbUnstable != null) cbUnstable.setEnabled(enabled);
-        if (cbKnownGood17 != null) cbKnownGood17.setEnabled(enabled);
         if (etModsIds != null) etModsIds.setEnabled(enabled);
     }
 
@@ -450,116 +325,9 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         setControlsEnabled(true);
         if (progress != null) progress.setVisibility(View.GONE);
         if (btnCancel != null) btnCancel.setVisibility(View.GONE);
-        showCreateInstance(true);
         if (isAdded()) {
             Toast.makeText(requireContext().getApplicationContext(), message, Toast.LENGTH_LONG).show();
         }
-        // The worker already applied the recommendation, even if this fragment was detached when
-        // the download finished. Here we only show its one-time explanation.
-        com.kenshidroid.GpuDriverAdvisor.Result driver = SteamDownloadState.get().takeDriverResult();
-        if (driver != null && driver.announce && isAdded()) showDriverResult(driver);
-        if (isAdded()) {
-            SteamDownloadState.ModInstall job = SteamDownloadState.get().takeModInstall();
-            if (job != null) installMods(job);
-        }
-    }
-
-    // ---- "Install missing" from the mod sorter ----
-
-    @Nullable
-    private static SteamDownloadState.ModInstall installArgs(Bundle args, String ids) {
-        String instance = args.getString(ARG_INSTALL_INSTANCE);
-        if (instance == null || instance.isEmpty()) return null;
-        String[] names = args.getStringArray(ARG_INSTALL_NAMES);
-        String[] manual = args.getStringArray(ARG_INSTALL_MANUAL);
-        String[] packages = args.getStringArray(ARG_INSTALL_PACKAGES);
-        java.util.Map<Long, String> wanted = new java.util.LinkedHashMap<>();
-        List<Long> parsed = SteamAnonModDownloader.parseWorkshopIds(ids);
-        for (int i = 0; i < parsed.size(); i++) {
-            String name = names != null && i < names.length ? names[i] : "";
-            wanted.put(parsed.get(i), name.isEmpty() ? String.valueOf(parsed.get(i)) : name);
-        }
-        return new SteamDownloadState.ModInstall(instance, wanted,
-                manual == null ? new ArrayList<>() : new ArrayList<>(java.util.Arrays.asList(manual)),
-                packages == null ? new ArrayList<>() : java.util.Arrays.asList(packages));
-    }
-
-    /**
-     * Switch on the asked-for mods that are installed now, at the end of the load order: the mods
-     * that need them are already on, and Sort puts them in place. Runs on the install's worker thread.
-     */
-    private static String switchOn(android.content.Context ctx, com.kenshidroid.game.GameInstance gi,
-                                   List<String> packageIds) {
-        java.io.File dir = new java.io.File(gi.getGamePath());
-        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) {
-            // Kenshi: a mod the list has never seen starts enabled, at the end of the load order (KenshiMods).
-            List<String> before = com.kenshidroid.game.KenshiMods.enabled(dir);
-            List<String> after = com.kenshidroid.game.KenshiMods.reconcile(dir);
-            StringBuilder list = new StringBuilder();
-            for (String n : after) if (!before.contains(n)) list.append("\n• ").append(n);
-            return list.length() == 0 ? null : ctx.getString(R.string.mods_install_missing_enabled, list.toString());
-        }
-        List<String> order = com.kenshidroid.mods.ModList.activeOrder(dir);
-        if (order == null) return null;   // no ModsConfig.xml until the game's first start
-        java.util.Map<String, com.kenshidroid.mods.ModList.Mod> installed =
-                com.kenshidroid.mods.ModList.byId(com.kenshidroid.mods.ModList.installed(dir));
-        List<String> names = new ArrayList<>();
-        for (String id : packageIds) {
-            com.kenshidroid.mods.ModList.Mod m = installed.get(id);
-            if (m == null || order.contains(id)) continue;
-            order.add(id);
-            names.add(m.name);
-        }
-        if (names.isEmpty()) return null;
-        if (!com.kenshidroid.mods.ModList.writeOrder(dir, order))
-            return ctx.getString(R.string.mods_switch_failed);
-        StringBuilder list = new StringBuilder();
-        for (String n : names) list.append("\n• ").append(n);
-        return ctx.getString(R.string.mods_install_missing_enabled, list.toString());
-    }
-
-    /** The report belongs to the Mods screen the player started from, back there (fresh list) first. */
-    private static void backToMods(androidx.navigation.NavController nav) {
-        try {
-            nav.popBackStack(R.id.mods_fragment, false);
-        } catch (RuntimeException ignored) { /* the activity is gone: the report still shows */ }
-    }
-
-    /** Install what was downloaded, then say what is left to get by hand. */
-    private void installMods(SteamDownloadState.ModInstall job) {
-        com.kenshidroid.game.GameInstance gi = com.kenshidroid.game.GameInstanceManager.requireSingleton()
-                .getByName(job.instance);
-        List<String> left = job.notInstalled();
-        StringBuilder note = new StringBuilder();
-        if (!left.isEmpty()) {
-            note.append(getString(R.string.mods_install_missing_manual));
-            for (String line : left) note.append("\n• ").append(line);
-        }
-        List<android.net.Uri> zips = new ArrayList<>();
-        for (java.io.File zip : job.zips.values()) zips.add(android.net.Uri.fromFile(zip));
-        if (gi != null && !zips.isEmpty()) {
-            android.content.Context ctx = requireContext().getApplicationContext();
-            androidx.navigation.NavController nav =
-                    androidx.navigation.fragment.NavHostFragment.findNavController(this);
-            String noteText = note.toString();
-            com.kenshidroid.ContentInstaller.install(requireActivity(), zips, gi, false,
-                    new com.kenshidroid.ContentInstaller.Extras() {
-                        @Override public String afterInstall() { return switchOn(ctx, gi, job.packageIds); }
-                        @Override public void beforeReport() { backToMods(nav); }
-                        @Override public String note() { return noteText; }
-                    });
-            return;
-        }
-        // Nothing to install: the instance is gone, or every item needs a manual download.
-        android.app.Activity act = requireActivity();
-        String message = gi == null ? getString(R.string.mods_install_missing_no_instance, job.instance)
-                : note.toString();
-        backToMods(androidx.navigation.fragment.NavHostFragment.findNavController(this));
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(act)
-                .setTitle(R.string.mods_install_missing)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
     }
 
     @Override
@@ -580,10 +348,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         return fut;
     }
 
-    /** Off-thread GPU detect → set the instance's recommended driver → inform the user. */
-    private void showDriverResult(com.kenshidroid.GpuDriverAdvisor.Result r) {
-        // The driver is set quietly now: no notice (her call, 2026-12-02).
-    }
 
     private void scrollLogToBottom() {
         if (tvStatus == null) return;

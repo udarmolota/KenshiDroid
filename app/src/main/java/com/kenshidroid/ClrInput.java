@@ -14,12 +14,12 @@ import com.kenshidroid.input.InputControlsView;
 import com.kenshidroid.input.InputSink;
 
 /**
- * Input for RimWorld 1.7 (ClrActivity): the on-screen controls of the other engines, the soft
- * keyboard and a physical keyboard, delivered to the game through our GLFW (glfw_android.c).
+ * Input for the game in ClrActivity: the on-screen controls, the soft keyboard and a physical keyboard,
+ * delivered to the game through our GLFW (glfw_android.c).
  *
  * The controls speak SDL (scancodes in their bindings, buttons 1 left / 2 middle / 3 right); GLFW has
  * its own key codes, so both are translated here. Typed text goes in as Unicode characters — the
- * game's ImGui takes any script, so unlike 1.6 Cyrillic and the rest work too.
+ * game takes any script.
  */
 final class ClrInput implements InputSink.Backend {
     final InputControlsView controls;
@@ -76,7 +76,6 @@ final class ClrInput implements InputSink.Backend {
     static boolean onKeyEvent(KeyEvent e) {
         int k = fromAndroid(e.getKeyCode());
         if (k <= 0 || (e.getAction() != KeyEvent.ACTION_DOWN && e.getAction() != KeyEvent.ACTION_UP)) return false;
-        if (ClrActivity.inAndroidKey(e)) return true;   // 1.7.5013+: the engine reads Android keys itself
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (!down || e.getRepeatCount() == 0) ClrActivity.inKey(k, down ? 1 : 0, 0);
         if (down) {
@@ -147,75 +146,6 @@ final class ClrInput implements InputSink.Backend {
             case 229: return RIGHT_SHIFT;
             case 230: return RIGHT_ALT;
             case 231: return RIGHT_SUPER;
-            default: return 0;
-        }
-    }
-
-    /** GLFW key → Android key code (the engine's own Android backend, 1.7.5013+); 0 if none. */
-    static int glfwToAndroid(int g) {
-        if (g >= 'A' && g <= 'Z') return KeyEvent.KEYCODE_A + (g - 'A');
-        if (g >= '0' && g <= '9') return KeyEvent.KEYCODE_0 + (g - '0');
-        if (g >= F1 && g < F1 + 12) return KeyEvent.KEYCODE_F1 + (g - F1);
-        if (g >= KP_0 && g <= KP_0 + 9) return KeyEvent.KEYCODE_NUMPAD_0 + (g - KP_0);
-        switch (g - KP_0) {
-            case 10: return KeyEvent.KEYCODE_NUMPAD_DOT;
-            case 11: return KeyEvent.KEYCODE_NUMPAD_DIVIDE;
-            case 12: return KeyEvent.KEYCODE_NUMPAD_MULTIPLY;
-            case 13: return KeyEvent.KEYCODE_NUMPAD_SUBTRACT;
-            case 14: return KeyEvent.KEYCODE_NUMPAD_ADD;
-            case 15: return KeyEvent.KEYCODE_NUMPAD_ENTER;
-        }
-        switch (g) {
-            case SPACE: return KeyEvent.KEYCODE_SPACE;
-            case ESCAPE: return KeyEvent.KEYCODE_ESCAPE;
-            case ENTER: return KeyEvent.KEYCODE_ENTER;
-            case TAB: return KeyEvent.KEYCODE_TAB;
-            case BACKSPACE: return KeyEvent.KEYCODE_DEL;
-            case DELETE: return KeyEvent.KEYCODE_FORWARD_DEL;
-            case INSERT: return KeyEvent.KEYCODE_INSERT;
-            case RIGHT: return KeyEvent.KEYCODE_DPAD_RIGHT;
-            case LEFT: return KeyEvent.KEYCODE_DPAD_LEFT;
-            case DOWN: return KeyEvent.KEYCODE_DPAD_DOWN;
-            case UP: return KeyEvent.KEYCODE_DPAD_UP;
-            case PAGE_UP: return KeyEvent.KEYCODE_PAGE_UP;
-            case PAGE_DOWN: return KeyEvent.KEYCODE_PAGE_DOWN;
-            case HOME: return KeyEvent.KEYCODE_MOVE_HOME;
-            case END: return KeyEvent.KEYCODE_MOVE_END;
-            case CAPS_LOCK: return KeyEvent.KEYCODE_CAPS_LOCK;
-            case '-': return KeyEvent.KEYCODE_MINUS;
-            case '=': return KeyEvent.KEYCODE_EQUALS;
-            case '[': return KeyEvent.KEYCODE_LEFT_BRACKET;
-            case ']': return KeyEvent.KEYCODE_RIGHT_BRACKET;
-            case '\\': return KeyEvent.KEYCODE_BACKSLASH;
-            case ';': return KeyEvent.KEYCODE_SEMICOLON;
-            case '\'': return KeyEvent.KEYCODE_APOSTROPHE;
-            case '`': return KeyEvent.KEYCODE_GRAVE;
-            case ',': return KeyEvent.KEYCODE_COMMA;
-            case '.': return KeyEvent.KEYCODE_PERIOD;
-            case '/': return KeyEvent.KEYCODE_SLASH;
-            case LEFT_SHIFT: return KeyEvent.KEYCODE_SHIFT_LEFT;
-            case RIGHT_SHIFT: return KeyEvent.KEYCODE_SHIFT_RIGHT;
-            case LEFT_CONTROL: return KeyEvent.KEYCODE_CTRL_LEFT;
-            case RIGHT_CONTROL: return KeyEvent.KEYCODE_CTRL_RIGHT;
-            case LEFT_ALT: return KeyEvent.KEYCODE_ALT_LEFT;
-            case RIGHT_ALT: return KeyEvent.KEYCODE_ALT_RIGHT;
-            case LEFT_SUPER: return KeyEvent.KEYCODE_META_LEFT;
-            case RIGHT_SUPER: return KeyEvent.KEYCODE_META_RIGHT;
-            default: return 0;
-        }
-    }
-
-    /** The KeyEvent.META_* bits a modifier key sets while held; 0 for other keys. */
-    static int metaOf(int androidKey) {
-        switch (androidKey) {
-            case KeyEvent.KEYCODE_SHIFT_LEFT: return KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
-            case KeyEvent.KEYCODE_SHIFT_RIGHT: return KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_RIGHT_ON;
-            case KeyEvent.KEYCODE_CTRL_LEFT: return KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
-            case KeyEvent.KEYCODE_CTRL_RIGHT: return KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_RIGHT_ON;
-            case KeyEvent.KEYCODE_ALT_LEFT: return KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
-            case KeyEvent.KEYCODE_ALT_RIGHT: return KeyEvent.META_ALT_ON | KeyEvent.META_ALT_RIGHT_ON;
-            case KeyEvent.KEYCODE_META_LEFT: return KeyEvent.META_META_ON | KeyEvent.META_META_LEFT_ON;
-            case KeyEvent.KEYCODE_META_RIGHT: return KeyEvent.META_META_ON | KeyEvent.META_META_RIGHT_ON;
             default: return 0;
         }
     }

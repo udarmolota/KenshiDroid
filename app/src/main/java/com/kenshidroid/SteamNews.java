@@ -30,7 +30,7 @@ public final class SteamNews {
     private static final String FEED = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
             + "?appid=233860&count=2&maxlength=0&feeds=steam_community_announcements&format=json";
     private static final String CLAN_IMAGES = "https://clan.akamai.steamstatic.com/images/";
-    /** For a post with no picture of its own: RimWorld's store header. */
+    /** For a post with no picture of its own: Kenshi's store header. */
     private static final String FALLBACK_IMAGE =
             "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233860/header.jpg";
     private static final Pattern CLAN_IMAGE = Pattern.compile("\\{STEAM_CLAN_IMAGE\\}/([^\\[\\]\"\\s]+)");

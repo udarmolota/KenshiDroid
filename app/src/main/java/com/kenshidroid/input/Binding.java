@@ -1,16 +1,15 @@
 package com.kenshidroid.input;
 
 /**
- * A single bindable action that a control element can inject into the game via
- * RimDroid's SDL event injection (see GameActivity.native*). This is the RimDroid
- * equivalent of Zomdroid's GLFWBinding, but targets our SDL layer and is MNK-only
- * (mouse + keyboard); there is no gamepad/joystick injection.
+ * A single bindable action that a control element can inject into the game through InputSink
+ * (ClrInput translates the SDL codes below into GLFW's). MNK-only (mouse + keyboard); there is
+ * no gamepad/joystick injection.
  *
  * Each entry carries everything the InputControlsView needs to inject it:
  *   - MOUSE  : code = SDL button number (1=left, 2=middle, 3=right), injected at the cursor.
  *   - SCROLL : code = wheel delta (+1 = zoom in, -1 = zoom out), injected at the cursor on press.
  *   - KEY    : code = SDL scancode, keycode = SDL keysym; text != null for printable keys
- *              (injected as SDL_TEXTINPUT so RimWorld text fields receive the character).
+ *              (also typed as text, so the game's text fields receive the character).
  */
 public enum Binding {
     NONE(Kind.NONE, 0, 0, null, "None"),
@@ -21,7 +20,7 @@ public enum Binding {
     TOGGLE_CONTROLS(Kind.SPECIAL, 0, 0, null, "Hide/show controls"),
 
     // Summon / dismiss the Android on-screen keyboard for typing into game text fields (rename a
-    // colonist, name a save). Handled by GameActivity, not injected as a key.
+    // character, name a save). Handled by the game screen (InputSink.toggleKeyboard), not injected as a key.
     TOGGLE_KEYBOARD(Kind.SPECIAL, 0, 0, null, "Show/hide keyboard"),
 
     // --- Mouse buttons (injected at the on-screen cursor) ---
@@ -118,8 +117,7 @@ public enum Binding {
     KEY_RALT(Kind.KEY, 230, 0x400000E6, null, "Right Alt"),
 
     // --- More keyboard keys (2026-12-01): punctuation, navigation, Caps Lock, the numeric keypad.
-    // Every engine maps them: GameActivity.xKey (X11), NativeGameOverlay.androidKeyCode (1.6 native),
-    // ClrInput.fromSdl (1.7). ---
+    // ClrInput.fromSdl maps them. ---
     KEY_MINUS(Kind.KEY, 45, 45, "-", "Minus  -"),
     KEY_EQUALS(Kind.KEY, 46, 61, "=", "Equals  ="),
     KEY_LEFTBRACKET(Kind.KEY, 47, 91, "[", "Left bracket  ["),

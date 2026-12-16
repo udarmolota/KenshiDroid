@@ -28,53 +28,10 @@
     <string name="upload_custom_driver">Enviar seu próprio driver</string>
     <string name="drag_pan_label">Mover o mapa arrastando o dedo</string>
     <string name="reverse_landscape_label">Girar a imagem (180°)</string>
-    <string name="nav_cloud_saves">Jogos salvos na Steam Cloud</string>
-    <string name="cloud_saves_title">Jogos salvos na Steam Cloud</string>
-    <string name="cloud_saves_hint">Se você também joga RimWorld no PC pela Steam, seus jogos salvos ficam sincronizados na Steam Cloud, e aqui você pode trazê-los para o celular.\n\nO login é aprovado no app Steam Mobile: você precisa ter entrado lá pelo menos uma vez e ter o Steam Guard ativo. Ao tocar no botão, a Steam envia um pedido de aprovação para esse app. A senha vai direto para a Steam e nunca é guardada aqui.</string>
-    <string name="cloud_saves_user">Usuário Steam</string>
-    <string name="cloud_saves_pass">Senha da Steam</string>
-    <string name="cloud_saves_instance">Copiar os jogos salvos para</string>
-    <string name="cloud_saves_pull">Trazer da Steam Cloud</string>
-    <string name="cloud_saves_push">Enviar para a Steam Cloud</string>
-    <string name="cloud_saves_pull_note">Primeiro baixa tudo o que está na sua nuvem e depois copia para esta instância. Se já existir aqui um jogo salvo com o mesmo nome, você escolhe qual manter.</string>
-    <string name="cloud_saves_push_note">Os jogos salvos que a nuvem ainda não tem são enviados na hora. Tudo o que substituiria algo que já está lá é mostrado antes, para você decidir. Feche o jogo antes de enviar.</string>
-    <string name="cloud_saves_log_connecting">Conectando à Steam…</string>
-    <string name="cloud_saves_log_placed">Copiado: %1$s</string>
-    <string name="cloud_saves_log_kept">Mantida a cópia deste celular: %1$s</string>
-    <string name="cloud_saves_place_done">Pronto: %1$d copiados, %2$d sem alteração.</string>
-    <string name="cloud_saves_clash_title">%1$s já existe aqui</string>
-    <string name="cloud_saves_clash_msg">Neste celular: %1$s
-Na nuvem: %2$s
-
-%3$s</string>
-    <string name="cloud_saves_clash_cloud_newer">A cópia da nuvem é mais recente.</string>
-    <string name="cloud_saves_clash_local_newer">A cópia deste celular é mais recente.</string>
-    <string name="cloud_saves_clash_replace">Usar a da nuvem</string>
-    <string name="cloud_saves_clash_keep">Manter a minha</string>
-    <string name="cloud_saves_clash_both">Manter as duas</string>
-    <string name="cloud_saves_clash_in_cloud">na nuvem: %1$s</string>
-    <string name="cloud_saves_clash_on_phone">neste celular: %1$s</string>
-    <string name="cloud_saves_from_cloud_suffix">(da nuvem)</string>
-    <string name="cloud_saves_push_replace">Substituir</string>
-    <string name="cloud_saves_push_only_new">Enviar só os novos</string>
-    <string name="cloud_saves_dir_pull">Da nuvem</string>
-    <string name="cloud_saves_dir_push">Para a nuvem</string>
-    <string name="cloud_saves_keepalive">Sincronizando jogos salvos com a Steam: você pode abrir o Steam Mobile para aprovar</string>
-    <string name="cloud_saves_push_confirm_title">Enviar os jogos salvos para a nuvem?</string>
-    <string name="cloud_saves_push_confirm_replace">Estes já existem na nuvem e serão SUBSTITUÍDOS pela cópia do celular; seu PC vai carregar esta versão:\n\n• %1$s\n\nGaranta que o jogo esteja fechado nos dois aparelhos.</string>
-    <string name="cloud_saves_no_instances">Ainda não há instâncias</string>
-    <string name="cloud_saves_need_login">Digite seu usuário e senha da Steam</string>
-    <string name="cloud_saves_code_title">Digite o código do Steam Guard</string>
-    <string name="cloud_saves_code_wrong">Código incorreto: tente de novo</string>
-    <string name="cloud_saves_code">Código do Steam Guard</string>
-    <string name="cloud_saves_code_email">Código enviado por e-mail para %1$s</string>
     <string name="reverse_landscape_hint">Inverte o jogo para o outro modo paisagem; continua fixo, sem rotação livre. Ative se o seu controle ou suporte segura o celular de cabeça para baixo.</string>
     <string name="compat_mode_label">Modo de compatibilidade</string>
     <string name="compat_mode_hint">Ative se o jogo não iniciar (tela preta ou travado no carregamento). Fica um pouco mais lento, mas ajuda a abrir em alguns aparelhos.</string>
-    <string name="native_mono_label">Mono ARM64 nativo (experimental)</string>
-    <string name="native_mono_hint">Executa o código do próprio jogo nativamente em vez de emular x86. Costuma ser mais rápido e fluido em velocidades altas, sobretudo em colônias grandes. Apenas RimWorld 1.6. Experimental: faça antes um backup dos seus saves e desative se algo der errado.</string>
     <string name="haptic_label">Vibrar ao tocar um botão</string>
-    <string name="audio_label">Som do jogo</string>
     <string name="hud_label">Na tela durante o jogo</string>
     <string name="hud_off">Desligado</string>
     <string name="hud_fps">FPS</string>
@@ -84,8 +41,6 @@ Na nuvem: %2$s
     <string name="fps_cap_hint">Limitar os FPS suaviza os solavancos e libera CPU para o jogo, o que pode aumentar a velocidade de simulação (TPS) em aparelhos mais fracos. Tente 60 ou 30 se o contador oscilar muito.</string>
     <string name="texq_label">Compressão de texturas</string>
     <string name="texq_hint">Reduz as texturas para economizar memória e ganhar FPS; é necessário para carregar vários DLCs em celulares mais fracos. Afeta principalmente vegetação e recursos; colonos e animais nunca são alterados. Baixa é um bom equilíbrio; Muito baixa é um pouco mais rápida, mas as plantas ficam borradas.</string>
-    <string name="text_scale_label">Tamanho do texto</string>
-    <string name="text_scale_hint">Aumenta o texto do jogo; as janelas e os botões mantêm o tamanho. Com 130–140 % alguns rótulos em campos estreitos podem não caber. Só RimWorld 1.7.</string>
     <string name="texq_no">Não</string>
     <string name="texq_low">Baixa</string>
     <string name="texq_ultra">Muito baixa</string>
@@ -188,13 +143,6 @@ Na nuvem: %2$s
     <string name="nav_launcher">KenshiDroid</string>
     <string name="nav_settings">Configurações</string>
     <string name="app_settings_theme">Tema</string>
-    <string name="etc2_cache_title">Cache de texturas (MobileGlues)</string>
-    <string name="etc2_cache_hint">No renderizador MobileGlues, as texturas do jogo são convertidas para o formato do celular a cada inicialização, o que leva 10–20 segundos do carregamento. O cache guarda as texturas já convertidas no disco, então a partir da segunda inicialização o jogo chega ao menu mais rápido. É compartilhado por todas as instâncias; após uma atualização do jogo, a primeira inicialização o preenche de novo.</string>
-    <string name="etc2_cache_switch">Guardar as texturas convertidas</string>
-    <string name="etc2_cache_size">Tamanho do cache: %1$s</string>
-    <string name="etc2_cache_clear">Limpar</string>
-    <string name="etc2_cache_cleared">Cache de texturas limpo</string>
-    <string name="etc2_cache_clear_failed">Não foi possível apagar o cache de texturas</string>
     <string name="app_settings_note">As configurações do jogo (renderizador, driver, depuração, escala de renderização, controles) são de cada instância: abra pelo ícone de engrenagem no cartão dela.</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>
@@ -218,8 +166,6 @@ Na nuvem: %2$s
     <string name="install_content_multi">Vários mods de uma vez: coloque as pastas deles em um único .zip e instale como MODS. Ainda não foi testado com pacotes grandes de mods pesados: um .zip muito grande pode esbarrar na memória do celular ou em outros limites; se falhar, divida em alguns .zip menores.</string>
     <string name="install_content_instance">Instalar na instância</string>
     <string name="install_content_type">Tipo</string>
-    <string name="install_content_mod">MODS</string>
-    <string name="install_content_dlc">DLC</string>
     <string name="install_content_pick">Escolher arquivo ZIP</string>
     <string name="install_content_no_file">Nenhum arquivo selecionado</string>
     <string name="install_content_files_selected">%1$d arquivos selecionados:</string>
@@ -227,13 +173,6 @@ Na nuvem: %2$s
 
     <!-- Download screen -->
     <string name="download_game_title">Baixar RimWorld da Steam</string>
-    <string name="download_version_note">Baixa a versão Linux como .zip em Download/KenshiDroid e depois cria uma instância com ele: sem Termux e sem PC. Precisa de \"Acesso a todos os arquivos\".</string>
-    <string name="download_version_label">Versão do jogo</string>
-    <string name="download_version_16">RimWorld 1.6</string>
-    <string name="download_version_17">RimWorld 1.7</string>
-    <string name="download_version_17_note">O RimWorld 1.7 vem do branch principal da Steam, a versão oficial.</string>
-    <string name="download_17_known_good">Última build compatível com o KenshiDroid</string>
-    <string name="download_unstable">Manifesto da branch unstable (beta)</string>
     <string name="download_user_hint">Usuário Steam</string>
     <string name="download_pass_hint">Senha da Steam</string>
     <string name="download_login_note">Seus dados vão para a Steam (igual ao que o DepotDownloader faz) e NÃO são guardados. Aprove o login no seu app Steam Mobile, ou digite o código do Steam Guard quando for pedido.</string>
@@ -251,33 +190,14 @@ Na nuvem: %2$s
     <string name="gog_checking">Lendo a biblioteca…</string>
     <string name="gog_probe_owned">%1$d produtos na conta</string>
     <string name="gog_probe_failed">Não foi possível ler a biblioteca: %1$s</string>
-    <string name="gog_download">Baixar</string>
-    <string name="gog_needs_all_files">Os downloads vão para a pasta pública Download/KenshiDroid, que exige acesso a todos os arquivos. Conceda o acesso e tente de novo.</string>
     <string name="gog_saved_to">Salvo em Download/KenshiDroid/%1$s\n\nJá dá para criar uma instância com ele. O arquivo continua lá, então dá para reinstalar sem baixar de novo.</string>
-    <string name="gog_create_instance">Criar uma instância</string>
     <string name="gog_scanning">Verificando a sua biblioteca — %1$d de %2$d</string>
-    <string name="gog_no_rimworld">Não há RimWorld nesta conta — mostrando todos os jogos com instalador para Linux.</string>
-    <string name="gog_nothing_linux">Nenhum jogo desta conta tem instalador para Linux.</string>
-    <string name="gog_item_installer">%1$s · %2$s</string>
-    <string name="gog_keepalive">Baixando da GOG: você pode alternar para outros aplicativos</string>
-    <string name="gog_download_interrupted">O download foi interrompido. Toque em “%1$s” de novo para continuar.</string>
-    <string name="gog_download_failed">Falha no download: %1$s</string>
-    <string name="gog_queued">Na fila</string>
-    <string name="gog_downloading">Baixando…</string>
-    <string name="gog_percent">%1$d%%</string>
-    <string name="gog_install_dlc">Instalar</string>
-    <string name="gog_item_dlc">DLC · %1$s</string>
-    <string name="new_instance_with_dlc">%1$s\n+ DLC: %2$d</string>
 
     <string name="nav_label_donate">Doar</string>
     <string name="zomdroid_dialog_message">O Zomdroid roda Project Zomboid no Android, do mesmo jeito que este launcher roda Kenshi. Mesmo autor, mesma abordagem.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
-    <string name="download_manifest_hint">Avançado: ID do manifesto — vazio = a build padrão da versão escolhida</string>
     <string name="download_start">Baixar</string>
     <string name="download_tab_game">Jogo</string>
-    <string name="download_tab_dlc">DLC</string>
     <string name="download_tab_mods">Mods</string>
-    <string name="download_dlc_note">Escolha os DLCs que a sua conta tem. Cada um é baixado como um .zip portátil em /Download/KenshiDroid; importe para qualquer instância pelo menu. (DLCs que você não tem são ignorados.)</string>
-    <string name="download_dlc_start">Baixar os DLCs selecionados</string>
     <string name="download_install_content">Instalar um mod / DLC em uma instância</string>
     <string name="download_mods_note">Baixe mods do Workshop por ID ou link (…/sharedfiles/filedetails/?id=NÚMERO). Não precisa entrar na Steam. Você pode informar vários IDs separados por espaços. Um link de coleção baixa todos os mods dela, na ordem da coleção. Cada mod é salvo como .zip em /Download/KenshiDroid.</string>
     <string name="download_mods_hint">IDs ou links do Workshop — mods ou uma coleção</string>
@@ -289,9 +209,7 @@ Na nuvem: %2$s
     <string name="download_mods_browser_start">Obter link de download (navegador)</string>
     <string name="download_cancel">Cancelar o download</string>
     <string name="download_cancel_confirm">Cancelar o download em andamento?</string>
-    <string name="gl4es_label">GL4ES (compatível, GPUs antigas)</string>
     <string name="zink_zfa_label">Zink ZFA (Vulkan, recomendado)</string>
-    <string name="zink_osmesa_label">Zink OSMesa (Vulkan, alternativa)</string>
     <string name="mobileglues_label">MobileGlues (GL sobre GLES — experimental, sem Vulkan)</string>
     <string name="debug_mode">Modo de depuração (registro detalhado)</string>
     <string name="env_vars_title">Avançado: variáveis de inicialização extras</string>
@@ -302,16 +220,8 @@ Na nuvem: %2$s
     <string name="card_video">Vídeo</string>
     <string name="card_fps">Fluidez</string>
     <string name="card_controls">Controles</string>
-    <string name="card_sound">Som</string>
     <string name="card_advanced">Avançado</string>
-    <string name="sound_generate">Instalar o som do jogo</string>
-    <string name="sound_generate_note">O som do jogo é instalado como um mod separado por causa de problemas do decodificador. A chave abaixo liga e desliga esse mod. Com o som ligado, o jogo demora um pouco mais para carregar.</string>
-    <string name="sound_installing_title">Instalando o som</string>
-    <string name="sound_generate_toast">Pode levar até 2 minutos. Você pode continuar usando o app.</string>
-    <string name="sound_done">Pacote de som pronto! Ative \"Som do jogo\" nas Configurações para usar.</string>
-    <string name="sound_failed">Falha ao gerar o pacote de som. Veja Download/_fmod_spike_result.txt.</string>
     <string name="env_section_header">Variáveis de ambiente</string>
-    <string name="steam_spike_label">Teste de login na Steam (QR)</string>
     <string name="steam_dl_label">Teste de download da Steam (RimWorld)</string>
     <string name="pick_zip">Escolher arquivo ZIP</string>
     <string name="install">Instalar</string>
@@ -349,74 +259,9 @@ Na nuvem: %2$s
     </string-array>
 
     <!-- Engine card (instance settings) -->
-    <string name="engine_label">Motor</string>
-    <string name="engine_box64">Emulação completa (box64)</string>
-    <string name="engine_box64_hint">Tudo roda por emulação x86. O mais compatível, o mais lento.</string>
-    <string name="engine_box64_mono">box64 + Mono nativo</string>
-    <string name="engine_box64_mono_hint">O motor é emulado, o código do jogo roda nativamente. Mais rápido.</string>
-    <string name="native_engine_label">Motor nativo (experimental)</string>
-    <string name="engine_native_hint">O motor do jogo compilado para Android, sem emulação. O mais rápido. Só RimWorld 1.6; só Vulkan. Teste inicial: faça uma cópia dos seus saves primeiro.</string>
-    <string name="engine_native_renderer_note">O motor nativo sempre renderiza diretamente com Vulkan.</string>
-    <string name="waylith_renderer_note">RimWorld 1.7 sempre renderiza diretamente com Vulkan.</string>
-    <string name="engine_notice_title">Novo motor disponível</string>
-    <string name="engine_notice_msg">Esta versão pode rodar o RimWorld no motor nativo: mais rápido, sem emulação. Esta instância continua no motor com que rodava até você trocar em Configurações → Motor. Teste inicial: faça uma cópia dos seus saves primeiro.</string>
-    <string name="engine_notice_switch">Trocar agora</string>
-    <string name="engine_notice_keep">Agora não</string>
-    <string name="vk_compat_label">Compatibilidade Vulkan</string>
-    <string name="vk_compat_auto_on">Auto (ligada para esta GPU)</string>
-    <string name="vk_compat_auto_off">Auto (desligada para esta GPU)</string>
-    <string name="vk_compat_on">Ligada</string>
-    <string name="vk_compat_off">Desligada</string>
-    <string name="vk_compat_hint">Ligue se a imagem congela no logotipo ou no menu enquanto o jogo continua rodando. A imagem é a mesma; o Unity monta cada quadro de outro jeito. Vale a partir do próximo início.</string>
     <string name="release_notes_title">Novidades da v%1$s</string>
     <string name="release_notes_body"><b>– A primeira versão de teste</b>\nO Kenshi roda no Android pelo MeitouClient, com a sua própria cópia do jogo. Pode haver arestas: conte como ele roda no seu celular.\n\n<b>– Obtenha o jogo</b>\nBaixe da Steam ou da GOG dentro do app, ou importe com o + um ZIP da sua pasta do Kenshi do PC.\n\n<b>– Controles</b>\nToque para clicar, segure para o menu de ordens (ele fica aberto: toque numa ordem). Mude os botões no editor de controles.\n\n<b>– Celular mais fraco?</b>\nBaixe a Qualidade das texturas nas configurações da instância: é o que mais economiza memória.\n\n<b>– Algo deu errado?</b>\nMenu lateral → Relatar um problema, logo depois de acontecer.</string>
     <string name="nav_mods">Mods</string>
-    <string name="mods_active">Ativos (%1$d) — na ordem de carregamento</string>
-    <string name="mods_inactive">Inativos (%1$d)</string>
-    <string name="mods_search">Buscar mods</string>
-    <string name="mods_empty">Esta instância ainda não tem mods.</string>
-    <string name="mods_game_running">O jogo está aberto: feche-o para mudar os mods. Ao sair, o jogo salva a própria lista de mods.</string>
-    <string name="mods_no_config">Inicie o jogo uma vez para ligar e desligar mods aqui.</string>
-    <string name="mods_not_installed">Não instalado: está na lista, mas a pasta não existe</string>
-    <string name="mods_wrong_version">Não é para %1$s</string>
-    <string name="mods_made_for_note">O autor não marcou o RimWorld %1$s. Muitos desses mods funcionam mesmo assim; se algo quebrar, comece por eles.</string>
-    <string name="mods_switch_failed">Não foi possível mudar a lista de mods</string>
-    <string name="mods_author">Autor: %1$s</string>
-    <string name="mods_versions">Versões do jogo: %1$s</string>
-    <string name="mods_folder">Pasta: %1$s</string>
-    <string name="mod_delete_title">Excluir %1$s?</string>
-    <string name="mod_delete_message">A pasta do mod será apagada desta instância. Saves que o usam podem não carregar.</string>
-    <string name="mod_delete_confirm">Excluir</string>
-    <string name="mods_sort">Ordenar</string>
-    <string name="mods_install_zip">Instalar ZIP</string>
-    <string name="mods_enable_all">Ativar todos os mostrados</string>
-    <string name="mods_disable_all">Desativar todos os mostrados</string>
-    <string name="mods_disable_all_confirm">Desativar os %1$d mods mostrados? Core e as DLCs continuam ativos. A ordem de carregamento dos mods se perde; ao ativá-los de novo, eles vão para o fim — use Ordenar depois.</string>
-    <string name="mods_enabled_n">%1$d mods ativados. Toque em Ordenar para colocá-los em ordem.</string>
-    <string name="mods_sort_hint">Ordenar organiza os mods ativos pelas regras dos autores. Arraste um mod pelo ≡ para movê-lo; toque e segure para levá-lo ao início ou ao fim.</string>
-    <string name="mods_sort_title">Ordem de carregamento</string>
-    <string name="mods_sort_moved">%1$d mod(s) vão mudar de lugar.</string>
-    <string name="mods_sort_nochange">A ordem já segue as regras dos mods.</string>
-    <string name="mods_sort_apply">Aplicar</string>
-    <string name="mods_sort_missing">Necessários, mas não instalados:</string>
-    <string name="mods_sort_inactive">Necessários, mas desligados:</string>
-    <string name="mods_sort_incompatible">Incompatíveis, ambos ligados:</string>
-    <string name="mods_sort_conflicts">As regras destes mods se contradizem; eles ficam no lugar sempre que possível:</string>
-    <string name="mods_install_missing">Instalar faltantes</string>
-    <string name="mods_enable_missing">Ativar faltantes</string>
-    <string name="mods_install_missing_manual">Instale manualmente (indisponíveis para um download anônimo da Steam):</string>
-    <string name="mods_install_missing_dlc">%1$s: um DLC, comprado na Steam</string>
-    <string name="mods_install_missing_no_id">%1$s: o mod não informa um link do Workshop</string>
-    <string name="mods_install_missing_no_instance">A instância %1$s não existe mais. Os mods baixados continuam na pasta Download.</string>
-    <string name="mods_install_missing_enabled">Ativados:%1$s\n\nToque em Ordenar para colocá-los no lugar.</string>
-    <string name="mods_disable_dependents">Desativar dependentes</string>
-    <string name="mods_disable_dependents_confirm">Desativar estes mods? Cada um precisa, diretamente ou por meio de outro mod, de um mod que não está ativo:%1$s\n\nOs demais mods mantêm a ordem.</string>
-    <string name="mods_disable_dependents_apply">Desativar</string>
-    <string name="mods_move_top">Mover para o início</string>
-    <string name="mods_move_up">Subir</string>
-    <string name="mods_move_down">Descer</string>
-    <string name="mods_move_bottom">Mover para o fim</string>
-    <string name="mods_drag">Arrastar para mudar a ordem de carregamento</string>
     <string name="nav_saves_transfer">Importar / exportar jogos salvos</string>
     <string name="nav_settings_transfer">Importar / exportar configurações</string>
     <string name="saves_transfer_import_title">Importar jogos salvos</string>
@@ -453,25 +298,6 @@ Na nuvem: %2$s
     <string name="workshop_text_larger">Texto maior</string>
     <string name="workshop_offline">Sem conexão com a Steam. O Workshop só funciona online.</string>
     <string name="workshop_retry">Tentar de novo</string>
-    <string name="mods_copy">Copiar os mods para outra instância</string>
-    <string name="mods_copy_no_target">Não há outra instância para onde copiar.</string>
-    <string name="mods_copy_title">Copiar os mods de %1$s para:</string>
-    <string name="mods_copy_order">Ativar também os mesmos mods, na mesma ordem</string>
-    <string name="mods_copy_order_hint">Substitui a lista de mods da outra instância. Um DLC que ela não tem fica de fora.</string>
-    <string name="mods_copy_go">Copiar</string>
-    <string name="mods_copy_game_running">Feche o jogo antes: ao sair ele reescreve a lista de mods.</string>
-    <string name="mods_copy_running">Copiando mods para %1$s</string>
-    <string name="mods_copy_done">Copiados: %1$d. Já estavam lá, mantidos como estavam: %2$d.</string>
-    <string name="mods_copy_order_done">A lista de mods e a ordem também foram copiadas.</string>
-    <string name="mods_copy_order_failed">Não foi possível copiar a lista de mods.</string>
-    <string name="mods_copy_failed">Não foi possível copiar:</string>
-    <string name="mods_copy_next">Próximo</string>
-    <string name="mods_copy_pick_title">Mods para copiar para %1$s</string>
-    <string name="mods_copy_already_there">%1$s (já está lá)</string>
-    <string name="mods_copy_none_picked">Nenhum mod escolhido.</string>
-    <string name="mods_copy_nothing">Esta instância não tem mods baixados para copiar.</string>
-    <string name="mods_copy_uncheck_all">Desmarcar tudo</string>
-    <string name="mods_copy_check_all">Marcar tudo</string>
 
     <!-- Report a bug screen (2026-11) -->
     <string name="bug_report_intro">Algo deu errado? Envie-nos um relato. Ele leva os registros do jogo, assim vemos o que aconteceu.</string>
@@ -490,24 +316,6 @@ Na nuvem: %2$s
     <string name="bug_report_saved">Relato salvo</string>
     <string name="bug_report_save_failed">Não foi possível salvar o relato: %1$s</string>
     <string name="bug_report_no_mail_use_file">Nenhum app de e-mail encontrado neste aparelho. Salve o relato em um arquivo e envie de outro aparelho.</string>
-
-    <!-- Update the game in place, with a backup (2026-11) -->
-    <string name="update_menu">Atualizar o jogo</string>
-    <string name="update_current">%1$s: %2$s</string>
-    <string name="update_intro">Coloca nesta instância uma versão mais nova do RimWorld 1.7. Mods, saves e configurações ficam. A versão anterior e uma cópia dos saves são guardadas como backup, para voltar se a nova não funcionar para você.</string>
-    <string name="update_group_new">Versão nova</string>
-    <string name="update_no_file">Nenhum arquivo escolhido</string>
-    <string name="update_pick">Escolher o ZIP do jogo</string>
-    <string name="update_go">Atualizar</string>
-    <string name="update_group_backup">Backup</string>
-    <string name="update_backup_info">%1$s, salvo em %2$s, com os saves daquele momento.</string>
-    <string name="update_restore">Voltar para %1$s</string>
-    <string name="update_restore_message">O jogo volta ao backup junto com os saves dele. %1$s e os saves atuais viram o backup, então nada se perde e dá para trocar de novo.</string>
-    <string name="update_restore_go">Voltar</string>
-    <string name="update_confirm_title">Atualizar o jogo?</string>
-    <string name="update_confirm_message">Uma versão nova do RimWorld 1.7 pode ainda não funcionar no celular (a 1.7.4995 travava para todos no começo). A versão atual e uma cópia dos saves são guardadas, e dá para voltar por esta tela. Só o último backup é guardado.</string>
-    <string name="update_preparing">Preparando o arquivo…</string>
-    <string name="update_game_running">Feche o jogo antes.</string>
 
     <!-- Bottom bar, Import / export and Projects screens (2026-11) -->
     <string name="bottom_nav_home">Início</string>
@@ -544,29 +352,8 @@ Na nuvem: %2$s
     <string name="controls_ingame_edit_hint">Arraste para mover · segure V para terminar</string>
     <!-- Launcher: the install progress card on the main screen. -->
     <string name="install_progress_installing">Instalando %1$s…</string>
-    <string name="install_progress_updating">Atualizando %1$s…</string>
-    <string name="install_progress_restoring">Restaurando %1$s…</string>
-    <string name="install_progress_libs">Instalando as bibliotecas de renderização…</string>
     <string name="install_progress_copying">Copiando o arquivo do jogo…</string>
-    <!-- Safe start (instance menu): one launch without mods, default settings. -->
-    <string name="safe_start">Início seguro</string>
-    <string name="safe_start_title">Início seguro de %1$s</string>
-    <string name="safe_start_message">O jogo inicia uma vez sem seus mods, com as opções padrão do jogo e do launcher. Seus mods, configurações e saves não são alterados.\n\nSe o jogo chegar ao menu principal, ele funciona neste celular e o problema está nos seus mods ou configurações. Se não, envie um relatório de erro logo em seguida.</string>
-    <string name="safe_start_go">Iniciar</string>
-    <string name="safe_start_passed_title">Início seguro concluído</string>
-    <string name="safe_start_passed">O jogo chegou ao menu principal sem seus mods e configurações: ele funciona neste celular. O problema está nos mods ou nas configurações: desative os mods pela metade para achar o culpado.</string>
-    <string name="safe_start_failed_title">Início seguro falhou</string>
-    <string name="safe_start_failed">O jogo fechou antes do menu principal mesmo sem mods e com as configurações padrão. Envie um relatório de erro agora (menu lateral → Relatar um problema).</string>
     <!-- Mods screen: Workshop update check (mods.ModUpdates). -->
-    <string name="mods_update_check">Verificar atualização</string>
-    <string name="mods_update_check_all">Verificar atualizações de todos os mods</string>
-    <string name="mods_update_none_checkable">Não há mods da Oficina para verificar aqui.</string>
-    <string name="mods_update_failed">Não foi possível contatar a Steam para alguns mods. Verifique a conexão e tente de novo.</string>
-    <string name="mods_update_all_current">Todos os mods estão atualizados.</string>
-    <string name="mods_update_available_one">Há uma atualização: toque no botão verde para baixá-la.</string>
-    <string name="mods_update_current_one">Este mod está atualizado.</string>
-    <string name="mods_update_found">Atualizações para %1$d mod(s)</string>
-    <string name="mods_update_download">Baixar</string>
     <string name="gog_no_kenshi">Não há Kenshi nesta conta da GOG.</string>
     <string name="download_instance_name_title">Nome da nova instância</string>
     <string name="kq_label">Qualidade das texturas</string>

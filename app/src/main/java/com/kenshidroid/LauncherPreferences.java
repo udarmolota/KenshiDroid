@@ -105,36 +105,6 @@ public class LauncherPreferences {
 
     public SharedPreferences getSharedPrefs() { return prefs; }
 
-    // --- Dependencies ---
-
-    /** True only if the deps bundle has been extracted AND at the current bundle revision — so a bundle
-     *  change (BUNDLE_VERSION bump) makes this false again and the launcher re-extracts to pick up new
-     *  libs. Both conditions matter: the boolean covers "ever installed"; the version covers "up to date". */
-    public boolean areDependenciesInstalled() {
-        return prefs.getBoolean(C.shprefs.keys.ARE_DEPENDENCIES_INSTALLED, false)
-                && prefs.getInt(C.shprefs.keys.DEPENDENCIES_BUNDLE_VERSION, 0) >= C.deps.BUNDLE_VERSION;
-    }
-
-    public void setDependenciesInstalled(boolean value) {
-        prefs.edit()
-                .putBoolean(C.shprefs.keys.ARE_DEPENDENCIES_INSTALLED, value)
-                .putInt(C.shprefs.keys.DEPENDENCIES_BUNDLE_VERSION, value ? C.deps.BUNDLE_VERSION : 0)
-                .apply();
-    }
-
-    // --- Audio (experimental) ---
-    // Default OFF. FMOD's output under box64 is currently garbled noise (broken Vorbis decode), so
-    // we don't preload the libasound→AAudio shim → FMOD finds no audio device → clean SILENCE
-    // (better than screech). Flip on only to resume audio bring-up/diagnostics; all the audio code
-    // (shim, dump, sine test) stays in the build and works the moment this is enabled.
-    public boolean isAudioEnabled() {
-        return prefs.getBoolean("audio_enabled", false);
-    }
-
-    public void setAudioEnabled(boolean value) {
-        prefs.edit().putBoolean("audio_enabled", value).apply();
-    }
-
     // --- Renderer ---
 
     public Renderer getRenderer() {
@@ -250,19 +220,6 @@ public class LauncherPreferences {
 
     public void setThemeMode(int mode) {
         prefs.edit().putInt("theme_mode", mode).apply();
-    }
-
-    // --- ETC2 texture cache (MobileGlues) ---
-    // App-wide, not per instance: the cache file is content-addressed and shared by every
-    // instance (RIMDROID_CACHE_DIR/etc2cache.bin, written by box64's rd_etc2cache.c). Default ON —
-    // it is what brings a MobileGlues launch level with Zink from the second start on.
-
-    public boolean isEtc2Cache() {
-        return prefs.getBoolean("etc2_cache", true);
-    }
-
-    public void setEtc2Cache(boolean on) {
-        prefs.edit().putBoolean("etc2_cache", on).apply();
     }
 
     // --- Last instance ---

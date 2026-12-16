@@ -14,8 +14,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.graphics.Insets;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.navigation.NavController;
@@ -29,9 +27,6 @@ import com.kenshidroid.databinding.ActivityLauncherBinding;
 import com.kenshidroid.game.GameInstance;
 import com.kenshidroid.game.GameInstanceManager;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,12 +82,6 @@ public class LauncherActivity extends AppCompatActivity {
             navController.popBackStack(R.id.launcher_fragment, false);
     }
 
-    private final ActivityResultLauncher<String[]> modZipPicker =
-            registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(),
-                    uris -> { if (uris != null && !uris.isEmpty()) ContentInstaller.showTargetDialog(this, uris); });
-
-
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
@@ -142,9 +131,6 @@ public class LauncherActivity extends AppCompatActivity {
             int id = item.getItemId();
             if (id == R.id.action_settings) {
                 navController.navigate(R.id.action_app_settings);   // global app settings (theme); per-instance is via the card gear
-                return true;
-            } else if (id == R.id.action_cloud_saves) {
-                navController.navigate(R.id.action_cloud_saves);   // pull PC saves from Steam Cloud
                 return true;
             } else if (id == R.id.action_gog_login) {
                 navController.navigate(R.id.action_gog_login);   // GOG sign-in (WebView) — see GogAuth
@@ -277,14 +263,12 @@ public class LauncherActivity extends AppCompatActivity {
     /** The wiki section that explains the screen the "?" was pressed on. */
     private static String wikiSectionFor(int destinationId) {
         if (destinationId == R.id.new_instance_fragment)    return "zip-archive";
-        if (destinationId == R.id.download_fragment
-                || destinationId == R.id.update_instance_fragment) return "steam-in-app";
+        if (destinationId == R.id.download_fragment)        return "steam-in-app";
         if (destinationId == R.id.gog_login_fragment)       return "gog";
         if (destinationId == R.id.install_content_fragment
                 || destinationId == R.id.mods_fragment
                 || destinationId == R.id.workshop_fragment) return "mods";
-        if (destinationId == R.id.cloud_saves_fragment
-                || destinationId == R.id.transfer_fragment)  return "saves";
+        if (destinationId == R.id.transfer_fragment)        return "saves";
         if (destinationId == R.id.settings_fragment)        return "engine";
         if (destinationId == R.id.bug_report_fragment)      return "report";
         if (destinationId == R.id.driver_fragment)          return "renderers";
@@ -306,58 +290,6 @@ public class LauncherActivity extends AppCompatActivity {
         return NavigationUI.onNavDestinationSelected(item, navController)
                 || super.onOptionsItemSelected(item);
     }
-
-    // ---- Smart mod import -----------------------------------------------------
-
-    /** Import mods from a picked .zip into the selected instance's Mods folder. */
-    private void importModsFromZip(Uri uri) {
-        final GameInstance instance = currentInstance();
-        if (instance == null) { toast("Create a game instance first, then import mods."); return; }
-
-        final File modsDir = com.kenshidroid.game.KenshiEngine.modsFolder(instance);
-        final String fallback = guessZipName(uri);
-        toast("Importing mods…");
-
-        new Thread(() -> {
-            File cacheZip = new File(getCacheDir(), "import_mods.zip");
-            try (InputStream in = getContentResolver().openInputStream(uri);
-                 FileOutputStream out = new FileOutputStream(cacheZip)) {
-                byte[] buf = new byte[65536];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            } catch (Exception ex) {
-                ui.post(() -> toast("Read failed: " + ex.getMessage()));
-                return;
-            }
-            ModImporter.Result res = ModImporter.importZip(cacheZip, modsDir, fallback);
-            //noinspection ResultOfMethodCallIgnored
-            cacheZip.delete();
-            ui.post(() -> {
-                if (res.ok()) {
-                    toast("Imported " + res.imported.size() + " mod(s) into " + instance.getName()
-                            + ": " + android.text.TextUtils.join(", ", res.imported));
-                } else {
-                    String msg = res.errors.isEmpty() ? "no mod found in zip" : res.errors.get(0);
-                    toast("Import failed: " + msg);
-                }
-            });
-        }).start();
-    }
-
-    /** The instance to act on: the last-launched one, else the first available, else null. */
-    private GameInstance currentInstance() {
-        GameInstanceManager mgr = GameInstanceManager.requireSingleton();
-        mgr.reload();
-        String last = LauncherPreferences.requireSingleton().getLastInstanceName();
-        GameInstance gi = (last != null && !last.isEmpty()) ? mgr.getByName(last) : null;
-        if (gi == null) {
-            List<GameInstance> all = mgr.getInstances();
-            if (!all.isEmpty()) gi = all.get(0);
-        }
-        return gi;
-    }
-
-    /** Instance chosen up-front for the next save export/import, so the destination is explicit. */
 
     /** Ask which instance to act on (skips the dialog when there's only one), then continue. */
     private void chooseInstanceThen(java.util.function.Consumer<GameInstance> cont) {
@@ -519,15 +451,6 @@ public class LauncherActivity extends AppCompatActivity {
         } catch (Exception e) {
             toast("Couldn't open link: " + url);
         }
-    }
-
-    private String guessZipName(Uri uri) {
-        String s = uri.getLastPathSegment();
-        if (s == null) return "mod";
-        int slash = s.lastIndexOf('/');
-        if (slash >= 0) s = s.substring(slash + 1);
-        if (s.toLowerCase().endsWith(".zip")) s = s.substring(0, s.length() - 4);
-        return s.isEmpty() ? "mod" : s;
     }
 
     private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
