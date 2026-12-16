@@ -78,7 +78,8 @@ public final class KenshiEngine {
      * potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the screen); the
      * options after it override its values, as MeitouClient reads its command line in order.
      * High: --low-end as it is. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
-     * water. Minimal: the 3D at half the screen, shorter ranges still, no weather particles, the lightest water.
+     * water. Minimal: the 3D at 0.67 too (lower turns the world to mush), shorter ranges still, no weather particles,
+     * the lightest water.
      */
     public static java.util.List<String> presetArgs(int preset) {
         java.util.List<String> a = new java.util.ArrayList<>();
@@ -87,7 +88,7 @@ public final class KenshiEngine {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
                     "--distant-range", "4", "--water-ocean", "128");
         } else if (preset <= 0) {
-            java.util.Collections.addAll(a, "--render-scale", "0.5", "--object-distance", "3000",
+            java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "3000",
                     "--distant-range", "2", "--no-particles", "--water-grid", "256", "--water-ocean", "64");
         }
         return a;
@@ -95,7 +96,7 @@ public final class KenshiEngine {
 
     /** The 3D resolution a preset gives, in percent of the screen (presetArgs' --render-scale; --low-end's 0.83). */
     public static int presetRenderScale(int preset) {
-        return preset <= 0 ? 50 : preset == 1 ? 67 : 83;
+        return preset <= 1 ? 67 : 83;
     }
 
     /** MeitouClient's names of its texture levels (--texture-quality 0..4), for a report. */

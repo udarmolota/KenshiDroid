@@ -615,6 +615,6 @@
     <string name="kd_imported">驱动已导入：%1$s</string>
     <string name="kd_import_failed">无法导入驱动：%1$s</string>
     <string name="k3_label">3D 分辨率</string>
-    <string name="k3_preset">与预设相同（高 83%，中 67%，最低 50%）</string>
+    <string name="k3_preset">与预设相同（高 83%，中 67%，最低 67%）</string>
     <string name="k3_hint">绘制游戏世界所用的分辨率，以游戏画面（上方“分辨率”）的百分比表示；界面保持清晰。越低越流畅但越模糊。下次启动时生效。</string>
 </resources>

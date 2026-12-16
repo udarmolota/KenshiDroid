@@ -223,8 +223,9 @@ public class InstanceSettings {
         p.edit().putInt(pfx + "kenshi_preset", Math.max(0, Math.min(2, level))).apply();
     }
 
-    // --- Kenshi's 3D resolution: MeitouClient's --render-scale in percent of the screen, 0 = as the preset has it ---
-    public static final int[] KENSHI_3D_SCALES = { 0, 100, 83, 67, 50 };
+    // --- Kenshi's 3D resolution: MeitouClient's --render-scale in percent of the screen, 0 = as the preset has it.
+    // 67 % is the floor: below it the world turns to mush (and a stored 50 from 0.1.1's first builds reads as 0). ---
+    public static final int[] KENSHI_3D_SCALES = { 0, 100, 83, 67 };
 
     public int getKenshi3dScale() {
         int v = p.getInt(pfx + "kenshi_3d_scale", 0);

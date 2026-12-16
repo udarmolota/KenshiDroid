@@ -611,6 +611,6 @@ Na nuvem: %2$s
     <string name="kd_imported">Driver importado: %1$s</string>
     <string name="kd_import_failed">Não foi possível importar o driver: %1$s</string>
     <string name="k3_label">Resolução 3D</string>
-    <string name="k3_preset">Como na predefinição (Alta 83 %, Média 67 %, Mínima 50 %)</string>
+    <string name="k3_preset">Como na predefinição (Alta 83 %, Média 67 %, Mínima 67 %)</string>
     <string name="k3_hint">A resolução em que o mundo é desenhado, em porcentagem da tela do jogo (Resolução, acima); a interface continua nítida. Mais baixa é mais rápida e mais borrada. Aplica-se no próximo início.</string>
 </resources>

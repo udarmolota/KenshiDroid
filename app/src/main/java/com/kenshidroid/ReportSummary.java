@@ -173,6 +173,7 @@ public final class ReportSummary {
         com.kenshidroid.game.KenshiDrivers.Driver driver = currentKenshi == null ? null
                 : com.kenshidroid.game.KenshiDrivers.find(RimDroidApplication.APP, s.getKenshiVkDriver());
         sb.append("Memory   : ").append(kenshiMemory()).append('\n');
+        sb.append("FPS      : ").append(kenshiFps()).append('\n');
         sb.append("Driver   : ").append(driver != null ? "imported: " + driver.name + " (" + driver.library.getName() + ")"
                 : "the phone's own").append('\n');
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
@@ -268,6 +269,33 @@ public final class ReportSummary {
             } catch (IOException ignored) { }
         }
         return "game process " + process + " at the last exit, GPU " + gpu + " in the latest run";
+    }
+
+    /**
+     * The frame rate of the latest run: libvulkan.so's "KenshiDroid/fps" lines in native_engine.log (one per 30 s of
+     * play): their average, the lowest, and the last line's frame times.
+     */
+    private static String kenshiFps() {
+        if (currentKenshi == null) return "unknown";
+        File log = new File(currentKenshi.getGamePath(), com.kenshidroid.game.NativeLog.FILE);
+        String text;
+        try { text = log.isFile() ? tail(log) : ""; } catch (IOException e) { return "unknown"; }
+        java.util.regex.Matcher m = Pattern.compile(
+                "fps (\\d+(?:\\.\\d+)?) over \\d+ s, frame (\\d+(?:\\.\\d+)?) ms median, (\\d+(?:\\.\\d+)?) ms worst").matcher(text);
+        int n = 0;
+        double sum = 0, min = Double.MAX_VALUE;
+        String median = null, worst = null;
+        while (m.find()) {
+            double fps = Double.parseDouble(m.group(1));
+            n++;
+            sum += fps;
+            min = Math.min(min, fps);
+            median = m.group(2);
+            worst = m.group(3);
+        }
+        if (n == 0) return "no measure (under 30 s of play, or a build before 0.1.1)";
+        return String.format(Locale.US, "%.1f average, %.1f lowest over %d min; last: frame %s ms median, %s ms worst 5 %%",
+                sum / n, min, (n + 1) / 2, median, worst);
     }
 
     /** Active Kenshi mods with a .dll in their folder: RE_Kenshi plugins, whose code MeitouClient does not run. */

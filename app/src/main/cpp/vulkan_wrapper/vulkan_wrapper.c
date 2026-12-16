@@ -86,9 +86,50 @@ static PFN_vkAcquireNextImageKHR g_acquire;
 // libglfw.so (glfw_android.c): one tick per presented frame, read by the FPS overlay.
 extern void rd_frame_tick(void) __attribute__((weak));
 
+// ---- frame rate for reports (2026-12-16) ----------------------------------------------------------------------
+// Every 30 s of play: the frames per second, the median frame time and the worst 5 % (the 95th percentile), to the
+// log as "KenshiDroid/fps" (native_engine.log, so a bug report has numbers, not a player's memory of the overlay).
+// A gap over a second between two frames (the game in the background, a load) starts the window over.
+#define FPS_WINDOW_NS 30000000000LL
+#define FPS_MAX 8192
+static int64_t g_fpsStart, g_fpsLast;
+static uint32_t g_fpsCount;
+static float g_fpsMs[FPS_MAX];
+
+static int64_t now_ns(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (int64_t)t.tv_sec * 1000000000LL + t.tv_nsec;
+}
+
+static int cmp_float(const void* a, const void* b) {
+    float x = *(const float*)a, y = *(const float*)b;
+    return x < y ? -1 : x > y;
+}
+
+static void fps_frame(void) {
+    int64_t t = now_ns();
+    if (g_fpsLast == 0 || t - g_fpsLast > 1000000000LL) {   // first frame, or back from a pause
+        g_fpsStart = g_fpsLast = t;
+        g_fpsCount = 0;
+        return;
+    }
+    if (g_fpsCount < FPS_MAX) g_fpsMs[g_fpsCount++] = (float)((t - g_fpsLast) / 1e6);
+    g_fpsLast = t;
+    if (t - g_fpsStart < FPS_WINDOW_NS || g_fpsCount == 0) return;
+    float fps = g_fpsCount * 1e9f / (float)(t - g_fpsStart);
+    qsort(g_fpsMs, g_fpsCount, sizeof(float), cmp_float);
+    float median = g_fpsMs[g_fpsCount / 2], worst = g_fpsMs[(g_fpsCount * 95) / 100];
+    __android_log_print(ANDROID_LOG_INFO, "KenshiDroid/fps", "fps %.1f over %.0f s, frame %.1f ms median, %.1f ms worst 5 %%",
+            fps, (t - g_fpsStart) / 1e9, median, worst);
+    g_fpsStart = t;
+    g_fpsCount = 0;
+}
+
 static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info) {
     VkResult r = g_present(q, info);
     if (rd_frame_tick) rd_frame_tick();
+    fps_frame();
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
     if (info->pResults) for (uint32_t i = 0; i < info->swapchainCount; i++)
         if (info->pResults[i] == VK_SUBOPTIMAL_KHR) info->pResults[i] = VK_SUCCESS;
@@ -146,8 +187,11 @@ static int is_bc(VkFormat f) { return f >= VK_FORMAT_BC1_RGB_UNORM_BLOCK && f <=
 // The format a BC texture is created in when converting; UNDEFINED where there is no encoder here.
 static VkFormat bc_substitute(VkFormat f) {
     switch (f) {
-        case VK_FORMAT_BC1_RGB_UNORM_BLOCK: case VK_FORMAT_BC1_RGBA_UNORM_BLOCK: return VK_FORMAT_ETC2_R8G8B8_UNORM_BLOCK;
-        case VK_FORMAT_BC1_RGB_SRGB_BLOCK: case VK_FORMAT_BC1_RGBA_SRGB_BLOCK: return VK_FORMAT_ETC2_R8G8B8_SRGB_BLOCK;
+        case VK_FORMAT_BC1_RGB_UNORM_BLOCK: return VK_FORMAT_ETC2_R8G8B8_UNORM_BLOCK;
+        case VK_FORMAT_BC1_RGB_SRGB_BLOCK: return VK_FORMAT_ETC2_R8G8B8_SRGB_BLOCK;
+        // BC1's cut-out alpha needs ETC2's punch-through: as RGB8 every cut-out texel turned black.
+        case VK_FORMAT_BC1_RGBA_UNORM_BLOCK: return VK_FORMAT_ETC2_R8G8B8A1_UNORM_BLOCK;
+        case VK_FORMAT_BC1_RGBA_SRGB_BLOCK: return VK_FORMAT_ETC2_R8G8B8A1_SRGB_BLOCK;
         case VK_FORMAT_BC2_UNORM_BLOCK: case VK_FORMAT_BC3_UNORM_BLOCK: case VK_FORMAT_BC7_UNORM_BLOCK:
             return VK_FORMAT_ETC2_R8G8B8A8_UNORM_BLOCK;
         case VK_FORMAT_BC2_SRGB_BLOCK: case VK_FORMAT_BC3_SRGB_BLOCK: case VK_FORMAT_BC7_SRGB_BLOCK:

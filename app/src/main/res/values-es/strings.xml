@@ -609,6 +609,6 @@ En la nube: %2$s
     <string name="kd_imported">Controlador importado: %1$s</string>
     <string name="kd_import_failed">No se pudo importar el controlador: %1$s</string>
     <string name="k3_label">Resolución 3D</string>
-    <string name="k3_preset">Como en el preajuste (Alto 83 %, Medio 67 %, Mínimo 50 %)</string>
+    <string name="k3_preset">Como en el preajuste (Alto 83 %, Medio 67 %, Mínimo 67 %)</string>
     <string name="k3_hint">La resolución con la que se dibuja el mundo, en porcentaje de la pantalla del juego (Resolución, arriba); la interfaz sigue nítida. Más baja es más rápida y más borrosa. Se aplica en el próximo inicio.</string>
 </resources>

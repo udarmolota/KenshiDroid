@@ -494,7 +494,7 @@ public class SettingsFragment extends Fragment {
 
         // The 3D resolution: as the preset has it, or a percent of the screen of its own.
         android.widget.RadioGroup scales = view.findViewById(R.id.rg_kenshi_3d);
-        final int[] scaleIds = { R.id.rb_k3_0, R.id.rb_k3_1, R.id.rb_k3_2, R.id.rb_k3_3, R.id.rb_k3_4 };
+        final int[] scaleIds = { R.id.rb_k3_0, R.id.rb_k3_1, R.id.rb_k3_2, R.id.rb_k3_3 };
         for (int i = 1; i < scaleIds.length; i++)
             ((RadioButton) view.findViewById(scaleIds[i])).setText(
                     com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i] + " %");
