@@ -174,6 +174,9 @@ public final class ReportSummary {
                 : com.kenshidroid.game.KenshiDrivers.find(RimDroidApplication.APP, s.getKenshiVkDriver());
         sb.append("Memory   : ").append(kenshiMemory()).append('\n');
         sb.append("FPS      : ").append(kenshiFps()).append('\n');
+        sb.append("Heat     : ").append(kenshiHeat()).append('\n');
+        sb.append("At end   : ").append(kenshiAtEnd()).append('\n');
+        sb.append("Changed  : ").append(kenshiSettingChanges()).append('\n');
         sb.append("Driver   : ").append(driver != null ? "imported: " + driver.name + " (" + driver.library.getName() + ")"
                 : "the phone's own").append('\n');
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
@@ -269,6 +272,90 @@ public final class ReportSummary {
             } catch (IOException ignored) { }
         }
         return "game process " + process + " at the last exit, GPU " + gpu + " in the latest run";
+    }
+
+    /** native_engine.log of the latest run's end (the last TAIL_BYTES), "" without one. */
+    private static String kenshiNativeTail() {
+        if (currentKenshi == null) return "";
+        File log = new File(currentKenshi.getGamePath(), com.kenshidroid.game.NativeLog.FILE);
+        try { return log.isFile() ? tail(log) : ""; } catch (IOException e) { return ""; }
+    }
+
+    private static final Pattern STATE = Pattern.compile(
+            "state at (\\d+(?:\\.\\d+)?) min: heat (\\w+) \\(headroom ([^)]+)\\), battery ([^,]+), game ([\\d.]+) GB(?: \\(([\\d.]+) in swap\\))?, system free ([\\d.]+) of ([\\d.]+) GB");
+
+    /** Android's heat levels in order (game.StateLog's names), for the worst of a run. */
+    private static final List<String> HEAT_LEVELS =
+            java.util.Arrays.asList("none", "light", "moderate", "severe", "critical", "emergency", "shutdown");
+
+    /**
+     * The phone's heat in the latest run (game.StateLog's lines, one per 30 s): the last, the worst and when, the
+     * battery's highest temperature, and the system's lowest free memory.
+     */
+    private static String kenshiHeat() {
+        java.util.regex.Matcher m = STATE.matcher(kenshiNativeTail());
+        String last = null, worst = null, worstAt = null, battery = null;
+        double hottest = -1, lowestFree = Double.MAX_VALUE, total = 0;
+        while (m.find()) {
+            last = m.group(2);
+            if (worst == null || HEAT_LEVELS.indexOf(last) > HEAT_LEVELS.indexOf(worst)) { worst = last; worstAt = m.group(1); }
+            String b = m.group(4).replace(" C", "");
+            try { double c = Double.parseDouble(b); if (c > hottest) { hottest = c; battery = m.group(4); } } catch (NumberFormatException ignored) { }
+            lowestFree = Math.min(lowestFree, Double.parseDouble(m.group(7)));
+            total = Double.parseDouble(m.group(8));
+        }
+        if (last == null) return "no measure (under 30 s of play, or a build before 0.1.3)";
+        String heat = "none".equals(worst) ? "none during the run" : "last " + last + ", worst " + worst + " at " + worstAt + " min";
+        return heat
+                + (battery != null ? ", battery up to " + battery : "")
+                + String.format(Locale.US, ", system memory free at least %.1f of %.1f GB", lowestFree, total);
+    }
+
+    /**
+     * The graphics settings changed in the latest run (MeitouClient's "setting" lines, Android only): the last 8, newest
+     * last, with the clock time of each, so the ones changed just before a crash stand at the end.
+     */
+    private static String kenshiSettingChanges() {
+        java.util.regex.Matcher m = Pattern.compile("(?m)^\\d+-\\d+ (\\d+:\\d+:\\d+)\\.\\d+[^\\n]*?setting {3}([^\\n]+)")
+                .matcher(kenshiNativeTail());
+        java.util.ArrayDeque<String> last = new java.util.ArrayDeque<>();
+        int n = 0;
+        while (m.find()) {
+            n++;
+            last.addLast(m.group(1) + " " + m.group(2).trim());
+            if (last.size() > 8) last.removeFirst();
+        }
+        if (n == 0) return "none in the latest run (or a build before 0.1.3)";
+        StringBuilder sb = new StringBuilder().append(n).append(n == 1 ? " change" : " changes")
+                .append(n > last.size() ? ", the last " + last.size() : "").append(':');
+        for (String line : last) sb.append("\n           ").append(line);
+        return sb.toString();
+    }
+
+    /**
+     * The latest run's last 30 s: how long it ran, its frame rate, heat and memory (the last "fps" and "state" lines)
+     * and where the camera was (MeitouClient's last "place" line).
+     */
+    private static String kenshiAtEnd() {
+        String text = kenshiNativeTail();
+        String state = null, minutes = null, fps = null, place = null;
+        java.util.regex.Matcher m = STATE.matcher(text);
+        while (m.find()) {
+            minutes = m.group(1);
+            state = "heat " + m.group(2) + ", game " + m.group(5) + " GB" + (m.group(6) != null ? " (" + m.group(6) + " in swap)" : "")
+                    + ", system free " + m.group(7) + " GB";
+        }
+        m = Pattern.compile("fps (\\d+(?:\\.\\d+)?) over \\d+ s").matcher(text);
+        while (m.find()) fps = m.group(1);
+        m = Pattern.compile("place {5}([^\\n]+)").matcher(text);
+        while (m.find()) place = m.group(1).trim();
+        if (state == null && fps == null && place == null) return "unknown (a build before 0.1.3, or under 30 s of play)";
+        StringBuilder sb = new StringBuilder();
+        if (minutes != null) sb.append("after ").append(minutes).append(" min");
+        if (fps != null) sb.append(sb.length() > 0 ? ", " : "").append(fps).append(" fps");
+        if (state != null) sb.append(sb.length() > 0 ? ", " : "").append(state);
+        if (place != null) sb.append(sb.length() > 0 ? ", " : "").append(place);
+        return sb.toString();
     }
 
     /**

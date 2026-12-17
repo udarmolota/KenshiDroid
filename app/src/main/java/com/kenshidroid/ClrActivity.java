@@ -397,6 +397,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 // crash's backtrace stays for the report after the logcat buffer has moved on.
                 com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
                         + ", MeitouClient " + String.join(" ", args));
+                // The phone's heat and memory every 30 s into the same log, for a report of a crash (game.StateLog).
+                com.kenshidroid.game.StateLog.start(this);
             } else {
                 DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
                 // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
