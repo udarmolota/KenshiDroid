@@ -606,7 +606,8 @@
     <string name="kp_minimal">最低</string>
     <string name="kp_medium">中</string>
     <string name="kp_high">高</string>
-    <string name="kp_hint">手机绘制的内容多少：3D 画面的分辨率、物体和远处城镇的绘制距离、水面和天气效果。“最低”适合大多数手机；如果游戏运行流畅，可尝试“中”或“高”。下次启动时生效。</string>
+    <string name="kp_ultra">超高</string>
+    <string name="kp_hint">手机绘制的内容多少：3D 画面的分辨率、物体和远处城镇的绘制距离、水面和天气效果。“最低”适合大多数手机；如果游戏运行流畅，可尝试“中”或“高”。“超高”：阴影、环境光遮蔽、抗锯齿、水面反射、更远的物体和更密的草，适合最强的手机。下次启动时生效。</string>
     <string name="kd_label">Vulkan 驱动</string>
     <string name="kd_system">手机自带</string>
     <string name="kd_import">导入驱动（.zip 或 .so）…</string>
@@ -615,6 +616,6 @@
     <string name="kd_imported">驱动已导入：%1$s</string>
     <string name="kd_import_failed">无法导入驱动：%1$s</string>
     <string name="k3_label">3D 分辨率</string>
-    <string name="k3_preset">与预设相同（高 83%，中 67%，最低 67%）</string>
+    <string name="k3_preset">与预设相同（超高 83%，高 83%，中 67%，最低 67%）</string>
     <string name="k3_hint">绘制游戏世界所用的分辨率，以游戏画面（上方“分辨率”）的百分比表示；界面保持清晰。越低越流畅但越模糊。下次启动时生效。</string>
 </resources>

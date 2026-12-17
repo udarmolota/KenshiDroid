@@ -66,8 +66,8 @@ public final class KenshiEngine {
         return new File(dir, GOG_EXE).isFile() ? "GOG" : "";
     }
 
-    /** The graphics presets' names, for a report: InstanceSettings.getKenshiPreset() 0..2. */
-    private static final String[] PRESETS = { "Minimal", "Medium", "High" };
+    /** The graphics presets' names, for a report: InstanceSettings.getKenshiPreset() 0..3. */
+    private static final String[] PRESETS = { "Minimal", "Medium", "High", "Ultra" };
 
     public static String presetLabel(int preset) {
         return PRESETS[Math.max(0, Math.min(PRESETS.length - 1, preset))];
@@ -80,11 +80,19 @@ public final class KenshiEngine {
      * High: --low-end as it is. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
      * water. Minimal: the 3D at 0.67 too (lower turns the world to mush), shorter ranges still, no weather particles,
      * the lightest water.
+     * Ultra, for the strongest phones: --low-end's safe base (no ray-traced light, Faithful UI) with the look given back:
+     * shadows (2048, range 5000, a softer filter), SSAO, temporal anti-aliasing, waves and water reflections of the
+     * land, objects to 8000 and large foliage to 10000, half the grass, 8x anisotropic filtering.
      */
     public static java.util.List<String> presetArgs(int preset) {
         java.util.List<String> a = new java.util.ArrayList<>();
         a.add("--low-end");
-        if (preset == 1) {
+        if (preset >= 3) {
+            java.util.Collections.addAll(a, "--meitou", "ao,aa,water", "--shadow-range", "5000",
+                    "--shadow-quality", "1", "--shadow-filter", "1", "--water-reflection", "2",
+                    "--object-distance", "8000", "--range-large", "10000", "--grass-density", "0.5",
+                    "--anisotropy", "8");
+        } else if (preset == 1) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
                     "--distant-range", "4", "--water-ocean", "128");
         } else if (preset <= 0) {
@@ -96,7 +104,7 @@ public final class KenshiEngine {
 
     /** The 3D resolution a preset gives, in percent of the screen (presetArgs' --render-scale; --low-end's 0.83). */
     public static int presetRenderScale(int preset) {
-        return preset <= 1 ? 67 : 83;
+        return preset <= 1 ? 67 : 83;   // High and Ultra keep --low-end's 0.83
     }
 
     /** MeitouClient's names of its texture levels (--texture-quality 0..4), for a report. */

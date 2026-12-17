@@ -394,6 +394,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/kp_high" />
+                <RadioButton
+                    android:id="@+id/rb_kp_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/kp_ultra" />
             </RadioGroup>
             <TextView
                 android:layout_width="wrap_content"

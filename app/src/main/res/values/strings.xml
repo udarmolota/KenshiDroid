@@ -624,7 +624,8 @@ In the cloud: %2$s
     <string name="kp_minimal">Minimal</string>
     <string name="kp_medium">Medium</string>
     <string name="kp_high">High</string>
-    <string name="kp_hint">How much the phone draws: the 3D picture\'s resolution, how far objects and distant towns are drawn, water and weather effects. Minimal suits most phones; try Medium or High if the game runs smoothly. Applies at the next start.</string>
+    <string name="kp_ultra">Ultra</string>
+    <string name="kp_hint">How much the phone draws: the 3D picture\'s resolution, how far objects and distant towns are drawn, water and weather effects. Minimal suits most phones; try Medium or High if the game runs smoothly. Ultra: shadows, ambient occlusion, anti-aliasing, water reflections, farther objects and thicker grass, for the strongest phones. Applies at the next start.</string>
     <string name="kd_label">Vulkan driver</string>
     <string name="kd_system">The phone\'s own</string>
     <string name="kd_import">Import a driver (.zip or .so)…</string>
@@ -633,6 +634,6 @@ In the cloud: %2$s
     <string name="kd_imported">Driver imported: %1$s</string>
     <string name="kd_import_failed">Could not import the driver: %1$s</string>
     <string name="k3_label">3D resolution</string>
-    <string name="k3_preset">As in the preset (High 83 %, Medium 67 %, Minimal 67 %)</string>
+    <string name="k3_preset">As in the preset (Ultra 83 %, High 83 %, Medium 67 %, Minimal 67 %)</string>
     <string name="k3_hint">The resolution the world is drawn at, in percent of the game\'s screen (Resolution above); the interface stays sharp. Lower is faster and blurrier. Applies at the next start.</string>
 </resources>

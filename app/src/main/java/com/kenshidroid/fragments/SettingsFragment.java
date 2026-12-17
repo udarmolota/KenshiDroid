@@ -505,10 +505,10 @@ public class SettingsFragment extends Fragment {
                 if (scaleIds[i] == checkedId) inst.setKenshi3dScale(com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i]);
         });
 
-        // The graphics preset (KenshiEngine.presetArgs): Minimal, Medium, High.
+        // The graphics preset (KenshiEngine.presetArgs): Minimal, Medium, High, Ultra.
         view.findViewById(R.id.ll_kenshi_preset).setVisibility(View.VISIBLE);
         android.widget.RadioGroup presets = view.findViewById(R.id.rg_kenshi_preset);
-        final int[] presetIds = { R.id.rb_kp_0, R.id.rb_kp_1, R.id.rb_kp_2 };
+        final int[] presetIds = { R.id.rb_kp_0, R.id.rb_kp_1, R.id.rb_kp_2, R.id.rb_kp_3 };
         presets.check(presetIds[inst.getKenshiPreset()]);
         presets.setOnCheckedChangeListener((g, checkedId) -> {
             for (int level = 0; level < presetIds.length; level++)

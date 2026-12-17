@@ -214,13 +214,13 @@ public class InstanceSettings {
         p.edit().putInt(pfx + "kenshi_tex_quality", Math.max(0, Math.min(4, level))).apply();
     }
 
-    // --- Kenshi's graphics preset for a phone (KenshiEngine.presetArgs): 0 Minimal (default), 1 Medium, 2 High ---
+    // --- Kenshi's graphics preset for a phone (KenshiEngine.presetArgs): 0 Minimal (default), 1 Medium, 2 High, 3 Ultra ---
     public int getKenshiPreset() {
-        return Math.max(0, Math.min(2, p.getInt(pfx + "kenshi_preset", 0)));
+        return Math.max(0, Math.min(3, p.getInt(pfx + "kenshi_preset", 0)));
     }
 
     public void setKenshiPreset(int level) {
-        p.edit().putInt(pfx + "kenshi_preset", Math.max(0, Math.min(2, level))).apply();
+        p.edit().putInt(pfx + "kenshi_preset", Math.max(0, Math.min(3, level))).apply();
     }
 
     // --- Kenshi's 3D resolution: MeitouClient's --render-scale in percent of the screen, 0 = as the preset has it.
