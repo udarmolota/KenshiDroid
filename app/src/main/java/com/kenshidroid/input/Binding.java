@@ -24,6 +24,9 @@ public enum Binding {
     // colonist, name a save). Handled by GameActivity, not injected as a key.
     TOGGLE_KEYBOARD(Kind.SPECIAL, 0, 0, null, "Show/hide keyboard"),
 
+    // Kenshi: save over the save in use, without the save window (MeitouClient's Shift+F5, held while the button is).
+    SAVE_CURRENT(Kind.SPECIAL, 0, 0, null, "Save (Shift+F5)"),
+
     // --- Mouse buttons (injected at the on-screen cursor) ---
     MOUSE_LEFT(Kind.MOUSE, 1, 0, null, "Left click"),
     MOUSE_MIDDLE(Kind.MOUSE, 2, 0, null, "Middle click"),

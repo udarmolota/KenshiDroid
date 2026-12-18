@@ -152,9 +152,12 @@ public class InputControlsView extends View {
         invalidate();
     }
 
-    /** The TOGGLE_CONTROLS button stays visible/touchable even while everything else is hidden. */
+    /** The TOGGLE_CONTROLS button (and Kenshi's save button) stays visible/touchable while everything else is hidden. */
     private boolean isControlsToggle(ControlElement el) {
-        return el instanceof ButtonElement && ((ButtonElement) el).getBinding() == Binding.TOGGLE_CONTROLS;
+        if (!(el instanceof ButtonElement)) return false;
+        Binding b = ((ButtonElement) el).getBinding();
+        // Kenshi's save button too: a gamepad hides the controls, and it has no button to save with.
+        return b == Binding.TOGGLE_CONTROLS || b == Binding.SAVE_CURRENT;
     }
 
     public float density() { return density; }
@@ -266,6 +269,10 @@ public class InputControlsView extends View {
                     toggleArmed = false;
                     if (tap) toggleControlsHidden();
                 }
+            } else if (b == Binding.SAVE_CURRENT) {
+                // Shift goes down before F5 and up after it: MeitouClient takes the chord at F5's key-down.
+                if (pressed) { inject(Binding.KEY_LSHIFT, true); inject(Binding.KEY_F5, true); }
+                else { inject(Binding.KEY_F5, false); inject(Binding.KEY_LSHIFT, false); }
             } else if (pressed && b == Binding.TOGGLE_KEYBOARD) {
                 if (getContext() instanceof GameActivity) ((GameActivity) getContext()).toggleSoftKeyboard();
                 else InputSink.toggleKeyboard();   // the native engine's overlay

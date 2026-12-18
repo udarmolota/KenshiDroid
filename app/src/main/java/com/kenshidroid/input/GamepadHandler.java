@@ -25,6 +25,13 @@ import java.util.EnumSet;
  *
  * RimWorld's speed keys 1/2/3 may be unbound by default — set them in Options -> Keyboard if needed.
  *
+ * Kenshi (MeitouClient has no controller support of its own) gets Steam Deck's "Keyboard (WASD) and Mouse"
+ * template with Kenshi's keys, see {@link #applyKenshiButtons}: the sticks as above, the triggers swapped (RT the
+ * right click, LT the left), LB/RB
+ * rotate the camera (Q/E), A tapped opens the map (M) and held is Shift, B holds Ctrl, X/Y zoom (with B held they tilt the camera), the D-pad sets
+ * the speed (F2/F3/F4) or pauses, L3 is the next squad (Tab), R3 hides the interface (F7), Start is Escape and
+ * Select the inventory (I). Escape is on Start alone: on the title screen it can quit.
+ *
  * Analog inputs need a per-frame loop (a held stick must keep moving the cursor / panning, but
  * Android only delivers a MotionEvent on change), so everything is driven from a Choreographer
  * frame callback that reads the latest state. To let several physical sources drive the same action
@@ -40,6 +47,7 @@ public class GamepadHandler {
     private static final float TRIG_THRESH   = 0.30f;  // analog trigger press to count as a click
     private static final float CURSOR_PX_PER_SEC = 1400f;  // cursor speed at full deflection (screen px/s)
     private static final float ZOOM_INTERVAL = 0.09f;  // seconds between zoom notches while a bumper is held
+    private static final float LONG_PRESS = 0.30f;     // Kenshi's A: held this long it is Shift, shorter a tap of M
 
     private final Activity activity;
     private final InputControlsView controls;
@@ -58,14 +66,31 @@ public class GamepadHandler {
     private float zoomAccum;
     // rising-edge memory for tap actions (pause / speeds / tab)
     private boolean ePause, eSpeed1, eSpeed2, eSpeed3;
+    // Kenshi: the edges of Select (inventory), L3 (next squad) and R3 (hide the interface); how long A is held
+    private boolean eInventory, eNextSquad, eHideUi;
+    private float aHeldFor;
+    // Kenshi: the bindings this frame wants held and every binding it decided on (see want)
+    private final EnumSet<Binding> frameWant = EnumSet.noneOf(Binding.class);
+    private final EnumSet<Binding> frameTouched = EnumSet.noneOf(Binding.class);
+
+    /** Kenshi's layout instead of RimWorld's (see the class comment). */
+    private final boolean kenshi;
 
     private boolean running;
     private long lastFrameNs;
 
+    /** RimWorld's layout. */
     public GamepadHandler(Activity activity, InputControlsView controls) {
+        this(activity, controls, false);
+    }
+
+    /** RimWorld's layout, or Kenshi's when {@code kenshi}. */
+    public GamepadHandler(Activity activity, InputControlsView controls, boolean kenshi) {
         this.activity = activity;
         this.controls = controls;
+        this.kenshi = kenshi;
         GamepadMapping.load(activity);   // physical→logical button remap (from the mapper UI), identity by default
+        if (kenshi) GamepadActions.load(activity);   // the player's own action per button
     }
 
     // ============================= lifecycle =============================
@@ -88,6 +113,8 @@ public class GamepadHandler {
         bA = bB = bX = bY = bL1 = bR1 = bL2 = bR2 = bStart = bSelect = bL3 = bR3 = false;
         dUp = dDown = dLeft = dRight = false;
         ePause = eSpeed1 = eSpeed2 = eSpeed3 = false;
+        eInventory = eNextSquad = eHideUi = false;
+        aHeldFor = 0;
     }
 
     // ============================= input events =============================
@@ -191,6 +218,11 @@ public class GamepadHandler {
         setHeld(Binding.KEY_S, lsY >  CAM_THRESHOLD);
         setHeld(Binding.KEY_W, lsY < -CAM_THRESHOLD);
 
+        if (kenshi) {
+            applyKenshiButtons(dt);
+            return;
+        }
+
         // clicks live on the triggers only (RT=left, LT=right).
         setHeld(Binding.MOUSE_LEFT,  rt > TRIG_THRESH || bR2);
         setHeld(Binding.MOUSE_RIGHT, lt > TRIG_THRESH || bL2);
@@ -220,6 +252,108 @@ public class GamepadHandler {
         eSpeed2 = edgeTap(Binding.KEY_2, dpUp,    eSpeed2);          // D-pad Up    -> speed 2
         eSpeed3 = edgeTap(Binding.KEY_3, dpRight, eSpeed3);          // D-pad Right -> speed 3
         ePause  = edgeTap(Binding.KEY_SPACE, dpDown, ePause);       // D-pad Down  -> pause
+    }
+
+    /**
+     * Kenshi's buttons (the sticks are applied before). A button the player gave an action in the launcher
+     * ({@link GamepadActions}) does that action alone; the rest keep the default layout: RT/LT the right/left click,
+     * LB/RB rotate (Q/E), A tapped opens the map (M) and held is Shift, B holds Ctrl, Y/X zoom in/out or with B held
+     * tilt the camera up/down (MeitouClient's period and comma), the D-pad Left/Up/Right sets the speed 1x/2x/5x
+     * (MeitouClient's F2/F3/F4) and Down pauses, L3 is the next squad (Tab), R3 hides the interface (F7), Start is
+     * Escape and Select opens the inventory (I).
+     */
+    private void applyKenshiButtons(float dt) {
+        boolean[] on = kenshiSlots();
+        frameWant.clear();
+        frameTouched.clear();
+        for (GamepadActions.Slot slot : GamepadActions.Slot.values()) {
+            Binding own = GamepadActions.get(slot);
+            if (own == null) continue;
+            want(own, on[slot.ordinal()]);
+            on[slot.ordinal()] = false;   // the default use of the button is off
+        }
+        applyKenshiDefaults(on, dt);
+        for (Binding b : frameTouched) setHeld(b, frameWant.contains(b));
+    }
+
+    /** The Kenshi buttons held now, by {@link GamepadActions.Slot} ordinal. */
+    private boolean[] kenshiSlots() {
+        boolean[] on = new boolean[GamepadActions.Slot.values().length];
+        on[GamepadActions.Slot.A.ordinal()] = bA;
+        on[GamepadActions.Slot.B.ordinal()] = bB;
+        on[GamepadActions.Slot.X.ordinal()] = bX;
+        on[GamepadActions.Slot.Y.ordinal()] = bY;
+        on[GamepadActions.Slot.LB.ordinal()] = bL1;
+        on[GamepadActions.Slot.RB.ordinal()] = bR1;
+        on[GamepadActions.Slot.LT.ordinal()] = lt > TRIG_THRESH || bL2;
+        on[GamepadActions.Slot.RT.ordinal()] = rt > TRIG_THRESH || bR2;
+        on[GamepadActions.Slot.SELECT.ordinal()] = bSelect;
+        on[GamepadActions.Slot.START.ordinal()] = bStart;
+        on[GamepadActions.Slot.L3.ordinal()] = bL3;
+        on[GamepadActions.Slot.R3.ordinal()] = bR3;
+        on[GamepadActions.Slot.DPAD_UP.ordinal()] = dUp || hatY < -0.5f;
+        on[GamepadActions.Slot.DPAD_DOWN.ordinal()] = dDown || hatY > 0.5f;
+        on[GamepadActions.Slot.DPAD_LEFT.ordinal()] = dLeft || hatX < -0.5f;
+        on[GamepadActions.Slot.DPAD_RIGHT.ordinal()] = dRight || hatX > 0.5f;
+        return on;
+    }
+
+    /** Kenshi's default layout for the buttons in {@code on} (by slot ordinal); a button set to its own action is off. */
+    private void applyKenshiDefaults(boolean[] on, float dt) {
+        want(Binding.MOUSE_LEFT, on[GamepadActions.Slot.LT.ordinal()]);
+        want(Binding.MOUSE_RIGHT, on[GamepadActions.Slot.RT.ordinal()]);
+        want(Binding.KEY_Q, on[GamepadActions.Slot.LB.ordinal()]);
+        want(Binding.KEY_E, on[GamepadActions.Slot.RB.ordinal()]);
+
+        boolean b = on[GamepadActions.Slot.B.ordinal()];
+        boolean x = on[GamepadActions.Slot.X.ordinal()];
+        boolean y = on[GamepadActions.Slot.Y.ordinal()];
+        want(Binding.KEY_LCTRL, b);
+        want(Binding.KEY_PERIOD, b && y);
+        want(Binding.KEY_COMMA, b && x);
+        want(Binding.KEY_ESCAPE, on[GamepadActions.Slot.START.ordinal()]);
+        eInventory = edgeTap(Binding.KEY_I, on[GamepadActions.Slot.SELECT.ordinal()], eInventory);
+        eNextSquad = edgeTap(Binding.KEY_TAB, on[GamepadActions.Slot.L3.ordinal()], eNextSquad);
+        eHideUi = edgeTap(Binding.KEY_F7, on[GamepadActions.Slot.R3.ordinal()], eHideUi);
+        applyKenshiA(on[GamepadActions.Slot.A.ordinal()], dt);
+
+        zoomAccum += dt;
+        if (zoomAccum >= ZOOM_INTERVAL) {
+            if (b)      zoomAccum = ZOOM_INTERVAL;   // X/Y tilt while B is held
+            else if (y) { controls.inject(Binding.SCROLL_UP,   true); zoomAccum = 0f; }
+            else if (x) { controls.inject(Binding.SCROLL_DOWN, true); zoomAccum = 0f; }
+            else          zoomAccum = ZOOM_INTERVAL;
+        }
+
+        eSpeed1 = edgeTap(Binding.KEY_F2, on[GamepadActions.Slot.DPAD_LEFT.ordinal()], eSpeed1);
+        eSpeed2 = edgeTap(Binding.KEY_F3, on[GamepadActions.Slot.DPAD_UP.ordinal()], eSpeed2);
+        eSpeed3 = edgeTap(Binding.KEY_F4, on[GamepadActions.Slot.DPAD_RIGHT.ordinal()], eSpeed3);
+        ePause  = edgeTap(Binding.KEY_SPACE, on[GamepadActions.Slot.DPAD_DOWN.ordinal()], ePause);
+    }
+
+    /**
+     * Kenshi's A: Shift from the moment it has been held {@link #LONG_PRESS}, until it is let go; let go sooner, a tap
+     * of M (the map). The tap can only come on the release, when the press is known to be short.
+     */
+    private void applyKenshiA(boolean a, float dt) {
+        if (a) {
+            aHeldFor += dt;
+            want(Binding.KEY_LSHIFT, aHeldFor >= LONG_PRESS);
+            return;
+        }
+
+        if (aHeldFor > 0 && aHeldFor < LONG_PRESS) controls.tapCursor(Binding.KEY_M);
+        aHeldFor = 0;
+        want(Binding.KEY_LSHIFT, false);
+    }
+
+    /**
+     * Kenshi: this frame wants {@code b} held when {@code on}. Several buttons may want the same binding (a player's
+     * action and a default): it is held while any of them is, applied once at the frame's end.
+     */
+    private void want(Binding b, boolean on) {
+        frameTouched.add(b);
+        if (on) frameWant.add(b);
     }
 
     // ============================= helpers =============================

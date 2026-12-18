@@ -614,4 +614,46 @@
     <string name="k3_label">Разрешение 3D</string>
     <string name="k3_preset">Как в пресете (Ультра 83 %, Высокий 83 %, Средний 67 %, Минимальный 67 %)</string>
     <string name="k3_hint">Разрешение, в котором рисуется мир, в процентах от экрана игры (настройка «Разрешение» выше); интерфейс остаётся чётким. Чем ниже, тем быстрее и мыльнее. Применяется при следующем запуске.</string>
+    <string name="gamepad_actions_btn">Кнопки геймпада (Kenshi)</string>
+    <string name="gamepad_actions_title">Кнопки геймпада</string>
+    <string name="gamepad_actions_note">Выберите, что делает каждая кнопка геймпада в Kenshi. «По умолчанию» оставляет встроенную раскладку. Двойные функции (A коротко или долго, B с Y/X) есть только в раскладке по умолчанию. Изменения вступят в силу при следующем запуске игры.</string>
+    <string name="gamepad_actions_default">По умолчанию: %1$s</string>
+    <string name="gamepad_actions_none">Ничего</string>
+    <string name="gamepad_actions_reset">Сбросить всё</string>
+    <string-array name="gamepad_actions_buttons">
+        <item>A</item>
+        <item>B</item>
+        <item>X</item>
+        <item>Y</item>
+        <item>LB</item>
+        <item>RB</item>
+        <item>LT</item>
+        <item>RT</item>
+        <item>Select</item>
+        <item>Start</item>
+        <item>L3</item>
+        <item>R3</item>
+        <item>Крестовина ↑</item>
+        <item>Крестовина ↓</item>
+        <item>Крестовина ←</item>
+        <item>Крестовина →</item>
+    </string-array>
+    <string-array name="gamepad_actions_defaults">
+        <item>карта (коротко), Shift (долго)</item>
+        <item>Ctrl; с Y/X наклон камеры</item>
+        <item>отдалить</item>
+        <item>приблизить</item>
+        <item>повернуть камеру влево (Q)</item>
+        <item>повернуть камеру вправо (E)</item>
+        <item>левый клик</item>
+        <item>правый клик</item>
+        <item>инвентарь (I)</item>
+        <item>меню игры (Esc)</item>
+        <item>следующий отряд (Tab)</item>
+        <item>скрыть интерфейс (F7)</item>
+        <item>скорость 2x</item>
+        <item>пауза</item>
+        <item>скорость 1x</item>
+        <item>скорость 5x</item>
+    </string-array>
 </resources>

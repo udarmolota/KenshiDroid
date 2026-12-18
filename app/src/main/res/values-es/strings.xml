@@ -612,4 +612,46 @@ En la nube: %2$s
     <string name="k3_label">Resolución 3D</string>
     <string name="k3_preset">Como en el preajuste (Ultra 83 %, Alto 83 %, Medio 67 %, Mínimo 67 %)</string>
     <string name="k3_hint">La resolución con la que se dibuja el mundo, en porcentaje de la pantalla del juego (Resolución, arriba); la interfaz sigue nítida. Más baja es más rápida y más borrosa. Se aplica en el próximo inicio.</string>
+    <string name="gamepad_actions_btn">Botones del control (Kenshi)</string>
+    <string name="gamepad_actions_title">Botones del control</string>
+    <string name="gamepad_actions_note">Elige qué hace cada botón del control en Kenshi. «Por defecto» mantiene la asignación integrada. Las funciones dobles (A pulsado o mantenido, B con Y/X) solo existen en la asignación por defecto. Los cambios se aplican al próximo inicio del juego.</string>
+    <string name="gamepad_actions_default">Por defecto: %1$s</string>
+    <string name="gamepad_actions_none">Nada</string>
+    <string name="gamepad_actions_reset">Restablecer todo</string>
+    <string-array name="gamepad_actions_buttons">
+        <item>A</item>
+        <item>B</item>
+        <item>X</item>
+        <item>Y</item>
+        <item>LB</item>
+        <item>RB</item>
+        <item>LT</item>
+        <item>RT</item>
+        <item>Select</item>
+        <item>Start</item>
+        <item>L3</item>
+        <item>R3</item>
+        <item>Cruceta ↑</item>
+        <item>Cruceta ↓</item>
+        <item>Cruceta ←</item>
+        <item>Cruceta →</item>
+    </string-array>
+    <string-array name="gamepad_actions_defaults">
+        <item>mapa (pulsar), Shift (mantener)</item>
+        <item>Ctrl; con Y/X inclina la cámara</item>
+        <item>alejar</item>
+        <item>acercar</item>
+        <item>girar cámara a la izquierda (Q)</item>
+        <item>girar cámara a la derecha (E)</item>
+        <item>clic izquierdo</item>
+        <item>clic derecho</item>
+        <item>inventario (I)</item>
+        <item>menú del juego (Esc)</item>
+        <item>siguiente escuadrón (Tab)</item>
+        <item>ocultar interfaz (F7)</item>
+        <item>velocidad 2x</item>
+        <item>pausa</item>
+        <item>velocidad 1x</item>
+        <item>velocidad 5x</item>
+    </string-array>
 </resources>

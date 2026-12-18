@@ -636,4 +636,46 @@ In the cloud: %2$s
     <string name="k3_label">3D resolution</string>
     <string name="k3_preset">As in the preset (Ultra 83 %, High 83 %, Medium 67 %, Minimal 67 %)</string>
     <string name="k3_hint">The resolution the world is drawn at, in percent of the game\'s screen (Resolution above); the interface stays sharp. Lower is faster and blurrier. Applies at the next start.</string>
+    <string name="gamepad_actions_btn">Gamepad buttons (Kenshi)</string>
+    <string name="gamepad_actions_title">Gamepad buttons</string>
+    <string name="gamepad_actions_note">Choose what each gamepad button does in Kenshi. Default keeps the built-in layout. Double uses (A tapped or held, B with Y/X) exist only in the default layout. Changes apply at the next game start.</string>
+    <string name="gamepad_actions_default">Default: %1$s</string>
+    <string name="gamepad_actions_none">Nothing</string>
+    <string name="gamepad_actions_reset">Reset all to default</string>
+    <string-array name="gamepad_actions_buttons">
+        <item>A</item>
+        <item>B</item>
+        <item>X</item>
+        <item>Y</item>
+        <item>LB</item>
+        <item>RB</item>
+        <item>LT</item>
+        <item>RT</item>
+        <item>Select</item>
+        <item>Start</item>
+        <item>L3</item>
+        <item>R3</item>
+        <item>D-pad ↑</item>
+        <item>D-pad ↓</item>
+        <item>D-pad ←</item>
+        <item>D-pad →</item>
+    </string-array>
+    <string-array name="gamepad_actions_defaults">
+        <item>map (tap), Shift (hold)</item>
+        <item>Ctrl; with Y/X camera tilt</item>
+        <item>zoom out</item>
+        <item>zoom in</item>
+        <item>rotate camera left (Q)</item>
+        <item>rotate camera right (E)</item>
+        <item>left click</item>
+        <item>right click</item>
+        <item>inventory (I)</item>
+        <item>game menu (Esc)</item>
+        <item>next squad (Tab)</item>
+        <item>hide interface (F7)</item>
+        <item>speed 2x</item>
+        <item>pause</item>
+        <item>speed 1x</item>
+        <item>speed 5x</item>
+    </string-array>
 </resources>

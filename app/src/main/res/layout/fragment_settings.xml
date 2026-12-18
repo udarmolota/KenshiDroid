@@ -671,6 +671,13 @@
             android:layout_height="wrap_content"
             android:text="@string/gamepad_mapper_settings_btn" />
 
+        <!-- Kenshi: the player's own action per gamepad button (GamepadActionsActivity). -->
+        <Button
+            android:id="@+id/btn_gamepad_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gamepad_actions_btn" />
+
         <Switch
             android:id="@+id/sw_swap_sticks"
             android:layout_width="match_parent"

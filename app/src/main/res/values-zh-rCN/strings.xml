@@ -618,4 +618,46 @@
     <string name="k3_label">3D 分辨率</string>
     <string name="k3_preset">与预设相同（超高 83%，高 83%，中 67%，最低 67%）</string>
     <string name="k3_hint">绘制游戏世界所用的分辨率，以游戏画面（上方“分辨率”）的百分比表示；界面保持清晰。越低越流畅但越模糊。下次启动时生效。</string>
+    <string name="gamepad_actions_btn">手柄按键（Kenshi）</string>
+    <string name="gamepad_actions_title">手柄按键</string>
+    <string name="gamepad_actions_note">选择每个手柄按键在 Kenshi 中的功能。“默认”保留内置布局。双重功能（A 短按或长按、B 加 Y/X）仅在默认布局中提供。更改在下次启动游戏时生效。</string>
+    <string name="gamepad_actions_default">默认：%1$s</string>
+    <string name="gamepad_actions_none">无</string>
+    <string name="gamepad_actions_reset">全部恢复默认</string>
+    <string-array name="gamepad_actions_buttons">
+        <item>A</item>
+        <item>B</item>
+        <item>X</item>
+        <item>Y</item>
+        <item>LB</item>
+        <item>RB</item>
+        <item>LT</item>
+        <item>RT</item>
+        <item>Select</item>
+        <item>Start</item>
+        <item>L3</item>
+        <item>R3</item>
+        <item>方向键 ↑</item>
+        <item>方向键 ↓</item>
+        <item>方向键 ←</item>
+        <item>方向键 →</item>
+    </string-array>
+    <string-array name="gamepad_actions_defaults">
+        <item>地图（短按），Shift（长按）</item>
+        <item>Ctrl；配合 Y/X 倾斜镜头</item>
+        <item>缩小</item>
+        <item>放大</item>
+        <item>向左旋转镜头（Q）</item>
+        <item>向右旋转镜头（E）</item>
+        <item>左键</item>
+        <item>右键</item>
+        <item>物品栏（I）</item>
+        <item>游戏菜单（Esc）</item>
+        <item>下一个小队（Tab）</item>
+        <item>隐藏界面（F7）</item>
+        <item>2 倍速</item>
+        <item>暂停</item>
+        <item>1 倍速</item>
+        <item>5 倍速</item>
+    </string-array>
 </resources>

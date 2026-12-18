@@ -310,6 +310,8 @@ public class SettingsFragment extends Fragment {
         // --- Gamepad button mapping (fix swapped/inverted controllers) ---
         view.findViewById(R.id.btn_gamepad_mapper).setOnClickListener(v ->
             startActivity(new android.content.Intent(requireContext(), com.kenshidroid.GamepadMapperActivity.class)));
+        view.findViewById(R.id.btn_gamepad_actions).setOnClickListener(v ->
+            startActivity(new android.content.Intent(requireContext(), com.kenshidroid.GamepadActionsActivity.class)));
         Switch swSwapSticks = view.findViewById(R.id.sw_swap_sticks);
         swSwapSticks.setChecked(com.kenshidroid.input.GamepadMapping.swapSticks(requireContext()));
         swSwapSticks.setOnCheckedChangeListener((b, checked) ->

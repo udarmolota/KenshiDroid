@@ -181,7 +181,7 @@
     "bindings": [
       "TOGGLE_KEYBOARD"
     ],
-    "centerXRelative": 0.90192306,
+    "centerXRelative": 0.8484849,
     "centerYRelative": 0.0875,
     "fullScreen": false,
     "icon": "pack_rimdroid_default_keyboard.png",
@@ -302,8 +302,8 @@
     "bindings": [
       "KEY_LALT"
     ],
-    "centerXRelative": 0.8219697,
-    "centerYRelative": 0.0875,
+    "centerXRelative": 0.7792613,
+    "centerYRelative": 0.08249062,
     "fullScreen": false,
     "iconNoTint": false,
     "isToggle": false,
@@ -312,6 +312,23 @@
     "sensitivity": 2.0,
     "shape": "RECT",
     "text": "Alt",
+    "type": "BUTTON"
+  },
+  {
+    "alpha": 28,
+    "bindings": [
+      "SAVE_CURRENT"
+    ],
+    "centerXRelative": 0.9015151,
+    "centerYRelative": 0.0875,
+    "fullScreen": false,
+    "iconNoTint": false,
+    "isToggle": false,
+    "noOutline": false,
+    "scale": 0.5,
+    "sensitivity": 2.0,
+    "shape": "CIRCLE",
+    "text": "F5",
     "type": "BUTTON"
   }
 ]
