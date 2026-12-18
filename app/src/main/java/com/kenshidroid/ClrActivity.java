@@ -273,7 +273,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // A physical controller drives the on-screen controls' cursor and keys, as on the 1.6 engines
         // (GamepadHandler); 1.7 had no gamepad at all. Sticks and triggers come as generic motion to
         // the focused view only, so the surface takes focus.
-        gamepad = new com.kenshidroid.input.GamepadHandler(this, input.controls, kenshiGame);
+        gamepad = new com.kenshidroid.input.GamepadHandler(this, input.controls,
+                kenshiGame ? getIntent().getStringExtra(EXTRA_INSTANCE) : null);
         surface.setFocusable(true);
         surface.setFocusableInTouchMode(true);
         surface.requestFocus();

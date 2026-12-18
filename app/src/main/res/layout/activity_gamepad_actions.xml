@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kenshi: the player's own action per gamepad button (GamepadActionsActivity); the rows are added in code. -->
+<!-- The player's own action per gamepad button, per instance (GamepadActionsActivity); the rows are added in code. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/actions_root"
@@ -28,6 +28,20 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+
+            <TextView
+                style="@style/AppTheme.CardHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:text="@string/gamepad_instance_label" />
+
+            <!-- Which instance's buttons: picked when there is one, left empty when there are several. -->
+            <Spinner
+                android:id="@+id/actions_instance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp" />
 
             <TextView
                 android:layout_width="match_parent"

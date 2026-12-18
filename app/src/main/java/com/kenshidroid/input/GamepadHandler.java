@@ -81,16 +81,16 @@ public class GamepadHandler {
 
     /** RimWorld's layout. */
     public GamepadHandler(Activity activity, InputControlsView controls) {
-        this(activity, controls, false);
+        this(activity, controls, null);
     }
 
-    /** RimWorld's layout, or Kenshi's when {@code kenshi}. */
-    public GamepadHandler(Activity activity, InputControlsView controls, boolean kenshi) {
+    /** Kenshi's layout with {@code kenshiInstance}'s own actions, or RimWorld's when it is null. */
+    public GamepadHandler(Activity activity, InputControlsView controls, String kenshiInstance) {
         this.activity = activity;
         this.controls = controls;
-        this.kenshi = kenshi;
+        this.kenshi = kenshiInstance != null;
         GamepadMapping.load(activity);   // physical→logical button remap (from the mapper UI), identity by default
-        if (kenshi) GamepadActions.load(activity);   // the player's own action per button
+        if (kenshi) GamepadActions.load(activity, kenshiInstance);   // the player's own action per button
     }
 
     // ============================= lifecycle =============================

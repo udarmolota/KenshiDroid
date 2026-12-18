@@ -23,7 +23,7 @@
     <string name="driver_recommend">Recommended driver (detect GPU)</string>
     <string name="upload_custom_driver">Upload your custom driver</string>
     <string name="drag_pan_label">Drag the map with a finger to pan</string>
-    <string name="reverse_landscape_label">Mirror the picture (180°)</string>
+    <string name="reverse_landscape_label">Rotate screen orientation 180°</string>
     <string name="nav_cloud_saves">Steam Cloud saves</string>
     <string name="cloud_saves_title">Steam Cloud saves</string>
     <string name="cloud_saves_hint">If you also play RimWorld on a PC through Steam, your saves are synced to Steam Cloud — this pulls them onto the phone.\n\nSigning in is confirmed through the Steam Mobile app: you must have signed into it at least once and turned Steam Guard on there. When you tap the button, Steam sends an approval request to that app. The password goes straight to Steam and is never stored here.</string>
@@ -625,12 +625,12 @@ In the cloud: %2$s
     <string name="kp_medium">Medium</string>
     <string name="kp_high">High</string>
     <string name="kp_ultra">Ultra</string>
-    <string name="kp_hint">How much the phone draws: the 3D picture\'s resolution, how far objects and distant towns are drawn, water and weather effects. Minimal suits most phones; try Medium or High if the game runs smoothly. Ultra: shadows, ambient occlusion, anti-aliasing, water reflections, farther objects and thicker grass, for the strongest phones. Applies at the next start.</string>
+    <string name="kp_hint">A preset sets several graphics options at once (3D resolution, draw distance of objects and distant towns, particles, water detail; Ultra also shadows, ambient occlusion, anti-aliasing, water reflections, grass density, texture filtering). Minimal suits most phones; if the game runs smoothly, try Medium or High, and Ultra on the strongest phones. Applies at the next start.</string>
     <string name="kd_label">Vulkan driver</string>
-    <string name="kd_system">The phone\'s own</string>
+    <string name="kd_system">The phone\'s own (system)</string>
     <string name="kd_import">Import a driver (.zip or .so)…</string>
     <string name="kd_remove">Remove an imported driver…</string>
-    <string name="kd_hint">Another Vulkan driver instead of the phone\'s: a Turnip build for Adreno, PanVK for Mali (AdrenoTools .zip or .so). Several can be imported to compare. If the driver does not load, the game runs on the phone\'s own; the bug report says which one ran. Applies at the next start.</string>
+    <string name="kd_hint">Kenshi needs Vulkan 1.3 or newer. If your phone\'s driver is older, an imported driver can raise the version and the game may start, but it may still run at a low frame rate. Another Vulkan driver instead of the phone\'s: a Turnip build for Adreno, PanVK for Mali (AdrenoTools .zip or .so). If the driver does not load, the game runs on the phone\'s own; the bug report says which one ran. Applies at the next start.</string>
     <string name="kd_imported">Driver imported: %1$s</string>
     <string name="kd_import_failed">Could not import the driver: %1$s</string>
     <string name="k3_label">3D resolution</string>
@@ -678,4 +678,10 @@ In the cloud: %2$s
         <item>speed 1x</item>
         <item>speed 5x</item>
     </string-array>
+    <string name="nav_gamepad">Gamepad</string>
+    <string name="gamepad_instance_label">Instance</string>
+    <string name="gamepad_instance_choose">— choose an instance —</string>
+    <string name="gamepad_no_instance_title">No instance selected</string>
+    <string name="gamepad_no_instance_msg">Choose the instance at the top first.</string>
+    <string name="gamepad_buttons_section">Button settings</string>
 </resources>

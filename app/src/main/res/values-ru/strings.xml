@@ -22,7 +22,7 @@
     <string name="upload_custom_driver">Загрузить свой драйвер</string>
     <string name="driver_recommend">Рекомендуемый драйвер (определить GPU)</string>
     <string name="drag_pan_label">Двигать карту пальцем (панорама)</string>
-    <string name="reverse_landscape_label">Зеркальная ориентация (180°)</string>
+    <string name="reverse_landscape_label">Повернуть экран на 180°</string>
     <string name="nav_cloud_saves">Сейвы из Steam Cloud</string>
     <string name="cloud_saves_title">Сейвы из Steam Cloud</string>
     <string name="cloud_saves_hint">Если ты играешь в RimWorld ещё и на ПК через Steam, твои сейвы синхронизируются в Steam Cloud — здесь их можно забрать на телефон.\n\nВход подтверждается через приложение Steam Mobile: в него нужно хотя бы раз войти и включить в нём Steam Guard. После нажатия кнопки Steam пришлёт туда запрос на подтверждение. Пароль уходит напрямую в Steam и здесь нигде не сохраняется.</string>
@@ -125,7 +125,7 @@
     <string name="donate_title">Поддержать разработку</string>
     <string name="donate_message">Нравится KenshiDroid и хочешь поддержать?\n\nДелаю и поддерживаю: ko-fi.com/udarmolota\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
     <string name="on_screen_controls">Экранное управление</string>
-    <string name="edit_controls">Редактировать экранные кнопки</string>
+    <string name="edit_controls">Редактировать раскладку</string>
     <string name="editor_bg_set">Фон</string>
     <string name="editor_bg_clear">Без фона</string>
     <string name="editor_grid_small">Сетка: мелкая</string>
@@ -603,12 +603,12 @@
     <string name="kp_medium">Средний</string>
     <string name="kp_high">Высокий</string>
     <string name="kp_ultra">Ультра</string>
-    <string name="kp_hint">Сколько рисует телефон: разрешение 3D-картинки, дальность прорисовки объектов и дальних городов, вода и погодные эффекты. Минимальный подходит большинству телефонов; если игра идёт плавно, попробуйте Средний или Высокий. Ультра: тени, затенение, сглаживание, отражения в воде, дальняя прорисовка и густая трава, для самых мощных телефонов. Применяется при следующем запуске.</string>
+    <string name="kp_hint">Пресет задаёт сразу несколько настроек графики (разрешение 3D, дальность прорисовки объектов и дальних городов, частицы, детализация воды; Ультра ещё тени, затенение, сглаживание, отражения в воде, густота травы, фильтрация текстур). Минимальный подходит большинству телефонов; если игра идёт плавно, попробуйте Средний или Высокий, а Ультра — на самых мощных телефонах. Применяется при следующем запуске.</string>
     <string name="kd_label">Драйвер Vulkan</string>
     <string name="kd_system">Системный</string>
     <string name="kd_import">Импортировать драйвер (.zip или .so)…</string>
     <string name="kd_remove">Удалить импортированный драйвер…</string>
-    <string name="kd_hint">Другой драйвер Vulkan вместо системного: сборка Turnip для Adreno, PanVK для Mali (.zip AdrenoTools или .so). Можно импортировать несколько и сравнить. Если драйвер не загрузится, игра запустится на системном; отчёт об ошибке покажет, на каком. Применяется при следующем запуске.</string>
+    <string name="kd_hint">Kenshi требует Vulkan 1.3 или новее. Если драйвер вашего телефона старше, импортированный драйвер может поднять версию, и игра, возможно, запустится, но всё равно может идти с низким FPS. Другой драйвер Vulkan вместо системного: сборка Turnip для Adreno, PanVK для Mali (.zip AdrenoTools или .so). Если драйвер не загрузится, игра запустится на системном; отчёт об ошибке покажет, на каком. Применяется при следующем запуске.</string>
     <string name="kd_imported">Драйвер импортирован: %1$s</string>
     <string name="kd_import_failed">Не удалось импортировать драйвер: %1$s</string>
     <string name="k3_label">Разрешение 3D</string>
@@ -656,4 +656,10 @@
         <item>скорость 1x</item>
         <item>скорость 5x</item>
     </string-array>
+    <string name="nav_gamepad">Геймпад</string>
+    <string name="gamepad_instance_label">Инстанс</string>
+    <string name="gamepad_instance_choose">— выберите инстанс —</string>
+    <string name="gamepad_no_instance_title">Инстанс не выбран</string>
+    <string name="gamepad_no_instance_msg">Сначала выберите инстанс вверху.</string>
+    <string name="gamepad_buttons_section">Настройки кнопок</string>
 </resources>

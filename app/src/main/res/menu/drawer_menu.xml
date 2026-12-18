@@ -30,6 +30,11 @@
             android:id="@+id/action_edit_controls"
             android:icon="@drawable/mt_icon_tune"
             android:title="@string/edit_controls" />
+        <!-- The gamepad's buttons, per instance (GamepadActionsActivity picks it at the top). -->
+        <item
+            android:id="@+id/action_gamepad"
+            android:icon="@drawable/ic_gamepad"
+            android:title="@string/nav_gamepad" />
         <item
             android:id="@+id/action_icon_packs"
             android:icon="@drawable/mt_icon_stack"

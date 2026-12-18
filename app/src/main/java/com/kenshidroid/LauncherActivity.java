@@ -169,6 +169,9 @@ public class LauncherActivity extends AppCompatActivity {
                     startActivity(i);
                 });
                 return true;
+            } else if (id == R.id.action_gamepad) {
+                startActivity(new Intent(this, GamepadActionsActivity.class));   // chooses its instance itself
+                return true;
             } else if (id == R.id.action_icon_packs) {
                 navController.navigate(R.id.action_open_icon_packs);   // button icon packs, applied per instance
                 return true;

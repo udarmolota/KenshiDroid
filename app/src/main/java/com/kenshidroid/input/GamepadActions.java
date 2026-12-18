@@ -11,7 +11,8 @@ import java.util.Map;
  * without one keeps Kenshi's default layout (GamepadHandler), including its double uses (A tapped or held, B with
  * Y/X); a button with one does that single action, held while the button is.
  *
- * Saved in SharedPreferences, one key per button (its {@link Slot} name) holding a {@link Binding} name.
+ * Kept per instance: SharedPreferences, one key per instance and button ("instance:SLOT") holding a {@link Binding}
+ * name. A key without an instance is from 0.1.3's first builds, when the actions were shared: read as a fallback.
  */
 public final class GamepadActions {
 
@@ -27,37 +28,45 @@ public final class GamepadActions {
 
     private GamepadActions() {}
 
-    /** Reads the saved actions; call before the game uses the gamepad. */
-    public static void load(Context ctx) {
+    /** Reads {@code instance}'s saved actions; call before the game uses the gamepad. */
+    public static void load(Context ctx, String instance) {
         current.clear();
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         for (Slot s : Slot.values()) {
-            Binding b = Binding.fromName(p.getString(s.name(), null), null);
+            String name = p.getString(key(instance, s), p.getString(s.name(), null));
+            Binding b = Binding.fromName(name, null);
             if (b != null) current.put(s, b);
         }
     }
 
-    /** The player's action for {@code slot}, null for the default. */
+    /** The player's action for {@code slot} (of the instance last loaded), null for the default. */
     public static Binding get(Slot slot) {
         return current.get(slot);
     }
 
-    /** Sets the action of {@code slot}; null returns it to the default. */
-    public static void set(Context ctx, Slot slot, Binding action) {
+    /** Sets {@code instance}'s action of {@code slot}; null returns it to the default. */
+    public static void set(Context ctx, String instance, Slot slot, Binding action) {
         SharedPreferences.Editor e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        e.remove(slot.name());   // an old shared key would come back as the fallback
         if (action == null) {
             current.remove(slot);
-            e.remove(slot.name());
+            e.remove(key(instance, slot));
         } else {
             current.put(slot, action);
-            e.putString(slot.name(), action.name());
+            e.putString(key(instance, slot), action.name());
         }
         e.apply();
     }
 
-    /** Returns every button to the default. */
-    public static void reset(Context ctx) {
+    /** Returns every button of {@code instance} to the default. */
+    public static void reset(Context ctx, String instance) {
         current.clear();
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+        SharedPreferences.Editor e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        for (Slot s : Slot.values()) e.remove(key(instance, s)).remove(s.name());
+        e.apply();
+    }
+
+    private static String key(String instance, Slot slot) {
+        return instance + ":" + slot.name();
     }
 }

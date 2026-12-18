@@ -310,8 +310,6 @@ public class SettingsFragment extends Fragment {
         // --- Gamepad button mapping (fix swapped/inverted controllers) ---
         view.findViewById(R.id.btn_gamepad_mapper).setOnClickListener(v ->
             startActivity(new android.content.Intent(requireContext(), com.kenshidroid.GamepadMapperActivity.class)));
-        view.findViewById(R.id.btn_gamepad_actions).setOnClickListener(v ->
-            startActivity(new android.content.Intent(requireContext(), com.kenshidroid.GamepadActionsActivity.class)));
         Switch swSwapSticks = view.findViewById(R.id.sw_swap_sticks);
         swSwapSticks.setChecked(com.kenshidroid.input.GamepadMapping.swapSticks(requireContext()));
         swSwapSticks.setOnCheckedChangeListener((b, checked) ->
@@ -472,19 +470,20 @@ public class SettingsFragment extends Fragment {
      * Takes effect on the next launch.
      */
     /**
-     * Kenshi's texture card: MeitouClient's five levels (InstanceSettings.getKenshiTexQuality) in place of the
-     * launcher's compression tiers, which only RimWorld reads.
+     * Kenshi's graphics, four cards in place of RimWorld's texture card (card_texq): the preset, then
+     * MeitouClient's five texture levels (InstanceSettings.getKenshiTexQuality), the 3D resolution and the Vulkan
+     * driver, all three folded.
      */
     private void bindKenshiTextures(View view, GameInstance gi) {
         com.kenshidroid.InstanceSettings inst = gi.settings();
-        view.findViewById(R.id.rg_texq).setVisibility(View.GONE);
+        view.findViewById(R.id.card_texq).setVisibility(View.GONE);
+        for (int id : new int[] { R.id.card_kenshi_preset, R.id.card_kenshi_tex, R.id.card_kenshi_3d,
+                R.id.card_kenshi_driver })
+            view.findViewById(id).setVisibility(View.VISIBLE);
+        foldable(view.findViewById(R.id.tv_kq_header), view.findViewById(R.id.ll_kq_body), R.string.kq_label);
+        foldable(view.findViewById(R.id.tv_k3_header), view.findViewById(R.id.ll_k3_body), R.string.k3_label);
+        foldable(view.findViewById(R.id.tv_kd_header), view.findViewById(R.id.ll_kd_body), R.string.kd_label);
         android.widget.RadioGroup group = view.findViewById(R.id.rg_texq_kenshi);
-        group.setVisibility(View.VISIBLE);
-        TextView hint = view.findViewById(R.id.tv_texq_hint);
-        hint.setText(R.string.kq_hint);
-        View card = view.findViewById(R.id.card_texq);
-        TextView header = card.findViewWithTag("texq_header");
-        if (header != null) header.setText(R.string.kq_label);
         final int[] ids = { R.id.rb_kq_0, R.id.rb_kq_1, R.id.rb_kq_2, R.id.rb_kq_3, R.id.rb_kq_4 };
         group.check(ids[inst.getKenshiTexQuality()]);
         group.setOnCheckedChangeListener((g, checkedId) -> {
@@ -508,13 +507,23 @@ public class SettingsFragment extends Fragment {
         });
 
         // The graphics preset (KenshiEngine.presetArgs): Minimal, Medium, High, Ultra.
-        view.findViewById(R.id.ll_kenshi_preset).setVisibility(View.VISIBLE);
         android.widget.RadioGroup presets = view.findViewById(R.id.rg_kenshi_preset);
         final int[] presetIds = { R.id.rb_kp_0, R.id.rb_kp_1, R.id.rb_kp_2, R.id.rb_kp_3 };
         presets.check(presetIds[inst.getKenshiPreset()]);
         presets.setOnCheckedChangeListener((g, checkedId) -> {
             for (int level = 0; level < presetIds.length; level++)
                 if (presetIds[level] == checkedId) inst.setKenshiPreset(level);
+        });
+    }
+
+    /** A card folded under its header: tapping the header opens or closes {@code body}; the arrow shows which. */
+    private void foldable(TextView header, View body, int label) {
+        Runnable show = () -> header.setText(getString(label)
+                + (body.getVisibility() == View.VISIBLE ? "  \u25BE" : "  \u25B8"));
+        show.run();
+        header.setOnClickListener(v -> {
+            body.setVisibility(body.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            show.run();
         });
     }
 

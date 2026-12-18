@@ -318,41 +318,6 @@
                 android:text="@string/texq_ultra" />
         </RadioGroup>
 
-        <!-- Kenshi: MeitouClient's own five texture levels (texture-quality 0..4), in place of the tiers above. -->
-        <RadioGroup
-            android:id="@+id/rg_texq_kenshi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp">
-            <RadioButton
-                android:id="@+id/rb_kq_0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/kq_max" />
-            <RadioButton
-                android:id="@+id/rb_kq_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/kq_high" />
-            <RadioButton
-                android:id="@+id/rb_kq_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/kq_medium" />
-            <RadioButton
-                android:id="@+id/rb_kq_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/kq_low" />
-            <RadioButton
-                android:id="@+id/rb_kq_4"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/kq_fugly" />
-        </RadioGroup>
-
         <TextView
             android:id="@+id/tv_texq_hint"
             android:layout_width="wrap_content"
@@ -360,65 +325,182 @@
             android:text="@string/texq_hint"
             android:textAppearance="?attr/textAppearanceBodySmall" />
 
-        <!-- Kenshi: the graphics preset for a phone (KenshiEngine.presetArgs). -->
-        <LinearLayout
-            android:id="@+id/ll_kenshi_preset"
+      </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- ============================ KENSHI GRAPHICS ============================ -->
+    <!-- Kenshi only (SettingsFragment.bindKenshiTextures): the preset, then the texture level and the 3D resolution
+         (folded), then the Vulkan driver. RimWorld keeps card_texq. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_kenshi_preset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="2dp">
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:padding="16dp">
+
+        <TextView
+            style="@style/AppTheme.CardHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/kp_label"
+            android:layout_marginBottom="6dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/kp_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
+        <RadioGroup
+            android:id="@+id/rg_kenshi_preset"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="8dp">
+            <RadioButton
+                android:id="@+id/rb_kp_0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/kp_minimal" />
+            <RadioButton
+                android:id="@+id/rb_kp_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/kp_medium" />
+            <RadioButton
+                android:id="@+id/rb_kp_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/kp_high" />
+            <RadioButton
+                android:id="@+id/rb_kp_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/kp_ultra" />
+        </RadioGroup>
+      </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_kenshi_tex"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="2dp">
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tv_kq_header"
+            style="@style/AppTheme.CardHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/kq_label"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Folded by default; the header opens it (SettingsFragment.foldable). -->
+        <LinearLayout
+            android:id="@+id/ll_kq_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/kp_label"
-                android:textAppearance="?attr/textAppearanceTitleSmall" />
+                android:text="@string/kq_hint"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+
+            <!-- MeitouClient's own five texture levels (texture-quality 0..4). -->
             <RadioGroup
-                android:id="@+id/rg_kenshi_preset"
+                android:id="@+id/rg_texq_kenshi"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginBottom="8dp">
+                android:layout_marginTop="8dp">
                 <RadioButton
-                    android:id="@+id/rb_kp_0"
+                    android:id="@+id/rb_kq_0"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/kp_minimal" />
+                    android:text="@string/kq_max" />
                 <RadioButton
-                    android:id="@+id/rb_kp_1"
+                    android:id="@+id/rb_kq_1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/kp_medium" />
+                    android:text="@string/kq_high" />
                 <RadioButton
-                    android:id="@+id/rb_kp_2"
+                    android:id="@+id/rb_kq_2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/kp_high" />
+                    android:text="@string/kq_medium" />
                 <RadioButton
-                    android:id="@+id/rb_kp_3"
+                    android:id="@+id/rb_kq_3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/kp_ultra" />
+                    android:text="@string/kq_low" />
+                <RadioButton
+                    android:id="@+id/rb_kq_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/kq_fugly" />
             </RadioGroup>
+        </LinearLayout>
+      </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_kenshi_3d"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="2dp">
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tv_k3_header"
+            style="@style/AppTheme.CardHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/k3_label"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Folded by default; the header opens it (SettingsFragment.foldable). -->
+        <LinearLayout
+            android:id="@+id/ll_k3_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/kp_hint"
+                android:text="@string/k3_hint"
                 android:textAppearance="?attr/textAppearanceBodySmall" />
 
-            <!-- MeitouClient's 3D resolution (render scale), apart from the preset. -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/k3_label"
-                android:textAppearance="?attr/textAppearanceTitleSmall" />
             <RadioGroup
                 android:id="@+id/rg_kenshi_3d"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginBottom="8dp">
+                android:layout_marginTop="8dp">
                 <RadioButton
                     android:id="@+id/rb_k3_0"
                     android:layout_width="wrap_content"
@@ -436,28 +518,53 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </RadioGroup>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/k3_hint"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
+        </LinearLayout>
+      </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_kenshi_driver"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="2dp">
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tv_kd_header"
+            style="@style/AppTheme.CardHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/kd_label"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Folded by default; the header opens it (SettingsFragment.foldable). -->
+        <LinearLayout
+            android:id="@+id/ll_kd_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/kd_label"
-                android:textAppearance="?attr/textAppearanceTitleSmall" />
+                android:text="@string/kd_hint"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:layout_marginBottom="8dp" />
+
             <Button
                 android:id="@+id/btn_kenshi_driver"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/kd_hint"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
         </LinearLayout>
       </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -562,6 +669,12 @@
             android:text="@string/hud_label"
             android:textAppearance="?attr/textAppearanceTitleSmall" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hud_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
         <RadioGroup
             android:id="@+id/rg_hud"
             android:layout_width="match_parent"
@@ -590,12 +703,6 @@
                 android:text="@string/hud_full" />
         </RadioGroup>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/hud_hint"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:layout_marginBottom="12dp" />
 
         <!-- FPS cap: even out the frame-rate swings and free CPU for the simulation. -->
         <TextView
@@ -670,13 +777,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/gamepad_mapper_settings_btn" />
-
-        <!-- Kenshi: the player's own action per gamepad button (GamepadActionsActivity). -->
-        <Button
-            android:id="@+id/btn_gamepad_actions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/gamepad_actions_btn" />
 
         <Switch
             android:id="@+id/sw_swap_sticks"

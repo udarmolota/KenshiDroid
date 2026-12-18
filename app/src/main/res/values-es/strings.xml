@@ -25,7 +25,7 @@
     <string name="driver_recommend">Controlador recomendado (detectar GPU)</string>
     <string name="upload_custom_driver">Subir tu propio controlador</string>
     <string name="drag_pan_label">Mover el mapa arrastrando con el dedo</string>
-    <string name="reverse_landscape_label">Girar la imagen (180°)</string>
+    <string name="reverse_landscape_label">Girar la orientación de la pantalla 180°</string>
     <string name="nav_cloud_saves">Partidas en Steam Cloud</string>
     <string name="cloud_saves_title">Partidas en Steam Cloud</string>
     <string name="cloud_saves_hint">Si también juegas RimWorld en la PC con Steam, tus partidas se sincronizan con Steam Cloud, y aquí puedes traerlas al teléfono.\n\nEl inicio de sesión se confirma desde la app Steam Mobile: debes haber entrado allí al menos una vez y tener activado Steam Guard. Al tocar el botón, Steam envía una solicitud de aprobación a esa app. La contraseña va directo a Steam y nunca se guarda aquí.</string>
@@ -601,12 +601,12 @@ En la nube: %2$s
     <string name="kp_medium">Medio</string>
     <string name="kp_high">Alto</string>
     <string name="kp_ultra">Ultra</string>
-    <string name="kp_hint">Cuánto dibuja el teléfono: la resolución de la imagen 3D, la distancia de dibujado de objetos y ciudades lejanas, el agua y los efectos del clima. Mínimo sirve para la mayoría de teléfonos; si el juego va fluido, prueba Medio o Alto. Ultra: sombras, oclusión ambiental, antialiasing, reflejos en el agua, objetos más lejanos y hierba más densa, para los teléfonos más potentes. Se aplica en el próximo inicio.</string>
+    <string name="kp_hint">Un preajuste cambia varias opciones gráficas a la vez (resolución 3D, distancia de dibujado de objetos y ciudades lejanas, partículas, detalle del agua; Ultra además sombras, oclusión ambiental, antialiasing, reflejos en el agua, densidad de la hierba, filtrado de texturas). Mínimo sirve para la mayoría de teléfonos; si el juego va fluido, prueba Medio o Alto, y Ultra en los teléfonos más potentes. Se aplica en el próximo inicio.</string>
     <string name="kd_label">Controlador Vulkan</string>
-    <string name="kd_system">El del teléfono</string>
+    <string name="kd_system">El del teléfono (sistema)</string>
     <string name="kd_import">Importar un controlador (.zip o .so)…</string>
     <string name="kd_remove">Quitar un controlador importado…</string>
-    <string name="kd_hint">Otro controlador Vulkan en lugar del del teléfono: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so). Se pueden importar varios para compararlos. Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Se aplica en el próximo inicio.</string>
+    <string name="kd_hint">Kenshi necesita Vulkan 1.3 o superior. Si el controlador de tu teléfono es más antiguo, un controlador importado puede subir la versión y quizá el juego arranque, pero puede seguir yendo con pocos FPS. Otro controlador Vulkan en lugar del del teléfono: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so). Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Se aplica en el próximo inicio.</string>
     <string name="kd_imported">Controlador importado: %1$s</string>
     <string name="kd_import_failed">No se pudo importar el controlador: %1$s</string>
     <string name="k3_label">Resolución 3D</string>
@@ -654,4 +654,10 @@ En la nube: %2$s
         <item>velocidad 1x</item>
         <item>velocidad 5x</item>
     </string-array>
+    <string name="nav_gamepad">Control</string>
+    <string name="gamepad_instance_label">Instancia</string>
+    <string name="gamepad_instance_choose">— elige una instancia —</string>
+    <string name="gamepad_no_instance_title">Ninguna instancia elegida</string>
+    <string name="gamepad_no_instance_msg">Primero elige la instancia arriba.</string>
+    <string name="gamepad_buttons_section">Ajustes de botones</string>
 </resources>
