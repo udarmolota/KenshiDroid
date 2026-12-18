@@ -604,6 +604,7 @@ En la nube: %2$s
     <string name="kp_hint">Un preajuste cambia varias opciones gráficas a la vez (resolución 3D, distancia de dibujado de objetos y ciudades lejanas, partículas, detalle del agua; Ultra además sombras, oclusión ambiental, antialiasing, reflejos en el agua, densidad de la hierba, filtrado de texturas). Mínimo sirve para la mayoría de teléfonos; si el juego va fluido, prueba Medio o Alto, y Ultra en los teléfonos más potentes. Se aplica en el próximo inicio.</string>
     <string name="kd_label">Controlador Vulkan</string>
     <string name="kd_system">El del teléfono (sistema)</string>
+    <string name="kd_builtin">Turnip (integrado)</string>
     <string name="kd_import">Importar un controlador (.zip o .so)…</string>
     <string name="kd_remove">Quitar un controlador importado…</string>
     <string name="kd_hint">Kenshi necesita Vulkan 1.3 o superior. Si el controlador de tu teléfono es más antiguo, un controlador importado puede subir la versión y quizá el juego arranque, pero puede seguir yendo con pocos FPS. Otro controlador Vulkan en lugar del del teléfono: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so). Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Se aplica en el próximo inicio.</string>

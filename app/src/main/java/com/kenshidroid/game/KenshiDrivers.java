@@ -48,7 +48,57 @@ public final class KenshiDrivers {
         return new File(context.getFilesDir(), "vk_drivers");
     }
 
-    /** The imported drivers, oldest first. */
+    /**
+     * The Turnip build the app carries (assets/vk_drivers, Mesa 26.3 for Adreno 6xx and 7xx), copied to files/vk_drivers
+     * before a launch (ready). The default on Adreno 7xx (defaultId): an Adreno 750 with its own August 2024 driver fails to
+     * build some of MeitouClient's compute kernels, and runs with this one.
+     */
+    public static final String BUILTIN_ID = "builtin-turnip";
+    private static final String BUILTIN_ASSET = "vk_drivers/libvulkan_freedreno.so";
+
+    /** The built-in Turnip; its library exists only after ready(). */
+    @NonNull
+    public static Driver builtin(@NonNull Context context) {
+        File library = new File(new File(root(context), BUILTIN_ID), "libvulkan_freedreno.so");
+        return new Driver(BUILTIN_ID, context.getString(com.kenshidroid.R.string.kd_builtin), library);
+    }
+
+    /** The driver an instance uses until the player picks one: the built-in Turnip on Adreno 7xx, else the phone's (""). */
+    @NonNull
+    public static String defaultId() {
+        return com.kenshidroid.GpuInfo.query().adrenoSeries == 7 ? BUILTIN_ID : "";
+    }
+
+    /**
+     * Makes the driver's library ready to load: the built-in one is copied out of the APK when missing or when the app was
+     * updated since. Runs on the caller's thread (a 15 MB copy). Imported drivers are ready as they are.
+     */
+    public static void ready(@NonNull Context context, @NonNull Driver driver) throws IOException {
+        if (!BUILTIN_ID.equals(driver.id)) return;
+        File dir = driver.library.getParentFile();
+        File stamp = new File(dir, "stamp.txt");
+        String want;
+        try {
+            want = String.valueOf(context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime);
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            want = "";
+        }
+        if (driver.library.isFile() && stamp.isFile()
+                && want.equals(new String(java.nio.file.Files.readAllBytes(stamp.toPath()), StandardCharsets.UTF_8))) return;
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        File part = new File(dir, driver.library.getName() + ".part");
+        try (InputStream in = context.getAssets().open(BUILTIN_ASSET); OutputStream out = new FileOutputStream(part)) {
+            byte[] buf = new byte[256 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        }
+        if (!part.renameTo(driver.library)) throw new IOException("cannot write " + driver.library);
+        try (OutputStream out = new FileOutputStream(stamp)) {
+            out.write(want.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    /** The imported drivers, oldest first (not the built-in one). */
     @NonNull
     public static List<Driver> list(@NonNull Context context) {
         List<Driver> out = new ArrayList<>();
@@ -56,6 +106,7 @@ public final class KenshiDrivers {
         if (dirs == null) return out;
         java.util.Arrays.sort(dirs, (a, b) -> a.getName().compareTo(b.getName()));
         for (File dir : dirs) {
+            if (dir.getName().equals(BUILTIN_ID)) continue;
             Driver d = read(dir);
             if (d != null) out.add(d);
         }
@@ -66,6 +117,7 @@ public final class KenshiDrivers {
     @Nullable
     public static Driver find(@NonNull Context context, @Nullable String id) {
         if (id == null || id.isEmpty() || id.contains("/") || id.contains("..")) return null;
+        if (id.equals(BUILTIN_ID)) return builtin(context);
         return read(new File(root(context), id));
     }
 

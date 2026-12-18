@@ -538,13 +538,17 @@ public class SettingsFragment extends Fragment {
                 com.kenshidroid.game.KenshiDrivers.find(requireContext(), gi.settings().getKenshiVkDriver());
         button.setText(current != null ? current.name : getString(R.string.kd_system));
         button.setOnClickListener(b -> {
-            List<com.kenshidroid.game.KenshiDrivers.Driver> drivers =
+            // The choices: the phone's, the built-in Turnip, then the imported ones; only imported ones can be removed.
+            List<com.kenshidroid.game.KenshiDrivers.Driver> imported =
                     com.kenshidroid.game.KenshiDrivers.list(requireContext());
+            List<com.kenshidroid.game.KenshiDrivers.Driver> drivers = new java.util.ArrayList<>();
+            drivers.add(com.kenshidroid.game.KenshiDrivers.builtin(requireContext()));
+            drivers.addAll(imported);
             List<String> items = new java.util.ArrayList<>();
             items.add(getString(R.string.kd_system));
             for (com.kenshidroid.game.KenshiDrivers.Driver d : drivers) items.add(d.name);
             items.add(getString(R.string.kd_import));
-            if (!drivers.isEmpty()) items.add(getString(R.string.kd_remove));
+            if (!imported.isEmpty()) items.add(getString(R.string.kd_remove));
             new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                     .setTitle(R.string.kd_label)
                     .setItems(items.toArray(new String[0]), (dlg, which) -> {
@@ -557,7 +561,7 @@ public class SettingsFragment extends Fragment {
                             pickDriver.launch(new String[] { "application/zip", "application/octet-stream", "*/*" });
                             return;
                         } else {
-                            removeDriver(view, gi, drivers);
+                            removeDriver(view, gi, imported);
                             return;
                         }
                         bindKenshiDriver(view, gi);

@@ -16,6 +16,8 @@ obj/
 /natives/build/
 /natives/out/
 *.so
+# The built-in Turnip driver is a prebuilt Mesa library, kept in the repository
+!/app/src/main/assets/vk_drivers/*.so
 *.apk
 *.aab
 

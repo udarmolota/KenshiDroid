@@ -606,6 +606,7 @@ Na nuvem: %2$s
     <string name="kp_hint">Um preset muda várias opções gráficas de uma vez (resolução 3D, distância de desenho de objetos e cidades distantes, partículas, detalhe da água; Ultra também sombras, oclusão ambiente, anti-aliasing, reflexos na água, densidade da grama, filtragem de texturas). Mínima serve para a maioria dos celulares; se o jogo rodar liso, tente Média ou Alta, e Ultra nos celulares mais potentes. Aplica-se no próximo início.</string>
     <string name="kd_label">Driver Vulkan</string>
     <string name="kd_system">O do celular (sistema)</string>
+    <string name="kd_builtin">Turnip (integrado)</string>
     <string name="kd_import">Importar um driver (.zip ou .so)…</string>
     <string name="kd_remove">Remover um driver importado…</string>
     <string name="kd_hint">O Kenshi precisa de Vulkan 1.3 ou mais novo. Se o driver do seu celular for mais antigo, um driver importado pode subir a versão e talvez o jogo inicie, mas ainda pode rodar com FPS baixo. Outro driver Vulkan no lugar do do celular: uma build do Turnip para Adreno, PanVK para Mali (.zip do AdrenoTools ou .so). Se o driver não carregar, o jogo roda no do celular; o relatório de erro diz qual rodou. Aplica-se no próximo início.</string>

@@ -177,7 +177,8 @@ public final class ReportSummary {
         sb.append("Heat     : ").append(kenshiHeat()).append('\n');
         sb.append("At end   : ").append(kenshiAtEnd()).append('\n');
         sb.append("Changed  : ").append(kenshiSettingChanges()).append('\n');
-        sb.append("Driver   : ").append(driver != null ? "imported: " + driver.name + " (" + driver.library.getName() + ")"
+        String origin = driver != null && com.kenshidroid.game.KenshiDrivers.BUILTIN_ID.equals(driver.id) ? "built-in: " : "imported: ";
+        sb.append("Driver   : ").append(driver != null ? origin + driver.name + " (" + driver.library.getName() + ")"
                 : "the phone's own").append('\n');
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
           .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()))

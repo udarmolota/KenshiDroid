@@ -37,6 +37,10 @@ udarmolota and contributors.
     SOFTWARE.
 
 
+The built-in Vulkan driver for Adreno (app/src/main/assets/vk_drivers/libvulkan_freedreno.so) is
+Turnip from Mesa 26.3 (https://mesa3d.org), a prebuilt library shipped unchanged: MIT licence,
+Copyright the Mesa contributors (the same permission notice as above).
+
 MonoMod's native exception helper for Android (natives/monomod) reimplements the helper MonoMod
 ships for glibc (https://github.com/MonoMod/MonoMod, MIT), ported from RimDroid.
 

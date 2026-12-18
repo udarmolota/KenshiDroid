@@ -382,6 +382,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 // needs libvkdriverhook.so from the app's native libraries.
                 com.kenshidroid.game.KenshiDrivers.Driver driver =
                         com.kenshidroid.game.KenshiDrivers.find(this, gi.settings().getKenshiVkDriver());
+                if (driver != null) com.kenshidroid.game.KenshiDrivers.ready(this, driver);
                 if (driver != null) {
                     android.system.Os.setenv("KENSHIDROID_VK_DRIVER", driver.library.getCanonicalPath(), true);
                     android.system.Os.setenv("KENSHIDROID_NATIVE_LIB_DIR", getApplicationInfo().nativeLibraryDir, true);

@@ -239,6 +239,8 @@ public class InstanceSettings {
 
     // --- Kenshi's Vulkan driver: an imported one's id (game.KenshiDrivers), "" for the phone's own ---
     public String getKenshiVkDriver() {
+        // Never chosen: the built-in Turnip on Adreno 7xx, else the phone's (KenshiDrivers.defaultId). "" chosen is the phone's.
+        if (!p.contains(pfx + "kenshi_vk_driver")) return com.kenshidroid.game.KenshiDrivers.defaultId();
         return p.getString(pfx + "kenshi_vk_driver", "");
     }
 

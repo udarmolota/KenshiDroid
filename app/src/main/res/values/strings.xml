@@ -628,6 +628,7 @@ In the cloud: %2$s
     <string name="kp_hint">A preset sets several graphics options at once (3D resolution, draw distance of objects and distant towns, particles, water detail; Ultra also shadows, ambient occlusion, anti-aliasing, water reflections, grass density, texture filtering). Minimal suits most phones; if the game runs smoothly, try Medium or High, and Ultra on the strongest phones. Applies at the next start.</string>
     <string name="kd_label">Vulkan driver</string>
     <string name="kd_system">The phone\'s own (system)</string>
+    <string name="kd_builtin">Turnip (built-in)</string>
     <string name="kd_import">Import a driver (.zip or .so)…</string>
     <string name="kd_remove">Remove an imported driver…</string>
     <string name="kd_hint">Kenshi needs Vulkan 1.3 or newer. If your phone\'s driver is older, an imported driver can raise the version and the game may start, but it may still run at a low frame rate. Another Vulkan driver instead of the phone\'s: a Turnip build for Adreno, PanVK for Mali (AdrenoTools .zip or .so). If the driver does not load, the game runs on the phone\'s own; the bug report says which one ran. Applies at the next start.</string>
