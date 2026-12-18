@@ -369,7 +369,7 @@ Na nuvem: %2$s
     <string name="vk_compat_off">Desligada</string>
     <string name="vk_compat_hint">Ligue se a imagem congela no logotipo ou no menu enquanto o jogo continua rodando. A imagem é a mesma; o Unity monta cada quadro de outro jeito. Vale a partir do próximo início.</string>
     <string name="release_notes_title">Novidades da v%1$s</string>
-    <string name="release_notes_body"><b>– Controle</b>\nUm layout para o Kenshi no estilo do Steam Deck: os gatilhos clicam, A abre o mapa (segurar: Shift), B é Ctrl e com Y/X inclina a câmera, o direcional define a velocidade. Menu → Controle: dê a qualquer botão sua própria ação, por instância.\n\n<b>– Botão de salvar</b>\nF5 na tela salva direto no seu save atual, sem janela. Ele fica visível quando um controle esconde os outros botões.\n\n<b>– Interface</b>\nO estilo de interface Meitou é mantido entre as inicializações; Faithful é o padrão.\n\n<b>– Ajustes</b>\nOs gráficos do Kenshi em cartões próprios: preset (agora com Ultra), qualidade das texturas, resolução 3D, driver Vulkan.\n\n<b>– Problema conhecido</b>\nSe o ^ acima dos atributos de um personagem não os abrir, mantenha a escala da interface em 140 % ou menos.\n\n<b>– Também</b>\nOs relatórios de erro agora mostram o aquecimento do celular, a memória, onde você estava e os ajustes que mudou.\n\nRoda no MeitouClient v0.28.1.</string>
+    <string name="release_notes_body"><b>– Controle</b>\nUm layout para o Kenshi: os gatilhos clicam, A abre o mapa (segurar: Shift), B é Ctrl e com Y/X inclina a câmera, o direcional define a velocidade. Menu → Controle: dê a qualquer botão sua própria ação, por instância.\n\n<b>– Botão de salvar</b>\nF5 na tela salva direto no seu save atual, sem janela. Ele fica visível quando um controle esconde os outros botões.\n\n<b>– Interface</b>\nO estilo de interface Meitou é mantido entre as inicializações; Faithful (Original) é o padrão.\n\n<b>– Ajustes</b>\nOs gráficos do Kenshi em cartões próprios: preset (agora com Ultra), qualidade das texturas, resolução 3D, driver Vulkan.\n\n<b>– Problema conhecido</b>\nSe o ^ acima dos atributos de um personagem não os abrir, mantenha a escala da interface em 140 % ou menos.\n\n<b>– Também</b>\nUma janela quando sai uma nova versão e um aviso nas cópias reempacotadas por outras pessoas.\n\nRoda no MeitouClient v0.28.1.</string>
     <string name="nav_mods">Mods</string>
     <string name="mods_active">Ativos (%1$d) — na ordem de carregamento</string>
     <string name="mods_inactive">Inativos (%1$d)</string>
@@ -662,4 +662,10 @@ Na nuvem: %2$s
     <string name="gamepad_no_instance_title">Nenhuma instância escolhida</string>
     <string name="gamepad_no_instance_msg">Escolha primeiro a instância no topo.</string>
     <string name="gamepad_buttons_section">Ajustes dos botões</string>
+    <string name="update_new_title">Saiu o KenshiDroid %1$s</string>
+    <string name="update_new_message">Você tem a %1$s. A nova versão está no GitHub.</string>
+    <string name="update_open_github">Abrir GitHub</string>
+    <string name="update_later">Depois</string>
+    <string name="not_original_warning">Esta não é a versão original do KenshiDroid.</string>
+    <string name="not_original_link">A original está aqui: %1$s</string>
 </resources>

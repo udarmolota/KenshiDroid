@@ -475,6 +475,7 @@ public class LauncherActivity extends AppCompatActivity {
      */
     private void maybeDailyUpdateCheck() {
         refreshUpdateBadge();   // reflect whatever we already know, every start
+        maybeShowUpdateDialog();
         LauncherPreferences lp = LauncherPreferences.getSingleton();
         if (lp == null) return;
         String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
@@ -486,8 +487,29 @@ public class LauncherActivity extends AppCompatActivity {
             if (res[0] == null) return;                     // offline/failed — try again tomorrow
             LauncherPreferences p = LauncherPreferences.getSingleton();
             if (p != null) p.setLatestSeenTag(res[0]);
-            ui.post(this::refreshUpdateBadge);
+            ui.post(() -> {
+                refreshUpdateBadge();
+                maybeShowUpdateDialog();
+            });
         }, "rd-daily-update-check").start();
+    }
+
+    /**
+     * Once per release: when the daily check has found a release newer than the installed one, a window says so and
+     * offers GitHub. Remembered by its tag, so the next window comes with the next release; the badge stays as it is.
+     */
+    private void maybeShowUpdateDialog() {
+        LauncherPreferences lp = LauncherPreferences.getSingleton();
+        if (lp == null || isFinishing() || isDestroyed() || !updateAvailable()) return;
+        String tag = lp.getLatestSeenTag();
+        if (tag.equals(lp.getUpdateDialogTag())) return;
+        lp.setUpdateDialogTag(tag);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.update_new_title, tag.replaceFirst("^[vV]", "")))
+                .setMessage(getString(R.string.update_new_message, installedVersion()))
+                .setPositiveButton(R.string.update_open_github, (d, w) -> openUrl(getString(R.string.url_github_releases)))
+                .setNegativeButton(R.string.update_later, null)
+                .show();
     }
 
     private void showUpdateDialog(String installed, String latest, String err) {

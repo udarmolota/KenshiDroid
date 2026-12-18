@@ -68,6 +68,16 @@ public class LauncherFragment extends Fragment {
             registerForActivityResult(new ActivityResultContracts.OpenDocument(),
                     uri -> { if (uri != null) onZipSelected(uri); });
 
+    /** A copy not signed with the release key: says so in red at the top, with a link to the original. */
+    private void showRepackWarning(View view) {
+        if (!com.kenshidroid.ReportSummary.isRepacked(requireContext())) return;
+        TextView warning = view.findViewById(R.id.tv_not_original);
+        String url = getString(R.string.url_github_repo);
+        warning.setText(getString(R.string.not_original_warning) + "\n" + getString(R.string.not_original_link, url));
+        warning.setVisibility(View.VISIBLE);
+        warning.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_launcher, container, false);
@@ -77,6 +87,7 @@ public class LauncherFragment extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        showRepackWarning(view);
         rvInstances        = view.findViewById(R.id.rv_instances);
         observeInstallProgress(view);
         emptyCard          = view.findViewById(R.id.launcher_empty_card);

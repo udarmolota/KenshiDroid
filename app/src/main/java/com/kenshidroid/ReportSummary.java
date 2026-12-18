@@ -566,6 +566,16 @@ public final class ReportSummary {
         }
     }
 
+    /**
+     * True when the installed APK is not signed with the release key: a copy repacked by someone else. Debug builds
+     * (the developer's own test builds, debug-signed) never count.
+     */
+    public static boolean isRepacked(Context ctx) {
+        if (com.kenshidroid.BuildConfig.DEBUG) return false;
+        String s = signature(ctx);
+        return !"release key".equals(s) && !"unknown".equals(s);
+    }
+
     /** "release key", "debug key" (Android Studio), or "other key (first 8 hex)": a repacked copy. */
     private static String signature(Context ctx) {
         try {
