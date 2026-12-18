@@ -304,7 +304,7 @@ public final class ReportSummary {
             lowestFree = Math.min(lowestFree, Double.parseDouble(m.group(7)));
             total = Double.parseDouble(m.group(8));
         }
-        if (last == null) return "no measure (under 30 s of play, or a build before 0.1.3)";
+        if (last == null) return "no measure (under 30 s of play, or a build before 0.1.2)";
         String heat = "none".equals(worst) ? "none during the run" : "last " + last + ", worst " + worst + " at " + worstAt + " min";
         return heat
                 + (battery != null ? ", battery up to " + battery : "")
@@ -325,7 +325,7 @@ public final class ReportSummary {
             last.addLast(m.group(1) + " " + m.group(2).trim());
             if (last.size() > 8) last.removeFirst();
         }
-        if (n == 0) return "none in the latest run (or a build before 0.1.3)";
+        if (n == 0) return "none in the latest run (or a build before 0.1.2)";
         StringBuilder sb = new StringBuilder().append(n).append(n == 1 ? " change" : " changes")
                 .append(n > last.size() ? ", the last " + last.size() : "").append(':');
         for (String line : last) sb.append("\n           ").append(line);
@@ -349,7 +349,7 @@ public final class ReportSummary {
         while (m.find()) fps = m.group(1);
         m = Pattern.compile("place {5}([^\\n]+)").matcher(text);
         while (m.find()) place = m.group(1).trim();
-        if (state == null && fps == null && place == null) return "unknown (a build before 0.1.3, or under 30 s of play)";
+        if (state == null && fps == null && place == null) return "unknown (a build before 0.1.2, or under 30 s of play)";
         StringBuilder sb = new StringBuilder();
         if (minutes != null) sb.append("after ").append(minutes).append(" min");
         if (fps != null) sb.append(sb.length() > 0 ? ", " : "").append(fps).append(" fps");

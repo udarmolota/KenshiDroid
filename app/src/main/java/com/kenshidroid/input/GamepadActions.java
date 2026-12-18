@@ -12,7 +12,7 @@ import java.util.Map;
  * Y/X); a button with one does that single action, held while the button is.
  *
  * Kept per instance: SharedPreferences, one key per instance and button ("instance:SLOT") holding a {@link Binding}
- * name. A key without an instance is from 0.1.3's first builds, when the actions were shared: read as a fallback.
+ * name. A key without an instance is from 0.1.2's first builds, when the actions were shared: read as a fallback.
  */
 public final class GamepadActions {
 
