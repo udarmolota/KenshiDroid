@@ -393,7 +393,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
                         new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
                 args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
-                        gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale());
+                        gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap());
                 // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
                 // crash's backtrace stays for the report after the logcat buffer has moved on.
                 com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
@@ -425,7 +425,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * so far, and the preset runs), then the instance's texture level (Settings: Texture quality, MeitouClient's
      * 0..4), unless the options already choose one. Last, so it wins over the preset's own.
      */
-    private static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d) {
+    private static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d, int fpsCap) {
         List<String> args = new java.util.ArrayList<>();
         File file = new File(game, "args.txt");
         if (!file.isFile()) args.addAll(com.kenshidroid.game.KenshiEngine.presetArgs(preset));
@@ -445,6 +445,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (scale3d > 0 && !(file.isFile() && args.contains("--render-scale"))) {
             args.add("--render-scale");
             args.add(String.valueOf(scale3d / 100f));
+        }
+
+        // The instance's frame-rate cap (Settings: Frame rate), for this run only: MeitouClient keeps its own limit
+        // (meitou.user.json, 150 by default) and ignores the refresh rate GLFW reports, which caps RimWorld. No cap
+        // leaves MeitouClient's; with its vsync on it applies none. Options of args.txt that already set one keep theirs.
+        if (fpsCap > 0 && !args.contains("--fps-limit")) {
+            args.add("--fps-limit");
+            args.add(String.valueOf(fpsCap));
         }
 
         boolean chosen = false;
