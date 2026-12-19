@@ -394,7 +394,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
                         new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
                 args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
-                        gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap());
+                        gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
+                        gi.settings().getKenshiPerformanceDiagnostics());
+                PerformanceReport.begin(getFilesDir(), gi.getName(), java.util.Arrays.asList(args).contains("--log-spikes"));
                 // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
                 // crash's backtrace stays for the report after the logcat buffer has moved on.
                 com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
@@ -426,7 +428,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * so far, and the preset runs), then the instance's texture level (Settings: Texture quality, MeitouClient's
      * 0..4), unless the options already choose one. Last, so it wins over the preset's own.
      */
-    private static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d, int fpsCap) {
+    static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d, int fpsCap, boolean diagnostics) {
         List<String> args = new java.util.ArrayList<>();
         File file = new File(game, "args.txt");
         if (!file.isFile()) args.addAll(com.kenshidroid.game.KenshiEngine.presetArgs(preset));
@@ -456,6 +458,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             args.add(String.valueOf(fpsCap));
         }
 
+        if (diagnostics && !args.contains("--log-spikes")) args.add("--log-spikes");
         boolean chosen = false;
         for (String a : args) chosen |= a.endsWith("texture-quality");
         if (!chosen) {

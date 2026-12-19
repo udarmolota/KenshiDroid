@@ -81,12 +81,22 @@ public final class LogExporter {
             byte[] buf = new byte[65536];
             // report.txt first: the one-page summary with the diagnosis (ReportSummary).
             if (ctx != null) {
-                byte[] report = ReportSummary.build(ctx, gi).getBytes(StandardCharsets.UTF_8);
+                PerformanceReport profile = com.kenshidroid.game.KenshiEngine.isKenshi(gi)
+                        ? PerformanceReport.read(ctx.getFilesDir(), gi.getName()) : null;
+                byte[] report = ReportSummary.build(ctx, gi, profile).getBytes(StandardCharsets.UTF_8);
                 zos.putNextEntry(new ZipEntry("report.txt"));
                 zos.write(report);
                 zos.closeEntry();
                 r.bytes += report.length;
                 r.items.add("report.txt");
+                if (profile != null) {
+                    byte[] details = profile.details().getBytes(StandardCharsets.UTF_8);
+                    zos.putNextEntry(new ZipEntry("performance.txt"));
+                    zos.write(details);
+                    zos.closeEntry();
+                    r.bytes += details.length;
+                    r.items.add("performance.txt");
+                }
             }
             for (File f : candidates) {
                 if (f == null || !f.isFile()) continue;

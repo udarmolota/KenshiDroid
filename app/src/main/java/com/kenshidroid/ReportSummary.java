@@ -70,7 +70,7 @@ public final class ReportSummary {
     };
 
     /** The whole report.txt. Never throws: a part that fails says so and the rest goes on. */
-    public static String build(Context ctx, GameInstance gi) {
+    static String build(Context ctx, GameInstance gi, PerformanceReport profile) {
         StringBuilder sb = new StringBuilder(2048);
         sb.append("=== KenshiDroid Bug Report ===\n");
         File gamePath = gi != null ? new File(gi.getGamePath()) : null;
@@ -88,6 +88,7 @@ public final class ReportSummary {
         if (gi != null) {
             try { sb.append(instanceLines(gi, gamePath)); }
             catch (Throwable t) { sb.append("Instance : ").append(gi.getName()).append(" (settings unreadable: ").append(t).append(")\n"); }
+            if (profile != null) sb.append("Profile  : ").append(profile.summary()).append(" (performance.txt)\n");
         } else {
             sb.append("Instance : (none)\n");
         }

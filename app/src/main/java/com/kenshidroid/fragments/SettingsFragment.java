@@ -478,8 +478,11 @@ public class SettingsFragment extends Fragment {
         com.kenshidroid.InstanceSettings inst = gi.settings();
         view.findViewById(R.id.card_texq).setVisibility(View.GONE);
         for (int id : new int[] { R.id.card_kenshi_preset, R.id.card_kenshi_tex, R.id.card_kenshi_3d,
-                R.id.card_kenshi_driver })
+                R.id.card_kenshi_driver, R.id.card_kenshi_performance })
             view.findViewById(id).setVisibility(View.VISIBLE);
+        Switch performance = view.findViewById(R.id.sw_kenshi_performance);
+        performance.setChecked(inst.getKenshiPerformanceDiagnostics());
+        performance.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiPerformanceDiagnostics(enabled));
         foldable(view.findViewById(R.id.tv_kq_header), view.findViewById(R.id.ll_kq_body), R.string.kq_label);
         foldable(view.findViewById(R.id.tv_k3_header), view.findViewById(R.id.ll_k3_body), R.string.k3_label);
         foldable(view.findViewById(R.id.tv_kd_header), view.findViewById(R.id.ll_kd_body), R.string.kd_label);

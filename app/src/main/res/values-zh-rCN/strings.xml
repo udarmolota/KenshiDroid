@@ -373,7 +373,7 @@
     <string name="vk_compat_off">关闭</string>
     <string name="vk_compat_hint">如果画面在标志或菜单处卡住而游戏仍在运行，请开启。画面相同，只是 Unity 构建每一帧的方式不同。下次启动生效。</string>
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>– 手柄</b>\nKenshi 专用按键布局：扳机键点击，A 打开地图（按住：Shift），B 是 Ctrl，配合 Y/X 调整镜头俯仰，十字键设置速度。菜单 → 手柄：为任意按键设置自己的动作，每个实例单独设置。\n\n<b>– 保存按钮</b>\n屏幕上的 F5 直接保存到当前存档，不弹窗口。手柄隐藏其他按钮时它仍然显示。\n\n<b>– 界面</b>\nMeitou 界面风格在每次启动之间保留；默认为原版（Faithful）。\n\n<b>– 设置</b>\nKenshi 的图形设置分为独立卡片：预设（新增超高）、纹理质量、3D 分辨率、Vulkan 驱动。\n\n<b>– 已知问题</b>\n如果角色属性上方的 ^ 无法展开属性，请把界面缩放保持在 140% 或以下。\n\n<b>– 其他</b>\n新版本发布时会弹出提示窗口；被他人重新打包的副本会显示警告。\n\n基于 MeitouClient v0.28.1。</string>
+    <string name="release_notes_body"><b>性能诊断</b>\n在设置中开启后，请游玩 3–5 分钟，退出后在再次启动游戏前生成错误报告。诊断期间帧率可能会下降。\n\n<b>图形</b>\n帧率限制现已在 Kenshi 中生效。内置适用于 Adreno 6xx 和 7xx 的 Turnip 驱动，7xx 默认使用该驱动。如果驱动无法编译草地或植被着色器，游戏可改用 CPU 完成相关计算。</string>
     <string name="nav_mods">模组</string>
     <string name="mods_active">已启用（%1$d）— 按加载顺序</string>
     <string name="mods_inactive">未启用（%1$d）</string>
@@ -609,11 +609,13 @@
     <string name="kp_ultra">超高</string>
     <string name="kp_hint">预设会同时设置多项图形选项（3D 分辨率、物体和远处城镇的绘制距离、粒子、水面细节；“超高”还包括阴影、环境光遮蔽、抗锯齿、水面反射、草的密度、纹理过滤）。“最低”适合大多数手机；如果游戏运行流畅，可尝试“中”或“高”，最强的手机可用“超高”。下次启动时生效。</string>
     <string name="kd_label">Vulkan 驱动</string>
+    <string name="kenshi_performance">性能诊断</string>
+    <string name="kenshi_performance_hint">下次启动游戏时开始记录耗时较长的帧和模拟耗时，可能会降低帧率。请游玩 3–5 分钟，退出后在再次启动游戏前生成错误报告。</string>
     <string name="kd_system">手机自带（系统）</string>
     <string name="kd_builtin">Turnip（内置）</string>
     <string name="kd_import">导入驱动（.zip 或 .so）…</string>
     <string name="kd_remove">删除已导入的驱动…</string>
-    <string name="kd_hint">Kenshi 需要 Vulkan 1.3 或更高版本。如果手机的驱动版本更低，导入的驱动可以提升版本，游戏也许能启动，但帧率可能仍然很低。用其他 Vulkan 驱动代替手机自带的：Adreno 用 Turnip，Mali 用 PanVK（AdrenoTools .zip 或 .so）。如果驱动无法加载，游戏会使用手机自带的驱动；错误报告会显示实际使用的是哪个。下次启动时生效。</string>
+    <string name="kd_hint">Kenshi 需要 Vulkan 1.3 或更高版本，但较旧的手机自带驱动即使是 1.3 也可能出错。内置的 Turnip（Adreno 6xx 和 7xx）是 Adreno 7xx 的默认驱动：如果游戏在加载世界时退回启动器，请试试它。也可以导入其他驱动：Adreno 用 Turnip，Mali 用 PanVK（AdrenoTools .zip 或 .so）；它能提升旧驱动的 Vulkan 版本，但帧率可能仍然很低。如果驱动无法加载，游戏会使用手机自带的驱动；错误报告会显示实际使用的是哪个。下次启动时生效。</string>
     <string name="kd_imported">驱动已导入：%1$s</string>
     <string name="kd_import_failed">无法导入驱动：%1$s</string>
     <string name="k3_label">3D 分辨率</string>

@@ -367,7 +367,7 @@ En la nube: %2$s
     <string name="vk_compat_off">Desactivada</string>
     <string name="vk_compat_hint">Actívala si la imagen se congela en el logotipo o en el menú mientras el juego sigue funcionando. La imagen es la misma; Unity construye cada fotograma de otra forma. Se aplica en el próximo inicio.</string>
     <string name="release_notes_title">Novedades de la v%1$s</string>
-    <string name="release_notes_body"><b>– Control</b>\nUna distribución para Kenshi: los gatillos hacen clic, A abre el mapa (mantener: Shift), B es Ctrl y con Y/X inclina la cámara, la cruceta fija la velocidad. Menú → Control: da a cualquier botón tu propia acción, por instancia.\n\n<b>– Botón de guardado</b>\nF5 en pantalla guarda directamente en tu partida actual, sin ventana. Se queda visible cuando un control oculta los demás botones.\n\n<b>– Interfaz</b>\nEl estilo de interfaz de Meitou se conserva entre inicios; Original (Faithful) es el predeterminado.\n\n<b>– Ajustes</b>\nLos gráficos de Kenshi en sus propias tarjetas: preajuste (ahora con Ultra), calidad de texturas, resolución 3D, controlador Vulkan.\n\n<b>– Problema conocido</b>\nSi la ^ sobre las estadísticas de un personaje no las abre, mantén la escala de la interfaz en 140 % o menos.\n\n<b>– Además</b>\nUna ventana cuando sale una nueva versión y un aviso en las copias reempaquetadas por otros.\n\nFunciona con MeitouClient v0.28.1.</string>
+    <string name="release_notes_body"><b>Diagnóstico de rendimiento</b>\nActívalo en los ajustes, juega de 3 a 5 minutos y crea un informe de errores antes de volver a iniciar el juego. Pueden bajar los FPS durante la prueba.\n\n<b>Gráficos</b>\nEl límite de FPS ya funciona en Kenshi. Se incluye Turnip para Adreno 6xx y 7xx, con uso predeterminado en 7xx. Si el controlador no puede compilar los sombreadores de hierba o follaje, el juego puede usar la CPU para esos cálculos.</string>
     <string name="nav_mods">Mods</string>
     <string name="mods_active">Activos (%1$d) — en orden de carga</string>
     <string name="mods_inactive">Inactivos (%1$d)</string>
@@ -603,11 +603,13 @@ En la nube: %2$s
     <string name="kp_ultra">Ultra</string>
     <string name="kp_hint">Un preajuste cambia varias opciones gráficas a la vez (resolución 3D, distancia de dibujado de objetos y ciudades lejanas, partículas, detalle del agua; Ultra además sombras, oclusión ambiental, antialiasing, reflejos en el agua, densidad de la hierba, filtrado de texturas). Mínimo sirve para la mayoría de teléfonos; si el juego va fluido, prueba Medio o Alto, y Ultra en los teléfonos más potentes. Se aplica en el próximo inicio.</string>
     <string name="kd_label">Controlador Vulkan</string>
+    <string name="kenshi_performance">Diagnóstico de rendimiento</string>
+    <string name="kenshi_performance_hint">A partir del próximo inicio se registrarán los fotogramas lentos y los tiempos de simulación. Pueden bajar los FPS. Juega de 3 a 5 minutos y crea un informe de errores antes de volver a iniciar el juego.</string>
     <string name="kd_system">El del teléfono (sistema)</string>
     <string name="kd_builtin">Turnip (integrado)</string>
     <string name="kd_import">Importar un controlador (.zip o .so)…</string>
     <string name="kd_remove">Quitar un controlador importado…</string>
-    <string name="kd_hint">Kenshi necesita Vulkan 1.3 o superior. Si el controlador de tu teléfono es más antiguo, un controlador importado puede subir la versión y quizá el juego arranque, pero puede seguir yendo con pocos FPS. Otro controlador Vulkan en lugar del del teléfono: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so). Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Se aplica en el próximo inicio.</string>
+    <string name="kd_hint">Kenshi necesita Vulkan 1.3 o superior, pero un controlador del teléfono antiguo puede fallar incluso con 1.3. El Turnip integrado (Adreno 6xx y 7xx) es el predeterminado en Adreno 7xx: si el juego vuelve al lanzador mientras carga el mundo, pruébalo. También puedes importar otro controlador: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so); puede subir la versión de Vulkan de un controlador antiguo, pero los FPS pueden seguir bajos. Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Se aplica en el próximo inicio.</string>
     <string name="kd_imported">Controlador importado: %1$s</string>
     <string name="kd_import_failed">No se pudo importar el controlador: %1$s</string>
     <string name="k3_label">Resolución 3D</string>
