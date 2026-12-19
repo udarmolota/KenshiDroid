@@ -21,8 +21,8 @@
       "KEY_DOWN",
       "KEY_LEFT"
     ],
-    "centerXRelative": 0.09280303,
-    "centerYRelative": 0.7875,
+    "centerXRelative": 0.12661782,
+    "centerYRelative": 0.7206165,
     "fullScreen": false,
     "iconNoTint": false,
     "isToggle": false,
@@ -127,10 +127,10 @@
     "bindings": [
       "KEY_Q"
     ],
-    "centerXRelative": 0.07954545,
-    "centerYRelative": 0.5541667,
+    "centerXRelative": 0.07331118,
+    "centerYRelative": 0.541146,
     "fullScreen": false,
-    "icon": "pack_rimdroid_default_rotate_left.png",
+    "icon": "pack_rimdroid_default_camera_left.png",
     "iconNoTint": false,
     "isToggle": false,
     "noOutline": false,
@@ -145,10 +145,10 @@
     "bindings": [
       "KEY_E"
     ],
-    "centerXRelative": 0.17234848,
-    "centerYRelative": 0.5541667,
+    "centerXRelative": 0.17277592,
+    "centerYRelative": 0.5393935,
     "fullScreen": false,
-    "icon": "pack_rimdroid_default_rotate_right.png",
+    "icon": "pack_rimdroid_default_camera_right.png",
     "iconNoTint": false,
     "isToggle": false,
     "noOutline": false,
@@ -220,6 +220,7 @@
     "centerXRelative": 0.053030305,
     "centerYRelative": 0.40833333,
     "fullScreen": false,
+    "icon": "pack_rimdroid_default_middle_click.png",
     "iconNoTint": false,
     "isToggle": false,
     "noOutline": false,
@@ -329,6 +330,24 @@
     "sensitivity": 2.0,
     "shape": "CIRCLE",
     "text": "F5",
+    "type": "BUTTON"
+  },
+  {
+    "alpha": 28,
+    "bindings": [
+      "KEY_COMMA"
+    ],
+    "centerXRelative": 0.043011505,
+    "centerYRelative": 0.89084196,
+    "fullScreen": false,
+    "icon": "pack_rimdroid_default_rotate_left.png",
+    "iconNoTint": false,
+    "isToggle": false,
+    "noOutline": false,
+    "scale": 0.5,
+    "sensitivity": 2.0,
+    "shape": "CIRCLE",
+    "text": "R",
     "type": "BUTTON"
   }
 ]
