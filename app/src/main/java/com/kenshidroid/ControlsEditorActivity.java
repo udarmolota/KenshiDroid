@@ -207,6 +207,9 @@ public class ControlsEditorActivity extends Activity implements InputControlsVie
         if (el instanceof ButtonElement) {
             ButtonElement b = (ButtonElement) el;
             addBindingSpinner("Action", b.getBinding(), binding -> {
+                // The spinner reports its first selection when the panel is built (and the panel is rebuilt after an
+                // icon is chosen): the same action is no change, and followPack would put the pack's icon back.
+                if (binding == b.getBinding()) return;
                 b.setBinding(binding);
                 com.kenshidroid.input.IconPacks.followPack(this, controls, b);   // the pack's icon for the new action
             });
