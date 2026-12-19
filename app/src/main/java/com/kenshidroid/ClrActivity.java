@@ -385,10 +385,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 if (driver != null) com.kenshidroid.game.KenshiDrivers.ready(this, driver);
                 if (driver != null) {
                     android.system.Os.setenv("KENSHIDROID_VK_DRIVER", driver.library.getCanonicalPath(), true);
-                    android.system.Os.setenv("KENSHIDROID_NATIVE_LIB_DIR", getApplicationInfo().nativeLibraryDir, true);
                 } else {
                     android.system.Os.unsetenv("KENSHIDROID_VK_DRIVER");
                 }
+                // Always: MeitouClient loads libvulkan.so and libglfw.so from here by their full paths
+                // (NativeLibraryPaths.cs). By a bare name, Android 13 handed it the system's libvulkan.so, so the
+                // wrapper, an imported driver and the FPS counter were all left out (AYN Thor, 2026-12-19).
+                android.system.Os.setenv("KENSHIDROID_NATIVE_LIB_DIR", getApplicationInfo().nativeLibraryDir, true);
                 // libvulkan.so's disk cache of textures it re-encodes for GPUs without BC (Mali): shared by every
                 // instance, as its files are named by their content. Unused on a GPU that reads BC.
                 android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
