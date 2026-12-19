@@ -12,9 +12,11 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #define TAG "RimDroid/glfw"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -71,37 +73,107 @@ typedef struct {
 
 typedef struct { int dummy; void* user; } Monitor;
 
-static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
-// glfwSetCursorPos -> Java (see there). Its own lock, so a call from inside an input callback can't
-// meet the event queue's.
-static pthread_mutex_t g_warp_lock = PTHREAD_MUTEX_INITIALIZER;
-static double g_warpX, g_warpY;
-static int g_warpPending;
-static pthread_cond_t g_surface_cond = PTHREAD_COND_INITIALIZER;
-static ANativeWindow* g_native;          // the SurfaceView's surface, set from Java
-// The Android surface goes away in the background and the engine's VkSurfaceKHR dies with it. The
-// engine recovers by itself: on VK_ERROR_SURFACE_LOST it asks for a new surface once the window has a
-// size again. libvulkan.so tells it so through these two (vulkan_wrapper.c).
-static int g_surfaceGen;                 // counts lost surfaces
-static int g_vkSurfaceGen;               // g_surfaceGen when the engine's VkSurfaceKHR was made
-static Window* g_window;                 // the one window
-static Monitor g_monitor;
-static Monitor* g_monitors[1] = { &g_monitor };
-// The display as the game sees it: set from Java (glfwDisplayMode) before the game starts. RimWorld
-// caps its frame rate at this refresh rate (Root.CheckGlobalInit: targetFrameRate =
-// Screen.currentResolution.refreshRate), so it must be the real one, not a guess.
-static GLFWvidmode g_mode = { 1920, 1080, 8, 8, 8, 60 };
-static GLFWerrorfun g_errorCb;
-static PFN_getproc g_vkGetInstanceProcAddr;
-static double g_timeBase;
-static char g_clipboard[4096];
-
 // ---- event queue (Java → game thread)
 enum { EV_TOUCH = 1, EV_KEY = 2, EV_CHAR = 3, EV_SCROLL = 4, EV_RESIZE = 5, EV_CLOSE = 6, EV_FOCUS = 7, EV_BUTTON = 8 };
 typedef struct { int type, a, b, c; double x, y; } Event;
 #define QSIZE 1024
-static Event g_queue[QSIZE];
-static int g_qhead, g_qtail;
+typedef int (*PFN_rd_is_placing)(void);
+
+// The state Java and the game share. Java loads this library (System.loadLibrary) and hands it the surface; the game
+// loads it again through Silk.NET, under libglfw.so.3 (a link to the same file). The linker should give both the same
+// copy, but on an AYN Thor (Android 13) the game got a second one that never saw the surface: it waited 10 s and failed
+// to make its Vulkan surface (2026-12-18). So the first copy in the process publishes its state (shared_attach) and any
+// later copy works on that one: the names below are that state's fields.
+#define SHARED_MAGIC 0x4b44474cu   // "KDGL"
+typedef struct {
+    unsigned magic;
+    pthread_mutex_t lock;
+    // glfwSetCursorPos -> Java (see there). Its own lock, so a call from inside an input callback can't
+    // meet the event queue's.
+    pthread_mutex_t warpLock;
+    double warpX, warpY;
+    int warpPending;
+    pthread_cond_t surfaceCond;
+    ANativeWindow* native;               // the SurfaceView's surface, set from Java
+    // The Android surface goes away in the background and the engine's VkSurfaceKHR dies with it. The
+    // engine recovers by itself: on VK_ERROR_SURFACE_LOST it asks for a new surface once the window has a
+    // size again. libvulkan.so tells it so through these two (vulkan_wrapper.c).
+    int surfaceGen;                      // counts lost surfaces
+    int vkSurfaceGen;                    // surfaceGen when the engine's VkSurfaceKHR was made
+    Window* window;                      // the one window
+    // The display as the game sees it: set from Java (glfwDisplayMode) before the game starts. RimWorld
+    // caps its frame rate at this refresh rate (Root.CheckGlobalInit: targetFrameRate =
+    // Screen.currentResolution.refreshRate), so it must be the real one, not a guess.
+    GLFWvidmode mode;
+    GLFWerrorfun errorCb;
+    PFN_getproc vkGetInstanceProcAddr;
+    double timeBase;
+    char clipboard[4096];
+    Event queue[QSIZE];
+    int qhead, qtail;
+    _Atomic PFN_rd_is_placing isPlacingCb;
+    _Atomic int placing;
+    _Atomic unsigned long long frames;   // presented frames, for the FPS overlay
+} Shared;
+
+static Shared s_own = {
+    .magic = SHARED_MAGIC,
+    .lock = PTHREAD_MUTEX_INITIALIZER,
+    .warpLock = PTHREAD_MUTEX_INITIALIZER,
+    .surfaceCond = PTHREAD_COND_INITIALIZER,
+    .mode = { 1920, 1080, 8, 8, 8, 60 },
+};
+static Shared* S = &s_own;
+
+#define g_lock (S->lock)
+#define g_warp_lock (S->warpLock)
+#define g_warpX (S->warpX)
+#define g_warpY (S->warpY)
+#define g_warpPending (S->warpPending)
+#define g_surface_cond (S->surfaceCond)
+#define g_native (S->native)
+#define g_surfaceGen (S->surfaceGen)
+#define g_vkSurfaceGen (S->vkSurfaceGen)
+#define g_window (S->window)
+#define g_mode (S->mode)
+#define g_errorCb (S->errorCb)
+#define g_vkGetInstanceProcAddr (S->vkGetInstanceProcAddr)
+#define g_timeBase (S->timeBase)
+#define g_clipboard (S->clipboard)
+#define g_queue (S->queue)
+#define g_qhead (S->qhead)
+#define g_qtail (S->qtail)
+#define g_is_placing_cb (S->isPlacingCb)
+#define g_placing (S->placing)
+#define g_frames (S->frames)
+
+// Monitors are only handles; each copy keeps its own.
+static Monitor g_monitor;
+static Monitor* g_monitors[1] = { &g_monitor };
+
+// The variable naming the first copy's state: this process's id and the state's address. A copy loaded later in the
+// same process takes that state; the id keeps a value inherited from another process from being followed.
+#define SHARED_ENV "KENSHIDROID_GLFW_STATE"
+
+__attribute__((constructor)) static void shared_attach(void) {
+    const char* v = getenv(SHARED_ENV);
+    if (v && *v) {
+        char* end = NULL;
+        long pid = strtol(v, &end, 10);
+        if (end && *end == ':' && pid == (long)getpid()) {
+            Shared* first = (Shared*)(uintptr_t)strtoull(end + 1, NULL, 16);
+            if (first && first != &s_own && first->magic == SHARED_MAGIC) {
+                S = first;
+                LOGW("a second copy of libglfw.so (state %p): it uses the first copy's state %p", (void*)&s_own, (void*)first);
+                return;
+            }
+        }
+    }
+    char value[64];
+    snprintf(value, sizeof(value), "%ld:%llx", (long)getpid(), (unsigned long long)(uintptr_t)&s_own);
+    setenv(SHARED_ENV, value, 1);
+    LOGI("libglfw.so state %p (first copy in process %ld)", (void*)&s_own, (long)getpid());
+}
 
 static void push(Event e) {
     pthread_mutex_lock(&g_lock);
@@ -167,9 +239,6 @@ JNIEXPORT void JNICALL Java_com_kenshidroid_ClrActivity_glfwDisplayMode(JNIEnv* 
 // Designator placement mode in RimWorld 1.7 (from the Wishing-Qi fork, 2026-11-19): RimDroidClrHooks
 // registers a query that glfwPollEvents calls on the game thread each frame; Java reads the last
 // answer lock-free (ClrActivity.placingMode: the mode, the cell size and the cell under the pointer).
-typedef int (*PFN_rd_is_placing)(void);
-static _Atomic PFN_rd_is_placing g_is_placing_cb;
-static _Atomic int g_placing;
 API void rd_set_placing_query(PFN_rd_is_placing cb) { g_is_placing_cb = cb; }
 // RimWorld 1.7.5013+ never calls glfwPollEvents (no GLFW): RimDroidClrHooks calls this on the game's
 // thread instead, through the engine's own event queue.
@@ -183,7 +252,6 @@ JNIEXPORT jint JNICALL Java_com_kenshidroid_ClrActivity_placingMode(JNIEnv* env,
 }
 
 // Presented frames, for the FPS overlay: counted by the libvulkan.so wrapper at each vkQueuePresentKHR.
-static _Atomic unsigned long long g_frames;
 API void rd_frame_tick(void) { g_frames++; }
 
 // 1 and the window's size while there is an Android surface.
