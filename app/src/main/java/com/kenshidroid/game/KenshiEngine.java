@@ -74,19 +74,25 @@ public final class KenshiEngine {
     }
 
     /**
-     * MeitouClient's options for a graphics preset, one argument per element. All start from --low-end (MeitouClient's
-     * potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the screen); the
-     * options after it override its values, as MeitouClient reads its command line in order.
+     * MeitouClient's options for a graphics preset, one argument per element. Minimal to High start from --low-end
+     * (MeitouClient's potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the
+     * screen); the options after it override its values, as MeitouClient reads its command line in order.
      * High: --low-end as it is. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
      * water. Minimal: the 3D at 0.67 too (lower turns the world to mush), shorter ranges still, no weather particles,
      * the lightest water.
-     * Ultra, for the strongest phones: --low-end's safe base (no ray-traced light, Faithful UI) with the look given back:
-     * shadows (2048, range 5000, a softer filter), SSAO, temporal anti-aliasing, waves and water reflections of the
-     * land, objects to 8000 and large foliage to 10000, half the grass, 8x anisotropic filtering.
+     * Ultra, for the strongest phones: no --low-end, which is a preset for the run that neither applies nor saves the
+     * graphics chosen in the game's own menu: with Ultra they are kept from one start to the next. Its options are the
+     * starting point, which saved graphics then override: MeitouClient's own look without ray-traced light, the 3D at
+     * 0.83 as on High, shadows (2048, range 5000, a softer filter), SSAO, temporal anti-aliasing, waves and water
+     * reflections of the land, objects to 8000 and large foliage to 10000, half the grass, 8x anisotropic filtering.
      */
     public static java.util.List<String> presetArgs(int preset) {
         java.util.List<String> a = new java.util.ArrayList<>();
-        a.add("--low-end");
+        if (preset >= 3) {
+            java.util.Collections.addAll(a, "--no-gi", "--render-scale", "0.83");
+        } else {
+            a.add("--low-end");
+        }
         if (preset >= 3) {
             java.util.Collections.addAll(a, "--meitou", "ao,aa,water", "--shadow-range", "5000",
                     "--shadow-quality", "1", "--shadow-filter", "1", "--water-reflection", "2",
@@ -104,7 +110,7 @@ public final class KenshiEngine {
 
     /** The 3D resolution a preset gives, in percent of the screen (presetArgs' --render-scale; --low-end's 0.83). */
     public static int presetRenderScale(int preset) {
-        return preset <= 1 ? 67 : 83;   // High and Ultra keep --low-end's 0.83
+        return preset <= 1 ? 67 : 83;   // High keeps --low-end's 0.83, Ultra sets the same
     }
 
     /** MeitouClient's names of its texture levels (--texture-quality 0..4), for a report. */
