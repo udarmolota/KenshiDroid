@@ -28,7 +28,7 @@ import java.util.EnumSet;
  * Kenshi (MeitouClient has no controller support of its own) gets Steam Deck's "Keyboard (WASD) and Mouse"
  * template with Kenshi's keys, see {@link #applyKenshiButtons}: the sticks as above, the triggers swapped (RT the
  * right click, LT the left), LB/RB
- * rotate the camera (Q/E), A tapped opens the map (M) and held is Shift, B holds Ctrl, X/Y zoom (with B held they tilt the camera), the D-pad sets
+ * rotate the camera (Q/E) or, with B held, tilt it, A tapped opens the map (M) and held is Shift, B holds Ctrl, X/Y zoom, the D-pad sets
  * the speed (F2/F3/F4) or pauses, L3 is the next squad (Tab), R3 hides the interface (F7), Start is Escape and
  * Select the inventory (I). Escape is on Start alone: on the title screen it can quit.
  *
@@ -257,8 +257,8 @@ public class GamepadHandler {
     /**
      * Kenshi's buttons (the sticks are applied before). A button the player gave an action in the launcher
      * ({@link GamepadActions}) does that action alone; the rest keep the default layout: RT/LT the right/left click,
-     * LB/RB rotate (Q/E), A tapped opens the map (M) and held is Shift, B holds Ctrl, Y/X zoom in/out or with B held
-     * tilt the camera up/down (MeitouClient's period and comma), the D-pad Left/Up/Right sets the speed 1x/2x/5x
+     * LB/RB rotate (Q/E) or with B held tilt the camera down/up (MeitouClient's comma and period: B under the thumb, a bumper under
+     * the index finger; B with X/Y took the one thumb twice), A tapped opens the map (M) and held is Shift, B holds Ctrl, Y/X zoom in/out, the D-pad Left/Up/Right sets the speed 1x/2x/5x
      * (MeitouClient's F2/F3/F4) and Down pauses, L3 is the next squad (Tab), R3 hides the interface (F7), Start is
      * Escape and Select opens the inventory (I).
      */
@@ -302,15 +302,16 @@ public class GamepadHandler {
     private void applyKenshiDefaults(boolean[] on, float dt) {
         want(Binding.MOUSE_LEFT, on[GamepadActions.Slot.LT.ordinal()]);
         want(Binding.MOUSE_RIGHT, on[GamepadActions.Slot.RT.ordinal()]);
-        want(Binding.KEY_Q, on[GamepadActions.Slot.LB.ordinal()]);
-        want(Binding.KEY_E, on[GamepadActions.Slot.RB.ordinal()]);
-
         boolean b = on[GamepadActions.Slot.B.ordinal()];
         boolean x = on[GamepadActions.Slot.X.ordinal()];
         boolean y = on[GamepadActions.Slot.Y.ordinal()];
+        boolean lb = on[GamepadActions.Slot.LB.ordinal()];
+        boolean rb = on[GamepadActions.Slot.RB.ordinal()];
+        want(Binding.KEY_Q, lb && !b);
+        want(Binding.KEY_E, rb && !b);
         want(Binding.KEY_LCTRL, b);
-        want(Binding.KEY_PERIOD, b && y);
-        want(Binding.KEY_COMMA, b && x);
+        want(Binding.KEY_PERIOD, b && rb);
+        want(Binding.KEY_COMMA, b && lb);
         want(Binding.KEY_ESCAPE, on[GamepadActions.Slot.START.ordinal()]);
         eInventory = edgeTap(Binding.KEY_I, on[GamepadActions.Slot.SELECT.ordinal()], eInventory);
         eNextSquad = edgeTap(Binding.KEY_TAB, on[GamepadActions.Slot.L3.ordinal()], eNextSquad);
@@ -319,8 +320,7 @@ public class GamepadHandler {
 
         zoomAccum += dt;
         if (zoomAccum >= ZOOM_INTERVAL) {
-            if (b)      zoomAccum = ZOOM_INTERVAL;   // X/Y tilt while B is held
-            else if (y) { controls.inject(Binding.SCROLL_UP,   true); zoomAccum = 0f; }
+            if (y) { controls.inject(Binding.SCROLL_UP,   true); zoomAccum = 0f; }
             else if (x) { controls.inject(Binding.SCROLL_DOWN, true); zoomAccum = 0f; }
             else          zoomAccum = ZOOM_INTERVAL;
         }

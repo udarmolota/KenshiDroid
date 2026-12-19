@@ -665,11 +665,11 @@ In the cloud: %2$s
     </string-array>
     <string-array name="gamepad_actions_defaults">
         <item>map (tap), Shift (hold)</item>
-        <item>Ctrl; with Y/X camera tilt</item>
+        <item>Ctrl; with LB/RB camera tilt</item>
         <item>zoom out</item>
         <item>zoom in</item>
-        <item>rotate camera left (Q)</item>
-        <item>rotate camera right (E)</item>
+        <item>rotate camera left (Q); with B tilt down</item>
+        <item>rotate camera right (E); with B tilt up</item>
         <item>left click</item>
         <item>right click</item>
         <item>inventory (I)</item>

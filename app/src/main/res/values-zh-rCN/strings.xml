@@ -647,11 +647,11 @@
     </string-array>
     <string-array name="gamepad_actions_defaults">
         <item>地图（短按），Shift（长按）</item>
-        <item>Ctrl；配合 Y/X 倾斜镜头</item>
+        <item>Ctrl；配合 LB/RB 倾斜镜头</item>
         <item>缩小</item>
         <item>放大</item>
-        <item>向左旋转镜头（Q）</item>
-        <item>向右旋转镜头（E）</item>
+        <item>向左旋转镜头（Q）；按住 B 时向下倾斜</item>
+        <item>向右旋转镜头（E）；按住 B 时向上倾斜</item>
         <item>左键</item>
         <item>右键</item>
         <item>物品栏（I）</item>

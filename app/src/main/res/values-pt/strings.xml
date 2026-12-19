@@ -643,11 +643,11 @@ Na nuvem: %2$s
     </string-array>
     <string-array name="gamepad_actions_defaults">
         <item>mapa (tocar), Shift (segurar)</item>
-        <item>Ctrl; com Y/X inclina a câmera</item>
+        <item>Ctrl; com LB/RB inclina a câmera</item>
         <item>afastar</item>
         <item>aproximar</item>
-        <item>girar câmera à esquerda (Q)</item>
-        <item>girar câmera à direita (E)</item>
+        <item>girar câmera à esquerda (Q); com B inclinar para baixo</item>
+        <item>girar câmera à direita (E); com B inclinar para cima</item>
         <item>clique esquerdo</item>
         <item>clique direito</item>
         <item>inventário (I)</item>

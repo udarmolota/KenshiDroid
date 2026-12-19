@@ -643,11 +643,11 @@
     </string-array>
     <string-array name="gamepad_actions_defaults">
         <item>карта (коротко), Shift (долго)</item>
-        <item>Ctrl; с Y/X наклон камеры</item>
+        <item>Ctrl; с LB/RB наклон камеры</item>
         <item>отдалить</item>
         <item>приблизить</item>
-        <item>повернуть камеру влево (Q)</item>
-        <item>повернуть камеру вправо (E)</item>
+        <item>повернуть камеру влево (Q); с B наклон вниз</item>
+        <item>повернуть камеру вправо (E); с B наклон вверх</item>
         <item>левый клик</item>
         <item>правый клик</item>
         <item>инвентарь (I)</item>
