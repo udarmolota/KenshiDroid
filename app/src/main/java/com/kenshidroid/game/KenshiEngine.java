@@ -78,11 +78,13 @@ public final class KenshiEngine {
      * (MeitouClient's potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the
      * screen); the options after it override its values, as MeitouClient reads its command line in order.
      * High: --low-end with Ultra's light given back, the cheap part of Ultra's look (on an Adreno 750 Ultra's terrain,
-     * objects and water reflections cost ~55 ms a frame, its shadows, SSAO and light shafts far less): shadows as on
-     * Ultra, SSAO, light shafts. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
-     * water, the land's detailed texturing to 10000 (--low-end's 15000). Minimal: the 3D at 0.67 too (lower turns the
-     * world to mush), shorter ranges still, no weather particles, the lightest water, the land's detailed texturing to
-     * 6000 and a coarser far terrain mesh (terrain error 20): on a Mali-G615 MC2 the terrain took ~28 of ~40 ms a frame.
+     * objects and water reflections cost ~55 ms a frame, its shadows, SSAO and light shafts far less): shadows to the
+     * same range as on Ultra, but on a 1024 map with the cheapest filter (objects took ~14 ms of ~24 on the Adreno 750
+     * in a small town, a big one has more), SSAO, light shafts. Medium: the 3D at 0.67 of the screen, shorter object
+     * and distant-town ranges, lighter water, the land's detailed texturing to 10000 (--low-end's 15000). Minimal: the
+     * 3D at 0.67 too (lower turns the world to mush), shorter ranges still, no weather particles, the lightest water,
+     * the land's detailed texturing to 6000 and a coarser far terrain mesh (terrain error 20): on a Mali-G615 MC2 the
+     * terrain took ~28 of ~40 ms a frame.
      * Ultra, for the strongest phones: no --low-end, which is a preset for the run that neither applies nor saves the
      * graphics chosen in the game's own menu: with Ultra they are kept from one start to the next. Its options are the
      * starting point, which saved graphics then override: MeitouClient's own look without ray-traced light, the 3D at
@@ -105,7 +107,7 @@ public final class KenshiEngine {
                     "--anisotropy", "8");
         } else if (preset == 2) {
             java.util.Collections.addAll(a, "--meitou", "ao,shadows,shafts", "--shadow-range", "5000",
-                    "--shadow-quality", "1", "--shadow-filter", "1");
+                    "--shadow-quality", "0", "--shadow-filter", "0");
         } else if (preset == 1) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
                     "--distant-range", "4", "--water-ocean", "128", "--material-distance", "10000");
