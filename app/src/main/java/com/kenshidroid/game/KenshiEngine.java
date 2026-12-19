@@ -77,14 +77,19 @@ public final class KenshiEngine {
      * MeitouClient's options for a graphics preset, one argument per element. Minimal to High start from --low-end
      * (MeitouClient's potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the
      * screen); the options after it override its values, as MeitouClient reads its command line in order.
-     * High: --low-end as it is. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
-     * water. Minimal: the 3D at 0.67 too (lower turns the world to mush), shorter ranges still, no weather particles,
-     * the lightest water.
+     * High: --low-end with Ultra's light given back, the cheap part of Ultra's look (on an Adreno 750 Ultra's terrain,
+     * objects and water reflections cost ~55 ms a frame, its shadows, SSAO and light shafts far less): shadows as on
+     * Ultra, SSAO, light shafts. Medium: the 3D at 0.67 of the screen, shorter object and distant-town ranges, lighter
+     * water, the land's detailed texturing to 10000 (--low-end's 15000). Minimal: the 3D at 0.67 too (lower turns the
+     * world to mush), shorter ranges still, no weather particles, the lightest water, the land's detailed texturing to
+     * 6000 and a coarser far terrain mesh (terrain error 20): on a Mali-G615 MC2 the terrain took ~28 of ~40 ms a frame.
      * Ultra, for the strongest phones: no --low-end, which is a preset for the run that neither applies nor saves the
      * graphics chosen in the game's own menu: with Ultra they are kept from one start to the next. Its options are the
      * starting point, which saved graphics then override: MeitouClient's own look without ray-traced light, the 3D at
-     * 0.83 as on High, shadows (2048, range 5000, a softer filter), SSAO, temporal anti-aliasing, waves and water
-     * reflections of the land, objects to 8000 and large foliage to 10000, half the grass, 8x anisotropic filtering.
+     * 0.83 as on High, no ground parallax or tessellated ground (on an Adreno 750 Ultra's terrain cost ~27 ms a frame,
+     * and an Adreno 840's own driver lost the device in Ultra's first seconds), shadows (2048, range 5000, a softer
+     * filter), SSAO, temporal anti-aliasing, waves without water reflections (~11 ms on the Adreno 750), objects to
+     * 8000 and large foliage to 10000, 0.3 of the grass, 8x anisotropic filtering.
      */
     public static java.util.List<String> presetArgs(int preset) {
         java.util.List<String> a = new java.util.ArrayList<>();
@@ -94,16 +99,20 @@ public final class KenshiEngine {
             a.add("--low-end");
         }
         if (preset >= 3) {
-            java.util.Collections.addAll(a, "--meitou", "ao,aa,water", "--shadow-range", "5000",
-                    "--shadow-quality", "1", "--shadow-filter", "1", "--water-reflection", "2",
-                    "--object-distance", "8000", "--range-large", "10000", "--grass-density", "0.5",
+            java.util.Collections.addAll(a, "--meitou", "ao,aa,water", "--faithful", "parallax,displace",
+                    "--shadow-range", "5000", "--shadow-quality", "1", "--shadow-filter", "1", "--water-reflection", "0",
+                    "--object-distance", "8000", "--range-large", "10000", "--grass-density", "0.3",
                     "--anisotropy", "8");
+        } else if (preset == 2) {
+            java.util.Collections.addAll(a, "--meitou", "ao,shadows,shafts", "--shadow-range", "5000",
+                    "--shadow-quality", "1", "--shadow-filter", "1");
         } else if (preset == 1) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
-                    "--distant-range", "4", "--water-ocean", "128");
+                    "--distant-range", "4", "--water-ocean", "128", "--material-distance", "10000");
         } else if (preset <= 0) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "3000",
-                    "--distant-range", "2", "--no-particles", "--water-grid", "256", "--water-ocean", "64");
+                    "--distant-range", "2", "--no-particles", "--water-grid", "256", "--water-ocean", "64",
+                    "--material-distance", "6000", "--terrain-error", "20");
         }
         return a;
     }
