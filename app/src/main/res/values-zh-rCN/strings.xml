@@ -373,7 +373,7 @@
     <string name="vk_compat_off">关闭</string>
     <string name="vk_compat_hint">如果画面在标志或菜单处卡住而游戏仍在运行，请开启。画面相同，只是 Unity 构建每一帧的方式不同。下次启动生效。</string>
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>性能诊断</b>\n在设置中开启后，请游玩 3–5 分钟，退出后在再次启动游戏前生成错误报告。诊断期间帧率可能会下降。\n\n<b>图形</b>\n帧率限制现已在 Kenshi 中生效。内置适用于 Adreno 6xx 和 7xx 的 Turnip 驱动，7xx 默认使用该驱动。如果驱动无法编译草地或植被着色器，游戏可改用 CPU 完成相关计算。</string>
+    <string name="release_notes_body"><b>图形</b>\nFPS 上限现已生效。内置 Turnip 驱动在 Adreno 7xx 上默认启用（尚未在 6xx 上测试）。驱动无法编译草地着色器的手机不会再退回启动器。\n\n<b>操作</b>\n新增 R 按钮，放置建筑时可旋转建筑（在控件编辑器中点击“重置”即可获得新布局）。为按钮选择的图标现在会保留。手柄：镜头俯仰现为 B + LB/RB。\n\n<b>Android 13 掌机</b>\n游戏不再卡在菜单之前，导入的驱动现在可以加载。\n\n<b>性能诊断</b>\n在设置中开启，游玩 3–5 分钟，然后在再次启动前发送错误报告。可能会略微降低 FPS。</string>
     <string name="nav_mods">模组</string>
     <string name="mods_active">已启用（%1$d）— 按加载顺序</string>
     <string name="mods_inactive">未启用（%1$d）</string>

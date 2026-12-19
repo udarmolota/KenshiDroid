@@ -119,7 +119,7 @@ In the cloud: %2$s
          only, like the release notes it is cut from. Read with getText, so <b>/<i> are kept; keep it on
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in v%1$s</string>
-    <string name="release_notes_body"><b>Performance diagnostics</b>\nEnable this in Settings, play for 3–5 minutes, then create a bug report before launching again. Diagnostics may reduce FPS.\n\n<b>Graphics</b>\nThe FPS cap now works in Kenshi. Turnip is built in for Adreno 6xx and 7xx and is the default on 7xx. If the driver cannot compile the grass or foliage shaders, the game can use the CPU instead.</string>
+    <string name="release_notes_body"><b>Graphics</b>\nThe FPS cap now works. A built-in Turnip driver is the default on Adreno 7xx (not yet tested on 6xx). Phones whose driver can\'t build the grass shaders no longer drop back to the launcher.\n\n<b>Controls</b>\nA new R button rotates a building while you place it (press Reset in the controls editor to get the new layout). Chosen button icons now stay. Gamepad: camera tilt is now B + LB/RB.\n\n<b>Android 13 handhelds</b>\nNo more getting stuck before the menu; imported drivers now load.\n\n<b>Performance diagnostics</b>\nTurn it on in Settings, play for 3–5 minutes, then send a bug report before launching again. It may lower FPS a little.</string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">KenshiDroid on X</string>
     <string name="link_reddit">KenshiDroid on Reddit</string>
