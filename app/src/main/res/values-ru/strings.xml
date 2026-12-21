@@ -671,4 +671,28 @@
     <string name="update_later">Позже</string>
     <string name="not_original_warning">У вас установлена не оригинальная версия KenshiDroid.</string>
     <string name="not_original_link">Оригинал тут: %1$s</string>
+
+    <!-- Steam account: the remembered sign-in and play time counted on Steam -->
+    <string name="steam_account_menu">Аккаунт Steam</string>
+    <string name="steam_account_remember_label">Запомнить меня</string>
+    <string name="steam_account_signed_in_as">Вход выполнен: %1$s</string>
+    <string name="steam_account_signed_out">Вход не выполнен</string>
+    <string name="steam_account_remember_hint">Включите, чтобы войти один раз (подтвердите вход в приложении Steam Mobile). KenshiDroid хранит на этом телефоне зашифрованный токен входа; пароль не сохраняется. Выключите, чтобы удалить его.</string>
+    <string name="steam_account_sign_in">Войти</string>
+    <string name="steam_account_forget_confirm">Удалить сохранённый вход в Steam с этого телефона?</string>
+    <string name="steam_session_remember">Запомнить вход в Steam</string>
+    <string name="steam_session_saved">Вход в Steam сохранён на этом устройстве.</string>
+    <string name="steam_session_save_failed">Вход выполнен, но сохранить его не удалось.</string>
+    <string name="steam_session_forget">Забыть</string>
+    <string name="steam_session_forget_failed">Не удалось удалить сохранённый вход в Steam. Попробуйте ещё раз.</string>
+    <string name="steam_session_sign_in_again">Сохранённый вход в Steam больше недоступен. Войдите заново и подтвердите вход в Steam Guard.</string>
+    <string name="steam_playtime_label">Синхронизировать часы игры со Steam</string>
+    <string name="steam_playtime_hint">При запуске игры KenshiDroid сначала входит в Steam: по запомненному входу или спрашивает логин. Пока игра запущена, Steam считает ваши часы в Kenshi. Только для копии игры из Steam. В окне входа всегда можно выбрать игру без Steam. Не играйте в Kenshi на ПК с того же аккаунта одновременно: Steam оставит только один из двух сеансов.</string>
+    <string name="steam_playtime_signin_title">Вход в Steam</string>
+    <string name="steam_playtime_play_without">Играть без Steam</string>
+    <string name="steam_playtime_step_connect">Подключение к Steam…</string>
+    <string name="steam_playtime_step_approve">Подтвердите вход в приложении Steam Mobile…</string>
+    <string name="steam_playtime_failed">Не удалось войти в Steam: %1$s</string>
+    <string name="steam_playtime_keepalive">Вход в Steam</string>
+    <string name="steam_required">Обязательно</string>
 </resources>

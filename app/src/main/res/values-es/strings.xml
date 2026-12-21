@@ -669,4 +669,28 @@ En la nube: %2$s
     <string name="update_later">Más tarde</string>
     <string name="not_original_warning">Esta no es la versión original de KenshiDroid.</string>
     <string name="not_original_link">La original está aquí: %1$s</string>
+
+    <!-- Steam account: the remembered sign-in and play time counted on Steam -->
+    <string name="steam_account_menu">Cuenta de Steam</string>
+    <string name="steam_account_remember_label">Recordarme</string>
+    <string name="steam_account_signed_in_as">Sesión iniciada: %1$s</string>
+    <string name="steam_account_signed_out">Sin sesión iniciada</string>
+    <string name="steam_account_remember_hint">Actívalo para iniciar sesión una vez (confírmalo en la app Steam Mobile). KenshiDroid guarda en este teléfono un token de inicio de sesión cifrado; la contraseña nunca se guarda. Desactívalo para borrarlo.</string>
+    <string name="steam_account_sign_in">Iniciar sesión</string>
+    <string name="steam_account_forget_confirm">¿Borrar de este teléfono el inicio de sesión de Steam guardado?</string>
+    <string name="steam_session_remember">Recordar inicio de sesión de Steam</string>
+    <string name="steam_session_saved">Inicio de sesión de Steam guardado en este dispositivo.</string>
+    <string name="steam_session_save_failed">Sesión iniciada, pero no se pudo guardar.</string>
+    <string name="steam_session_forget">Olvidar</string>
+    <string name="steam_session_forget_failed">No se pudo borrar el inicio de sesión de Steam guardado. Inténtalo de nuevo.</string>
+    <string name="steam_session_sign_in_again">El inicio de sesión de Steam guardado ya no es válido. Inicia sesión de nuevo y confirma con Steam Guard.</string>
+    <string name="steam_playtime_label">Sincronizar las horas de juego con Steam</string>
+    <string name="steam_playtime_hint">Al iniciar el juego, KenshiDroid inicia sesión en Steam primero: con el inicio de sesión recordado, o te pide tus datos. Mientras el juego está abierto, Steam cuenta tus horas de Kenshi. Solo para una copia de Steam. La ventana de inicio de sesión siempre permite jugar sin Steam. No juegues a Kenshi en un PC con la misma cuenta a la vez: Steam conserva solo una de las dos sesiones.</string>
+    <string name="steam_playtime_signin_title">Inicio de sesión de Steam</string>
+    <string name="steam_playtime_play_without">Jugar sin Steam</string>
+    <string name="steam_playtime_step_connect">Conectando con Steam…</string>
+    <string name="steam_playtime_step_approve">Confirma el inicio de sesión en la app Steam Mobile…</string>
+    <string name="steam_playtime_failed">No se pudo iniciar sesión en Steam: %1$s</string>
+    <string name="steam_playtime_keepalive">Iniciando sesión en Steam</string>
+    <string name="steam_required">Obligatorio</string>
 </resources>

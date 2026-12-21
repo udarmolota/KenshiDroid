@@ -143,6 +143,9 @@ public class LauncherActivity extends AppCompatActivity {
             if (id == R.id.action_settings) {
                 navController.navigate(R.id.action_app_settings);   // global app settings (theme); per-instance is via the card gear
                 return true;
+            } else if (id == R.id.action_steam_account) {
+                navController.navigate(R.id.action_steam_account);   // remembered sign-in, play time
+                return true;
             } else if (id == R.id.action_cloud_saves) {
                 navController.navigate(R.id.action_cloud_saves);   // pull PC saves from Steam Cloud
                 return true;

@@ -647,8 +647,15 @@ public class LauncherFragment extends Fragment {
                         : "RimWorld 1.7 needs the .NET engine, which is not in this build of RimDroid.");
                 return;
             }
-            appendLog(kenshi ? "Starting Kenshi on MeitouClient..." : "Starting RimWorld 1.7 on .NET (experimental)...");
-            requireContext().startActivity(com.kenshidroid.game.DotnetEngine.launchIntent(requireContext(), gi));
+            // With "Count play time on Steam" on, a Steam sign-in first; the game's process then keeps the
+            // session up (SteamPlaytime). Off, or "Play without Steam": straight to the game.
+            android.content.Context app = requireContext().getApplicationContext();
+            SteamPlaytimeLaunch.start(this, login -> {
+                appendLog(kenshi ? "Starting Kenshi on MeitouClient..." : "Starting RimWorld 1.7 on .NET (experimental)...");
+                android.content.Intent intent = com.kenshidroid.game.DotnetEngine.launchIntent(app, gi);
+                com.kenshidroid.steam.SteamPlaytime.putExtras(intent, login);
+                app.startActivity(intent);
+            });
             return;
         }
 

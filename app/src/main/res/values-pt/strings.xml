@@ -671,4 +671,28 @@ Na nuvem: %2$s
     <string name="update_later">Depois</string>
     <string name="not_original_warning">Esta não é a versão original do KenshiDroid.</string>
     <string name="not_original_link">A original está aqui: %1$s</string>
+
+    <!-- Steam account: the remembered sign-in and play time counted on Steam -->
+    <string name="steam_account_menu">Conta Steam</string>
+    <string name="steam_account_remember_label">Lembrar de mim</string>
+    <string name="steam_account_signed_in_as">Conectado como %1$s</string>
+    <string name="steam_account_signed_out">Não conectado</string>
+    <string name="steam_account_remember_hint">Ative para entrar uma vez (aprove no app Steam Mobile). O KenshiDroid guarda neste celular um token de login criptografado; a senha nunca é salva. Desative para removê-lo.</string>
+    <string name="steam_account_sign_in">Entrar</string>
+    <string name="steam_account_forget_confirm">Remover o login salvo da Steam deste aparelho?</string>
+    <string name="steam_session_remember">Lembrar login da Steam</string>
+    <string name="steam_session_saved">Login da Steam salvo neste aparelho.</string>
+    <string name="steam_session_save_failed">Login feito, mas não foi possível salvá-lo.</string>
+    <string name="steam_session_forget">Esquecer</string>
+    <string name="steam_session_forget_failed">Não foi possível remover o login salvo da Steam. Tente de novo.</string>
+    <string name="steam_session_sign_in_again">O login salvo da Steam não está mais disponível. Entre de novo e confirme com o Steam Guard.</string>
+    <string name="steam_playtime_label">Sincronizar horas de jogo com a Steam</string>
+    <string name="steam_playtime_hint">Ao iniciar o jogo, o KenshiDroid entra na Steam primeiro: com o login lembrado, ou pede seus dados. Enquanto o jogo roda, a Steam conta suas horas de Kenshi. Só para uma cópia da Steam. A janela de login sempre permite jogar sem a Steam. Não jogue Kenshi num PC com a mesma conta ao mesmo tempo: a Steam mantém só uma das duas sessões.</string>
+    <string name="steam_playtime_signin_title">Login na Steam</string>
+    <string name="steam_playtime_play_without">Jogar sem a Steam</string>
+    <string name="steam_playtime_step_connect">Conectando à Steam…</string>
+    <string name="steam_playtime_step_approve">Aprove o login no app Steam Mobile…</string>
+    <string name="steam_playtime_failed">Falha no login da Steam: %1$s</string>
+    <string name="steam_playtime_keepalive">Entrando na Steam</string>
+    <string name="steam_required">Obrigatório</string>
 </resources>
