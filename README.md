@@ -4,11 +4,11 @@
 
 # KenshiDroid
 
-**Unofficial Kenshi for Android.** KenshiDroid runs the PC game Kenshi on Android phones and tablets through
+**Kenshi mobile: an unofficial Android launcher.** KenshiDroid runs the PC game Kenshi on Android phones and tablets through
 [MeitouClient](https://github.com/VlcekM/MeitouClient), an open-source reimplementation of Kenshi's engine,
 using **your own copy of the game**.
 
-> **0.1.0 is the first test release.** It plays, but expect rough edges: tell us how it runs on your phone
+> **KenshiDroid is still in early testing.** It plays, but expect rough edges: tell us how it runs on your phone
 > (see [Feedback](#feedback)).
 
 ## Features
