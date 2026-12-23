@@ -36,9 +36,9 @@ public class ButtonElement extends ControlElement {
     private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF rect = new RectF();
     private final RectF iconRect = new RectF();
-    // Tints a white-on-transparent icon like the label (made once, not per frame).
-    private static final android.graphics.ColorFilter WHITE_TINT =
-            new android.graphics.PorterDuffColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN);
+    // Tints a white-on-transparent icon like the label; made again only when the label's colour changes.
+    private android.graphics.ColorFilter tint;
+    private int tintColor;
 
     public ButtonElement(InputControlsView view, ControlElementDescription d) {
         super(view, d);
@@ -130,35 +130,33 @@ public class ButtonElement extends ControlElement {
     @Override public void draw(Canvas c) {
         float cx = centerX(), cy = centerY(), hw = halfW(), hh = halfH();
         boolean active = (pointerId >= 0) || (isToggle && toggledOn);
-        int baseA = alpha;
-        fill.setColor(0x00FFFFFF | ((active ? Math.min(255, baseA + 60) : (int)(baseA * 0.35f)) << 24));
-        stroke.setColor(0x00FFFFFF | (Math.min(255, baseA + 40) << 24));
-        stroke.setStrokeWidth(dp(2));
-        if (highlighted) { stroke.setColor(0xFF33C0FF); stroke.setStrokeWidth(dp(3)); }
+        int ink = inkColor(active);
+        fill.setColor(plateColor(active));
+        stroke.setColor(rimColor());
+        stroke.setStrokeWidth(rimWidth());
 
         if (shape == Shape.CIRCLE) {
             c.drawCircle(cx, cy, hw, fill);
             c.drawCircle(cx, cy, hw, stroke);
         } else {
             rect.set(cx - hw, cy - hh, cx + hw, cy + hh);
-            float r = dp(10) * scale;
+            float r = dp(8) * scale;
             c.drawRoundRect(rect, r, r, fill);
             c.drawRoundRect(rect, r, r, stroke);
         }
         android.graphics.Bitmap iconBmp = IconPacks.loadButtonIcon(icon);
         if (iconBmp != null) {
-            // Fit the picture into ~60 % of the button, keeping its proportions.
-            float box = Math.min(hw, hh) * 1.2f;
+            // Fit the picture into two thirds of a round button, more of a low wide one; it keeps its proportions.
+            float box = Math.min(hw, hh) * (shape == Shape.RECT ? 1.55f : 1.35f);
             float bw = iconBmp.getWidth(), bh = iconBmp.getHeight();
             float k = box / Math.max(bw, bh);
             iconRect.set(cx - bw * k / 2f, cy - bh * k / 2f, cx + bw * k / 2f, cy + bh * k / 2f);
-            int a = Math.min(255, baseA + 75);
-            iconPaint.setAlpha(a);
+            iconPaint.setAlpha(ink >>> 24);
             // A white picture tinted like the label; a colour pack keeps its own colours.
-            iconPaint.setColorFilter(iconNoTint ? null : WHITE_TINT);
+            iconPaint.setColorFilter(iconNoTint ? null : tint(ink | 0xFF000000));
             c.drawBitmap(iconBmp, null, iconRect, iconPaint);
         } else if (!text.isEmpty()) {
-            textPaint.setColor(0x00FFFFFF | (Math.min(255, baseA + 75) << 24));
+            textPaint.setColor(ink);
             float ts = Math.min(hh, hw) * 0.7f;
             textPaint.setTextSize(ts);
             // Shrink to fit the button width so multi-char labels (e.g. "RBC") stay inside.
@@ -168,6 +166,14 @@ public class ButtonElement extends ControlElement {
             float ty = cy - (textPaint.descent() + textPaint.ascent()) / 2f;
             c.drawText(text, cx, ty, textPaint);
         }
+    }
+
+    private android.graphics.ColorFilter tint(int color) {
+        if (tint == null || tintColor != color) {
+            tint = new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN);
+            tintColor = color;
+        }
+        return tint;
     }
 
     @Override public ControlElementDescription describe() {

@@ -21,7 +21,12 @@ public class ScrollBarElement extends ControlElement {
     private int pointerId = -1;
     private float lastY;
 
+    /** The arrow, from the built-in icon pack. */
+    private static final String ARROWS = "pack_rimdroid_default_scroll.png";
+
     private final RectF rect = new RectF();
+    private final RectF arrowRect = new RectF();
+    private final Paint arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint fill   = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -89,16 +94,25 @@ public class ScrollBarElement extends ControlElement {
     @Override public void draw(Canvas c) {
         updateRect();
         float r = rect.width() / 2f;
-        fill.setColor(0x00FFFFFF | ((int) (alpha * (pointerId >= 0 ? 0.50f : 0.30f)) << 24));
-        stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));
-        stroke.setStrokeWidth(dp(2));
-        if (highlighted) { stroke.setColor(0xFF33C0FF); stroke.setStrokeWidth(dp(3)); }
+        fill.setColor(plateColor(pointerId >= 0));
+        stroke.setColor(rimColor());
+        stroke.setStrokeWidth(rimWidth());
         c.drawRoundRect(rect, r, r, fill);
         c.drawRoundRect(rect, r, r, stroke);
-        // Three grip lines across the middle: it reads as something to slide.
-        stroke.setStrokeWidth(dp(1.5f));
-        float cx = rect.centerX(), cy = rect.centerY(), half = rect.width() * 0.28f, gap = dp(6) * scale;
-        for (int k = -1; k <= 1; k++) c.drawLine(cx - half, cy + k * gap, cx + half, cy + k * gap, stroke);
+        drawArrows(c);
+    }
+
+    /** The up-and-down arrow in the middle: it reads as something to slide. */
+    private void drawArrows(Canvas c) {
+        android.graphics.Bitmap arrows = IconPacks.loadButtonIcon(ARROWS);
+        if (arrows == null) return;
+        int ink = inkColor(pointerId >= 0);
+        float half = rect.width() * 0.8f;   // the picture is square, the arrow in it half as wide
+        arrowRect.set(rect.centerX() - half, rect.centerY() - half, rect.centerX() + half, rect.centerY() + half);
+        arrowPaint.setColorFilter(new android.graphics.PorterDuffColorFilter(ink | 0xFF000000,
+                android.graphics.PorterDuff.Mode.SRC_IN));
+        arrowPaint.setAlpha(ink >>> 24);
+        c.drawBitmap(arrows, null, arrowRect, arrowPaint);
     }
 
     @Override public ControlElementDescription describe() {

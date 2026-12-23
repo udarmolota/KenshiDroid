@@ -170,6 +170,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * also bits 2-9 the map cell size in game pixels and bits 10-20 / 21-31 the cell under the pointer.
      */
     static native int placingMode();
+    /** The GLFW key of the game's own hold-down key drawn at a point (buffer pixels; Kenshi's mobile HUD), 0 for none. */
+    static native int holdKeyAt(float x, float y);
+    /** Whether the game wants the pointer left where a finger put it (Kenshi's build mode: the ghost follows it). */
+    static native boolean pointerKept();
     /** Where the game last moved the pointer itself (glfwSetCursorPos), in game pixels; false if it didn't. */
     static native boolean glfwTakeCursorWarp(float[] out);
 
@@ -400,7 +404,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
                 args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
                         gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
-                        gi.settings().getKenshiPerformanceDiagnostics());
+                        gi.settings().getKenshiPerformanceDiagnostics(), gi.settings().getKenshiMobileHud());
                 PerformanceReport.begin(getFilesDir(), gi.getName(), java.util.Arrays.asList(args).contains("--log-spikes"));
                 // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
                 // crash's backtrace stays for the report after the logcat buffer has moved on.
@@ -433,7 +437,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * so far, and the preset runs), then the instance's texture level (Settings: Texture quality, MeitouClient's
      * 0..4), unless the options already choose one. Last, so it wins over the preset's own.
      */
-    static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d, int fpsCap, boolean diagnostics) {
+    static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d, int fpsCap, boolean diagnostics,
+                               boolean mobileHud) {
         List<String> args = new java.util.ArrayList<>();
         File file = new File(game, "args.txt");
         if (!file.isFile()) args.addAll(com.kenshidroid.game.KenshiEngine.presetArgs(preset));
@@ -464,6 +469,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
 
         if (diagnostics && !args.contains("--log-spikes")) args.add("--log-spikes");
+        // The phone layout of the Meitou HUD: the command dock's parts larger and one at a time (MobileHud).
+        if (mobileHud && !args.contains("--mobile-hud")) args.add("--mobile-hud");
         boolean chosen = false;
         for (String a : args) chosen |= a.endsWith("texture-quality");
         if (!chosen) {
@@ -759,6 +766,33 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         /** The game's pointer to the finger; the drawn cursor stays. */
         private void pointerTo(float x, float y) { inTouch(2, gx(x), gy(y)); }
 
+        // Kenshi draws the one cursor there is, the game's pointer, so a finger takes it away from where the stick left it. It goes back
+        // once the game has drawn a few frames with the click: its buttons look at the pointer on the frame after.
+        private static final int RETURN_FRAMES = 3;
+        private static final long RETURN_POLL_MS = 30, RETURN_MAX_MS = 600;
+        private long returnFrame, returnDeadline;
+        private final Runnable returnCursor = new Runnable() {
+            @Override public void run() {
+                if (frameCount() < returnFrame && android.os.SystemClock.uptimeMillis() < returnDeadline) {
+                    ui.postDelayed(this, RETURN_POLL_MS);
+                } else if (!pointerKept()) {
+                    input.controls.repeatCursor();
+                }
+            }
+        };
+
+        /** The finger has lifted: the cursor returns to where the stick left it; in build mode the stick goes on from the finger instead. */
+        private void cursorAfterTouch(float x, float y) {
+            if (!kenshiGame || input == null || !input.controls.hasCursorControl()) return;
+            if (pointerKept()) {
+                input.controls.moveCursorTo(x + surface.getLeft(), y + surface.getTop());
+                return;
+            }
+            returnFrame = frameCount() + RETURN_FRAMES;
+            returnDeadline = android.os.SystemClock.uptimeMillis() + RETURN_MAX_MS;
+            ui.postDelayed(returnCursor, RETURN_POLL_MS);
+        }
+
         /** Kenshi: the right button a long press holds down (released when the finger lifts or a second finger lands). */
         private boolean rightHeld;
 
@@ -852,6 +886,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             float x = e.getX(), y = e.getY();
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
+                    ui.removeCallbacks(returnCursor);
                     gesture = false; pressed = false; rightClicked = false; pending = true; hovering = false;
                     twoPanning = false;
                     placeMode = placingMode() & 3;
@@ -945,6 +980,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     endTwoPan();
                     pending = false; pressed = false; gesture = false; rightClicked = false;
                     placeMode = 0; hovering = false;
+                    cursorAfterTouch(x, y);
                     break;
             }
         }

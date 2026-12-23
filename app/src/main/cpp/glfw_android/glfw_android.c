@@ -84,6 +84,8 @@ typedef int (*PFN_rd_is_placing)(void);
 // copy, but on an AYN Thor (Android 13) the game got a second one that never saw the surface: it waited 10 s and failed
 // to make its Vulkan surface (2026-12-18). So the first copy in the process publishes its state (shared_attach) and any
 // later copy works on that one: the names below are that state's fields.
+#define HOLD_ZONES_MAX 16
+#define HOLD_ZONES_SECONDS 0.5   // how long they count without a new frame's
 #define SHARED_MAGIC 0x4b44474cu   // "KDGL"
 typedef struct {
     unsigned magic;
@@ -114,6 +116,11 @@ typedef struct {
     _Atomic PFN_rd_is_placing isPlacingCb;
     _Atomic int placing;
     _Atomic unsigned long long frames;   // presented frames, for the FPS overlay
+    // The game's own hold-down keys on screen (rd_hold_zones): x, y, width, height, GLFW key each, and when they were given.
+    int holdZones[HOLD_ZONES_MAX * 5];
+    int holdZoneCount;
+    double holdZonesTime;
+    double pointerKeptTime;   // when the game last asked to keep the pointer where it is (rd_keep_pointer)
 } Shared;
 
 static Shared s_own = {
@@ -249,6 +256,53 @@ API void rd_poll_placing(void) {
 JNIEXPORT jint JNICALL Java_com_kenshidroid_ClrActivity_placingMode(JNIEnv* env, jclass c) {
     (void)env; (void)c;
     return (jint)g_placing;
+}
+
+// A key (a GLFW key code) from inside the game: the Kenshi mobile HUD's own Esc, Shift, F5 and Alt buttons, queued as the
+// launcher's on-screen keys are (glfwKey above), so the game takes them as a keyboard's.
+API void rd_key(int key, int pressed) { push((Event){ .type = EV_KEY, .a = key, .b = pressed }); }
+
+// The Kenshi mobile HUD's hold-down keys (Shift, Alt, Ctrl, the building's turn keys), given every frame they are on screen: five ints
+// each, the rectangle in buffer pixels and the GLFW key. The launcher holds the key while a finger is on one, so that another finger can
+// move the pointer meanwhile, which the game's single pointer cannot do. They lapse when the game stops giving them.
+API void rd_hold_zones(const int* zones, int count) {
+    if (count < 0 || !zones) count = 0;
+    if (count > HOLD_ZONES_MAX) count = HOLD_ZONES_MAX;
+    pthread_mutex_lock(&g_lock);
+    for (int i = 0; i < count * 5; i++) S->holdZones[i] = zones[i];
+    S->holdZoneCount = count;
+    S->holdZonesTime = now_seconds();
+    pthread_mutex_unlock(&g_lock);
+}
+
+// The GLFW key of the hold-down key at a point (buffer pixels), 0 for none.
+JNIEXPORT jint JNICALL Java_com_kenshidroid_ClrActivity_holdKeyAt(JNIEnv* env, jclass c, jfloat x, jfloat y) {
+    (void)env; (void)c;
+    int key = 0;
+    pthread_mutex_lock(&g_lock);
+    if (now_seconds() - S->holdZonesTime < HOLD_ZONES_SECONDS) {
+        for (int i = 0; i < S->holdZoneCount && !key; i++) {
+            const int* z = &S->holdZones[i * 5];
+            if (x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) key = z[4];
+        }
+    }
+    pthread_mutex_unlock(&g_lock);
+    return key;
+}
+
+// The game wants the pointer left where a finger put it (Kenshi's build mode: the ghost follows it), given every frame while so.
+API void rd_keep_pointer(void) {
+    pthread_mutex_lock(&g_lock);
+    S->pointerKeptTime = now_seconds();
+    pthread_mutex_unlock(&g_lock);
+}
+
+JNIEXPORT jboolean JNICALL Java_com_kenshidroid_ClrActivity_pointerKept(JNIEnv* env, jclass c) {
+    (void)env; (void)c;
+    pthread_mutex_lock(&g_lock);
+    int kept = S->pointerKeptTime > 0 && now_seconds() - S->pointerKeptTime < HOLD_ZONES_SECONDS;
+    pthread_mutex_unlock(&g_lock);
+    return kept ? JNI_TRUE : JNI_FALSE;
 }
 
 // Presented frames, for the FPS overlay: counted by the libvulkan.so wrapper at each vkQueuePresentKHR.

@@ -231,6 +231,15 @@ public class InstanceSettings {
         p.edit().putBoolean(pfx + "kenshi_performance_diagnostics", enabled).apply();
     }
 
+    /** Kenshi: MeitouClient's phone layout of its HUD (--mobile-hud). Off by default while it is being built. */
+    public boolean getKenshiMobileHud() {
+        return p.getBoolean(pfx + "kenshi_mobile_hud", false);
+    }
+
+    public void setKenshiMobileHud(boolean enabled) {
+        p.edit().putBoolean(pfx + "kenshi_mobile_hud", enabled).apply();
+    }
+
     // --- Kenshi's 3D resolution: MeitouClient's --render-scale in percent of the screen, 0 = as the preset has it.
     // 67 % is the floor: below it the world turns to mush (and a stored 50 from 0.1.1's first builds reads as 0). ---
     public static final int[] KENSHI_3D_SCALES = { 0, 100, 83, 67 };
@@ -247,7 +256,7 @@ public class InstanceSettings {
 
     // --- Kenshi's Vulkan driver: an imported one's id (game.KenshiDrivers), "" for the phone's own ---
     public String getKenshiVkDriver() {
-        // Never chosen: the built-in Turnip on Adreno 7xx, else the phone's (KenshiDrivers.defaultId). "" chosen is the phone's.
+        // Never chosen: KenshiDrivers.defaultId (the built-in Turnip or the phone's, by the GPU). "" chosen is the phone's.
         if (!p.contains(pfx + "kenshi_vk_driver")) return com.kenshidroid.game.KenshiDrivers.defaultId();
         return p.getString(pfx + "kenshi_vk_driver", "");
     }

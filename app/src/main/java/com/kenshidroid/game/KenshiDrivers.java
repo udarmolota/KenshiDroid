@@ -63,10 +63,27 @@ public final class KenshiDrivers {
         return new Driver(BUILTIN_ID, context.getString(com.kenshidroid.R.string.kd_builtin), library);
     }
 
-    /** The driver an instance uses until the player picks one: the built-in Turnip on Adreno 7xx, else the phone's (""). */
+    /** The Vulkan version MeitouClient needs, 1.3, packed as Android declares it. */
+    private static final int NEEDED_VULKAN = 1 << 22 | 3 << 12;
+
+    /** The weakest Adreno 6xx that meets Kenshi's minimum: the Snapdragon 865's. */
+    private static final int MIN_ADRENO_6XX = 650;
+
+    /** Whether the phone's own driver is too old for Kenshi. False when Android does not say: the game finds out itself. */
+    public static boolean systemTooOld(@NonNull Context context) {
+        int version = com.kenshidroid.GpuInfo.systemVulkan(context);
+        return version > 0 && version < NEEDED_VULKAN;
+    }
+
+    /**
+     * The driver an instance uses until the player picks one: the built-in Turnip on Adreno 7xx, and on an Adreno 650 or newer 6xx
+     * (Snapdragon 865, 870, 888) whose own driver is older than Vulkan 1.3; else the phone's ("").
+     */
     @NonNull
     public static String defaultId() {
-        return com.kenshidroid.GpuInfo.query().adrenoSeries == 7 ? BUILTIN_ID : "";
+        com.kenshidroid.GpuInfo gpu = com.kenshidroid.GpuInfo.query();
+        boolean strong6xx = gpu.adrenoSeries == 6 && gpu.adrenoModel >= MIN_ADRENO_6XX;
+        return gpu.adrenoSeries == 7 || strong6xx && systemTooOld(com.kenshidroid.RimDroidApplication.APP) ? BUILTIN_ID : "";
     }
 
     /**

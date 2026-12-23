@@ -108,12 +108,12 @@ public class WasdStickElement extends ControlElement {
 
     @Override public void draw(Canvas c) {
         float cx = centerX(), cy = centerY();
-        fill.setColor(0x00FFFFFF | ((int)(alpha * 0.20f) << 24));
-        stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));
-        stroke.setStrokeWidth(dp(2));
-        if (highlighted) { stroke.setColor(0xFF33C0FF); stroke.setStrokeWidth(dp(3)); }
+        fill.setColor(fieldColor());
+        stroke.setColor(rimColor());
+        stroke.setStrokeWidth(rimWidth());
         c.drawCircle(cx, cy, outerR(), fill);
         c.drawCircle(cx, cy, outerR(), stroke);
+        fill.setColor(plateColor(pointerId >= 0));
         c.drawCircle(cx + knobX, cy + knobY, knobR(), fill);
         c.drawCircle(cx + knobX, cy + knobY, knobR(), stroke);
     }

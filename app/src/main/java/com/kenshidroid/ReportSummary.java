@@ -59,8 +59,9 @@ public final class ReportSummary {
             new Rule("XML error|Error in Xml|XmlException",
                     "A mod has broken XML (defs or patches): Player.log names the file."),
             new Rule("the game needs 1\\.3|No Vulkan 1\\.3 device",
-                    "The phone's GPU driver offers an older Vulkan than 1.3, which MeitouClient needs: Kenshi cannot run"
-                    + " on this phone. Only a newer GPU driver from the maker could change that."),
+                    "The phone's GPU driver offers an older Vulkan than 1.3, which MeitouClient needs: the phone is most likely"
+                    + " below the minimum (Snapdragon 865 or Dimensity 1000, Vulkan 1.3). Another driver may start Kenshi"
+                    + " (Adreno 6xx: the built-in Turnip; Mali: a PanVK build from the web), but at a low frame rate."),
             new Rule("lacks Vulkan features Meitou requires",
                     "The phone's GPU driver offers Vulkan 1.3 but lacks features MeitouClient needs (named in game_log.txt"
                     + " after \"lacks Vulkan features\"): Kenshi cannot run on this driver. Another driver (settings,"

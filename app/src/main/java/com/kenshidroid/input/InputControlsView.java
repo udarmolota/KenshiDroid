@@ -152,6 +152,46 @@ public class InputControlsView extends View {
         invalidate();
     }
 
+    /** The hold-down keys the game draws itself (Kenshi's mobile HUD: Shift, Alt, Ctrl, the building's turn keys). */
+    public interface GameHoldKeys {
+        /** The key at a point in game pixels, 0 for none. */
+        int keyAt(float x, float y);
+        void key(int key, boolean down);
+    }
+
+    private GameHoldKeys gameHoldKeys;
+    /** The fingers on the game's hold-down keys: pointer id to key. */
+    private final android.util.SparseIntArray heldGameKeys = new android.util.SparseIntArray();
+
+    public void setGameHoldKeys(GameHoldKeys keys) { gameHoldKeys = keys; }
+
+    /** A finger landing on one of the game's hold-down keys holds it until it lifts; true when it did. */
+    private boolean pressGameKey(MotionEvent e) {
+        if (gameHoldKeys == null) return false;
+        int i = e.getActionIndex();
+        int key = gameHoldKeys.keyAt((e.getX(i) - gameLeft) * renderScale, (e.getY(i) - gameTop) * renderScale);
+        if (key == 0) return false;
+        boolean alreadyDown = heldGameKeys.indexOfValue(key) >= 0;
+        heldGameKeys.put(e.getPointerId(i), key);
+        if (!alreadyDown) gameHoldKeys.key(key, true);
+        maybeHaptic();
+        return true;
+    }
+
+    /** The finger left: its key goes up, unless another finger holds the same one. */
+    private boolean releaseGameKey(int pointerId) {
+        int i = heldGameKeys.indexOfKey(pointerId);
+        if (i < 0) return false;
+        int key = heldGameKeys.valueAt(i);
+        heldGameKeys.removeAt(i);
+        if (heldGameKeys.indexOfValue(key) < 0) gameHoldKeys.key(key, false);
+        return true;
+    }
+
+    private void releaseGameKeys() {
+        while (heldGameKeys.size() > 0) releaseGameKey(heldGameKeys.keyAt(0));
+    }
+
     /** The TOGGLE_CONTROLS button (and Kenshi's save button) stays visible/touchable while everything else is hidden. */
     private boolean isControlsToggle(ControlElement el) {
         if (!(el instanceof ButtonElement)) return false;
@@ -224,6 +264,18 @@ public class InputControlsView extends View {
         InputSink.touch(gx(), gy());
         invalidate();   // repaint the overlay cursor (the gamepad path has no touch to trigger it)
     }
+
+    /** Puts the game's pointer back where the controls' cursor is. */
+    public void repeatCursor() { if (curX >= 0) InputSink.touch(gx(), gy()); }
+
+    /** Whether the layout has a control that moves the cursor: a mouse-stick or a touchpad. */
+    public boolean hasCursorControl() {
+        for (ControlElement el : elements) if (el instanceof MouseStickElement || el instanceof TouchpadElement) return true;
+        return false;
+    }
+
+    public float cursorX() { return curX; }
+    public float cursorY() { return curY; }
 
     /** Set the cursor to an ABSOLUTE view position (physical mouse). Same clamp/inject as moveCursorBy. */
     public void moveCursorTo(float x, float y) {
@@ -310,11 +362,15 @@ public class InputControlsView extends View {
         // "first, precise tap on the mouse-stick just pans the screen; the second tap works" bug.
         if (a == MotionEvent.ACTION_DOWN) {
             for (ControlElement el : elements) el.clearStalePointer();
+            releaseGameKeys();
         }
         boolean consumed = false;
+        if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) consumed = releaseGameKey(e.getPointerId(e.getActionIndex()));
+        else if (a == MotionEvent.ACTION_CANCEL) releaseGameKeys();
         // Broadcast; on DOWN the first element to claim the pointer wins. A full-screen touchpad
         // claims everywhere, so on a DOWN it is offered the touch only after every other control.
         for (int pass = 0; pass < 2 && !(down && consumed); pass++) {
+            if (down && pass == 1 && pressGameKey(e)) { consumed = true; break; }   // before a full-screen touchpad
             for (ControlElement el : elements) {
                 boolean wide = el instanceof TouchpadElement && ((TouchpadElement) el).catchesWholeScreen();
                 if (down ? (wide != (pass == 1)) : pass == 1) continue;
@@ -324,11 +380,19 @@ public class InputControlsView extends View {
                 if (el.handleTouch(e)) { consumed = true; if (down) break; }
             }
         }
+        if (down && !consumed && !controlsHidden) {
+            for (ControlElement el : elements) {
+                if (el instanceof MouseStickElement && ((MouseStickElement) el).claimNear(e)) { consumed = true; break; }
+            }
+        }
         return consumed; // false -> Activity gets it (pinch-zoom / direct tap)
     }
 
     /** Release any held inputs (call when leaving the game / pausing). */
-    public void resetAll() { for (ControlElement el : elements) el.reset(); }
+    public void resetAll() {
+        for (ControlElement el : elements) el.reset();
+        releaseGameKeys();
+    }
 
     // ============================== drawing ===================================
 

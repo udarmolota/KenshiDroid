@@ -313,7 +313,8 @@
     "sensitivity": 2.0,
     "shape": "RECT",
     "text": "Alt",
-    "type": "BUTTON"
+    "type": "BUTTON",
+    "icon": "pack_rimdroid_default_names.png"
   },
   {
     "alpha": 28,
@@ -330,7 +331,8 @@
     "sensitivity": 2.0,
     "shape": "CIRCLE",
     "text": "F5",
-    "type": "BUTTON"
+    "type": "BUTTON",
+    "icon": "pack_rimdroid_default_save.png"
   },
   {
     "alpha": 28,

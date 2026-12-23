@@ -102,10 +102,9 @@ public class TouchpadElement extends ControlElement {
         if (catchesWholeScreen()) return;   // the whole screen is the pad: nothing to draw over the game
         updateRect();
         float r = dp(CORNER_DP) * scale;
-        fill.setColor(0x00FFFFFF | ((int) (alpha * (pointerId >= 0 ? 0.45f : 0.25f)) << 24));
-        stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));
-        stroke.setStrokeWidth(dp(2));
-        if (highlighted) { stroke.setColor(0xFF33C0FF); stroke.setStrokeWidth(dp(3)); }
+        fill.setColor(fieldColor());
+        stroke.setColor(rimColor());
+        stroke.setStrokeWidth(rimWidth());
         c.drawRoundRect(rect, r, r, fill);
         if (!noOutline || highlighted) c.drawRoundRect(rect, r, r, stroke);
     }

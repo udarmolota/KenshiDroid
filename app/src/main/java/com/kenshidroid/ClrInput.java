@@ -10,6 +10,7 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 
+import com.kenshidroid.input.Binding;
 import com.kenshidroid.input.InputControlsView;
 import com.kenshidroid.input.InputSink;
 
@@ -28,6 +29,14 @@ final class ClrInput implements InputSink.Backend {
     ClrInput(Context context, FrameLayout root, String instanceName) {
         InputSink.setBackend(this);
         controls = new InputControlsView(context, 1f, instanceName);   // the game fills the screen
+        // Kenshi's mobile HUD has Shift, Alt, Ctrl and other keys of its own to hold. Our buttons of the same keys stay: the player removes
+        // the ones they do not want in the controls editor.
+        if (instanceName != null && new InstanceSettings(instanceName).getKenshiMobileHud()) {
+            controls.setGameHoldKeys(new InputControlsView.GameHoldKeys() {
+                @Override public int keyAt(float x, float y) { return ClrActivity.holdKeyAt(x, y); }
+                @Override public void key(int key, boolean down) { ClrActivity.inKey(key, down ? 1 : 0, 0); }
+            });
+        }
         root.addView(controls, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         keyboard = new KeyboardCatcher(context);

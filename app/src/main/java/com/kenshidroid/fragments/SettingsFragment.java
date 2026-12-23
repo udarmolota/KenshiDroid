@@ -37,6 +37,8 @@ public class SettingsFragment extends Fragment {
 
     /** Pass the instance name via arguments so this page edits THAT instance's settings. */
     public static final String ARG_INSTANCE = "instance";
+    /** Kenshi: open the list of Vulkan drivers at once (the launcher's old Vulkan warning). */
+    public static final String ARG_PICK_DRIVER = "pick_driver";
 
     private LauncherPreferences prefs;
     private InstanceSettings inst;   // per-instance: renderer / driver / debug / interpreter / scale / controls
@@ -478,11 +480,14 @@ public class SettingsFragment extends Fragment {
         com.kenshidroid.InstanceSettings inst = gi.settings();
         view.findViewById(R.id.card_texq).setVisibility(View.GONE);
         for (int id : new int[] { R.id.card_kenshi_preset, R.id.card_kenshi_tex, R.id.card_kenshi_3d,
-                R.id.card_kenshi_driver, R.id.card_kenshi_performance })
+                R.id.card_kenshi_driver, R.id.card_kenshi_mobile_hud, R.id.ll_kenshi_performance })
             view.findViewById(id).setVisibility(View.VISIBLE);
         Switch performance = view.findViewById(R.id.sw_kenshi_performance);
         performance.setChecked(inst.getKenshiPerformanceDiagnostics());
         performance.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiPerformanceDiagnostics(enabled));
+        Switch mobileHud = view.findViewById(R.id.sw_kenshi_mobile_hud);
+        mobileHud.setChecked(inst.getKenshiMobileHud());
+        mobileHud.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiMobileHud(enabled));
         foldable(view.findViewById(R.id.tv_kq_header), view.findViewById(R.id.ll_kq_body), R.string.kq_label);
         foldable(view.findViewById(R.id.tv_k3_header), view.findViewById(R.id.ll_k3_body), R.string.k3_label);
         foldable(view.findViewById(R.id.tv_kd_header), view.findViewById(R.id.ll_kd_body), R.string.kd_label);
@@ -495,6 +500,15 @@ public class SettingsFragment extends Fragment {
         });
 
         bindKenshiDriver(view, gi);
+        if (getArguments() != null && getArguments().getBoolean(ARG_PICK_DRIVER)) {
+            getArguments().remove(ARG_PICK_DRIVER);   // once, not again when the screen is rebuilt
+            android.widget.Button driver = view.findViewById(R.id.btn_kenshi_driver);
+            driver.post(() -> {
+                if (!isAdded()) return;
+                driver.requestRectangleOnScreen(new android.graphics.Rect(0, 0, driver.getWidth(), driver.getHeight()), true);
+                driver.performClick();
+            });
+        }
 
         // The 3D resolution: as the preset has it, or a percent of the screen of its own.
         android.widget.RadioGroup scales = view.findViewById(R.id.rg_kenshi_3d);

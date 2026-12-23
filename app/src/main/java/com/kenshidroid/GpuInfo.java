@@ -125,6 +125,24 @@ public final class GpuInfo {
         return adrenoModel > 0;
     }
 
+    /** An ARM Mali or Immortalis: PanVK is the open driver for it, as Turnip is for Adreno. */
+    public boolean isMali() {
+        String name = renderer == null ? "" : renderer.toLowerCase(java.util.Locale.ROOT);
+        return name.contains("mali") || name.contains("immortalis");
+    }
+
+    /** The phone's own Vulkan version as Android declares it (VK_MAKE_API_VERSION's packing), 0 when it declares none. */
+    public static int systemVulkan(@NonNull android.content.Context context) {
+        for (android.content.pm.FeatureInfo f : context.getPackageManager().getSystemAvailableFeatures()) {
+            if (android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION.equals(f.name)) return f.version;
+        }
+        return 0;
+    }
+
+    /** A packed Vulkan version as "1.1". */
+    @NonNull
+    public static String vulkanName(int version) { return ((version >>> 22) & 0x7f) + "." + ((version >>> 12) & 0x3ff); }
+
     /** True when EGL returned a real renderer, including a positively identified non-Adreno GPU. */
     public boolean isKnownGpu() {
         return renderer != null && !renderer.trim().isEmpty();

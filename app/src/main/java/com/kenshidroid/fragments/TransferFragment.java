@@ -222,7 +222,7 @@ public class TransferFragment extends Fragment {
         exportFor = gi;
         pending = what;
         String kind = what == SAVES ? "saves" : what == MODS ? "mods" : what == SETTINGS ? "settings" : "controls";
-        String name = "rimdroid_" + kind + "_" + gi.getName().replaceAll("[^A-Za-z0-9._-]", "_") + "_"
+        String name = "kenshidroid_" + kind + "_" + gi.getName().replaceAll("[^A-Za-z0-9._-]", "_") + "_"
                 + new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(new java.util.Date());
         if (what == CONTROLS) exportJson.launch(name + ".json");
         else exportZip.launch(name + ".zip");

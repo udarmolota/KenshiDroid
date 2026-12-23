@@ -439,9 +439,13 @@ public class LauncherFragment extends Fragment {
         Navigation.findNavController(requireView()).navigate(R.id.action_update_instance, b);
     }
 
-    private void openInstanceSettings(GameInstance gi) {
+    private void openInstanceSettings(GameInstance gi) { openInstanceSettings(gi, false); }
+
+    /** The instance's settings, with the list of Vulkan drivers open right away when {@code pickDriver}. */
+    private void openInstanceSettings(GameInstance gi, boolean pickDriver) {
         Bundle b = new Bundle();
         b.putString(SettingsFragment.ARG_INSTANCE, gi.getName());
+        b.putBoolean(SettingsFragment.ARG_PICK_DRIVER, pickDriver);
         Navigation.findNavController(requireView()).navigate(R.id.action_settings, b);
     }
 
@@ -571,6 +575,7 @@ public class LauncherFragment extends Fragment {
                     .show();
             return;
         }
+        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi) && warnOldVulkan(gi)) return;
         com.kenshidroid.InstanceSettings instSettings = gi.settings();
         // An instance that stayed on box64 while this APK carries the native engine: say so once.
         if (instSettings.getEngine() != com.kenshidroid.InstanceSettings.ENGINE_NATIVE
@@ -588,6 +593,34 @@ public class LauncherFragment extends Fragment {
             return;
         }
         startGame(gi);
+    }
+
+    /**
+     * Kenshi on the phone's own driver, and that driver older than Vulkan 1.3: the game would only close after a few seconds, so
+     * the player is told before it starts, with the driver to try for this GPU. True when the dialog took over the launch.
+     */
+    private boolean warnOldVulkan(GameInstance gi) {
+        android.content.Context context = requireContext();
+        // An imported or built-in driver brings its own Vulkan version.
+        if (com.kenshidroid.game.KenshiDrivers.find(context, gi.settings().getKenshiVkDriver()) != null
+                || !com.kenshidroid.game.KenshiDrivers.systemTooOld(context)) return false;
+
+        com.kenshidroid.GpuInfo gpu = com.kenshidroid.GpuInfo.query();
+        String vulkan = com.kenshidroid.GpuInfo.vulkanName(com.kenshidroid.GpuInfo.systemVulkan(context));
+        String message = getString(R.string.below_min_msg, gpu.displayName(), vulkan);
+        // The built-in Turnip covers Adreno 6xx and newer; the drivers of other GPUs are the player's to find, if there are any.
+        int advice = gpu.adrenoSeries >= 6 ? R.string.below_min_turnip : gpu.isMali() ? R.string.below_min_panvk : 0;
+        if (advice != 0) message += "\n\n" + getString(advice);
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder dialog =
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                        .setTitle(R.string.below_min_title)
+                        .setMessage(message)
+                        .setNeutralButton(R.string.below_min_start, (d, w) -> startGame(gi))
+                        .setNegativeButton(android.R.string.cancel, null);
+        if (advice != 0) dialog.setPositiveButton(R.string.below_min_driver, (d, w) -> openInstanceSettings(gi, true));
+        dialog.show();
+        return true;
     }
 
     /**

@@ -16,12 +16,15 @@ public class MouseStickElement extends ControlElement {
     private static final float MIN_SENS = 0.25f, MAX_SENS = 8.0f;
     private static final float TAP_MOVE_DP = 12f;
     private static final long  TAP_MS = 250;
+    /** How far outside the ring a finger still takes the stick, when no other control is under it. */
+    private static final float NEAR_DP = 20f;
 
     private float sensitivity;
 
     private int pointerId = -1;
     private float lastX, lastY, downX, downY;
     private long downT;
+    private float downCursorX, downCursorY;   // the cursor when the finger landed
     private boolean moved;
     private float knobX, knobY; // visual thumb, relative offset applied in draw
 
@@ -38,9 +41,37 @@ public class MouseStickElement extends ControlElement {
     private float outerR() { return dp(OUTER_DP) * scale; }
     private float knobR()  { return dp(KNOB_DP) * scale; }
 
-    @Override public boolean isPointOver(float x, float y) {
-        float dx = x - centerX(), dy = y - centerY(); float r = outerR();
+    @Override public boolean isPointOver(float x, float y) { return isWithin(x, y, outerR()); }
+
+    private boolean isWithin(float x, float y, float r) {
+        float dx = x - centerX(), dy = y - centerY();
         return dx * dx + dy * dy <= r * r;
+    }
+
+    /**
+     * A finger down just past the ring: takes the stick too, so that a near miss does not reach the game (it panned the map or clicked
+     * there). The view offers it only what no control and no key of the game has taken.
+     */
+    boolean claimNear(MotionEvent e) { return claim(e, outerR() + dp(NEAR_DP)); }
+
+    /** Takes the finger that has just landed if it is within {@code r} of the centre and the stick is free. */
+    private boolean claim(MotionEvent e, float r) {
+        int idx = e.getActionIndex();
+        // Claim ANY down landing on the stick — even if we still "own" a stale pointerId whose
+        // UP never arrived (an in-game menu can swallow it). Re-claim only when the owned pointer
+        // is a GHOST (not present in this event), so we never steal a genuinely active finger.
+        // Without this the stick stays "transparent" after a menu and the touch falls through to
+        // the map-pan gesture (the "camera drifts when I press the stick" bug). Covers POINTER_DOWN
+        // too (a second finger while another is held), which the DOWN-only clearStalePointer missed.
+        if (!isWithin(e.getX(idx), e.getY(idx), r)
+                || (pointerId >= 0 && e.findPointerIndex(pointerId) >= 0)) return false;
+        pointerId = e.getPointerId(idx);
+        lastX = downX = e.getX(idx); lastY = downY = e.getY(idx);
+        downT = e.getEventTime(); moved = false;
+        downCursorX = view.cursorX(); downCursorY = view.cursorY();
+        clampKnob(lastX, lastY);
+        view.invalidate();
+        return true;
     }
 
     @Override public boolean handleTouch(MotionEvent e) {
@@ -50,22 +81,7 @@ public class MouseStickElement extends ControlElement {
         switch (action) {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN:
-                // Claim ANY down landing on the stick — even if we still "own" a stale pointerId whose
-                // UP never arrived (an in-game menu can swallow it). Re-claim only when the owned pointer
-                // is a GHOST (not present in this event), so we never steal a genuinely active finger.
-                // Without this the stick stays "transparent" after a menu and the touch falls through to
-                // the map-pan gesture (the "camera drifts when I press the stick" bug). Covers POINTER_DOWN
-                // too (a second finger while another is held), which the DOWN-only clearStalePointer missed.
-                if (isPointOver(e.getX(idx), e.getY(idx))
-                        && (pointerId < 0 || e.findPointerIndex(pointerId) < 0)) {
-                    pointerId = pid;
-                    lastX = downX = e.getX(idx); lastY = downY = e.getY(idx);
-                    downT = e.getEventTime(); moved = false;
-                    clampKnob(lastX, lastY);
-                    view.invalidate();
-                    return true;
-                }
-                return false;
+                return claim(e, outerR());
             case MotionEvent.ACTION_MOVE: {
                 if (pointerId < 0) return false;
                 int i = e.findPointerIndex(pointerId);
@@ -84,6 +100,8 @@ public class MouseStickElement extends ControlElement {
                 boolean cancel = (action == MotionEvent.ACTION_CANCEL);
                 if (cancel || pid == pointerId) {
                     if (!cancel && !moved && e.getEventTime() - downT < TAP_MS) {
+                        // A tapping finger always slides a little and the cursor with it: the click is where the cursor was aimed.
+                        view.moveCursorTo(downCursorX, downCursorY);
                         view.tapCursor(Binding.MOUSE_LEFT);
                     }
                     pointerId = -1; knobX = knobY = 0; view.invalidate();
@@ -107,12 +125,12 @@ public class MouseStickElement extends ControlElement {
 
     @Override public void draw(Canvas c) {
         float cx = centerX(), cy = centerY();
-        fill.setColor(0x00FFFFFF | ((int)(alpha * 0.30f) << 24));
-        stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));
-        stroke.setStrokeWidth(dp(2));
-        if (highlighted) { stroke.setColor(0xFF33C0FF); stroke.setStrokeWidth(dp(3)); }
+        fill.setColor(fieldColor());
+        stroke.setColor(rimColor());
+        stroke.setStrokeWidth(rimWidth());
         c.drawCircle(cx, cy, outerR(), fill);
         c.drawCircle(cx, cy, outerR(), stroke);
+        fill.setColor(plateColor(pointerId >= 0));
         c.drawCircle(cx + knobX, cy + knobY, knobR(), fill);
         c.drawCircle(cx + knobX, cy + knobY, knobR(), stroke);
     }

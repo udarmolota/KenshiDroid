@@ -49,6 +49,30 @@ public abstract class ControlElement {
     public void  setAlpha(int a) { alpha = clampInt(a, 0, 255); }
     public void  setHighlighted(boolean h) { highlighted = h; }
 
+    // ---- the look: the plates of Kenshi's mobile HUD (MeitouClient's UiTokens), see-through by the element's opacity ----
+
+    private static final int PLATE = 0x191412, PLATE_PRESSED = 0x4A3E33;   // the panels' dark brown; lighter under a finger
+    private static final int RIM = 0xC4AE8C;
+    private static final int INK = 0xAFA68B, INK_PRESSED = 0xD9CEB8;       // the game's button text, and a pressed button's
+
+    /** The dark plate under a control. */
+    protected int plateColor(boolean pressed) {
+        return argb(pressed ? PLATE_PRESSED : PLATE, alpha * 5f + (pressed ? 40 : 0));
+    }
+
+    /** The wide field of a stick or a touchpad: half as dense, the game shows through. */
+    protected int fieldColor() { return argb(PLATE, alpha * 2.5f); }
+
+    /** The thin line round a control; the editor's blue one while it is selected ({@link #highlighted}). */
+    protected int rimColor() { return highlighted ? 0xFF33C0FF : argb(RIM, 30 + alpha * 2f); }
+
+    protected float rimWidth() { return dp(highlighted ? 3f : 1.5f); }
+
+    /** What is drawn on the plate: an icon, a label, grip lines. */
+    protected int inkColor(boolean pressed) { return argb(pressed ? INK_PRESSED : INK, 75 + alpha * 5.5f + (pressed ? 40 : 0)); }
+
+    private static int argb(int rgb, float a) { return rgb | clampInt(Math.round(a), 0, 255) << 24; }
+
     /** dp -> px helper using the parent view's density. */
     protected float dp(float v) { return v * view.density(); }
 

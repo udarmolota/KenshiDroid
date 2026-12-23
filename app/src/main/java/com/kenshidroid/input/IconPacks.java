@@ -35,7 +35,8 @@ import java.util.zip.ZipInputStream;
  * its label), named by action — see {@link #ACTIONS}: click, right_click, middle_click, zoom_in,
  * zoom_out, menu, pause, accept, speed_1..speed_4, architect, work, schedule, assign, animals,
  * wildlife, research, quests, world, history, rotate_left, rotate_right, queue, forbid,
- * prev_colonist, next_colonist, camera_up/down/left/right, keyboard, toggle_controls — plus any other
+ * prev_colonist, next_colonist, camera_up/down/left/right, keyboard, toggle_controls, names (Alt: the names of the
+ * items on the ground), save — plus any other
  * PNG, kept as an icon to pick by hand. An optional pack.json gives the name:
  * {"format": 1, "name": "...", "author": "..."}; "tint": false marks colour pictures, shown in their
  * own colours. Imported packs live in the app's home (control_icon_packs/&lt;id&gt;/), built-in ones in
@@ -235,9 +236,14 @@ public final class IconPacks {
         ACTIONS.put(Binding.KEY_F2, "speed_1");   // Kenshi: normal speed
         ACTIONS.put(Binding.KEY_F3, "speed_2");   // Kenshi: fast
         ACTIONS.put(Binding.KEY_F4, "speed_3");   // Kenshi: fastest
-        ACTIONS.put(Binding.KEY_Q, "rotate_left");
-        ACTIONS.put(Binding.KEY_E, "rotate_right");
+        ACTIONS.put(Binding.KEY_Q, "camera_left");
+        ACTIONS.put(Binding.KEY_E, "camera_right");
+        ACTIONS.put(Binding.KEY_COMMA, "rotate_left");    // Kenshi: turns the building being placed
+        ACTIONS.put(Binding.KEY_PERIOD, "rotate_right");
         ACTIONS.put(Binding.KEY_LSHIFT, "queue");
+        ACTIONS.put(Binding.KEY_LCTRL, "middle_click");   // held, the cursor turns the camera, as the middle button does
+        ACTIONS.put(Binding.KEY_LALT, "names");
+        ACTIONS.put(Binding.SAVE_CURRENT, "save");
         ACTIONS.put(Binding.KEY_UP, "camera_up");
         ACTIONS.put(Binding.KEY_DOWN, "camera_down");
         ACTIONS.put(Binding.KEY_LEFT, "camera_left");
@@ -317,10 +323,10 @@ public final class IconPacks {
     }
 
     /** Icons a built-in pack gained after layouts were made with it: see {@link #fillNewIcons}. */
-    private static final java.util.Set<String> NEW_ICONS = java.util.Collections.singleton("inventory");
+    private static final java.util.Set<String> NEW_ICONS = new java.util.HashSet<>(Arrays.asList("inventory", "names", "save"));
 
     /**
-     * A layout on a built-in pack gets the icons the pack gained since it was made (the inventory bag, 2026-12-15),
+     * A layout on a built-in pack gets the icons the pack gained since it was made (the inventory bag, 2026-12-15; the price tag and the floppy disk, 2026-12-23),
      * on buttons that still show their label; a button with a picture keeps it. True when a button changed.
      */
     public static boolean fillNewIcons(@NonNull Context context, @NonNull InputControlsView view) {

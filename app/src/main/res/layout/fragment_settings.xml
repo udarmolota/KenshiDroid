@@ -570,7 +570,7 @@
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_kenshi_performance"
+        android:id="@+id/card_kenshi_mobile_hud"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
@@ -584,18 +584,19 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- MeitouClient's phone layout of the Meitou HUD (the mobile-hud option). -->
             <Switch
-                android:id="@+id/sw_kenshi_performance"
+                android:id="@+id/sw_kenshi_mobile_hud"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
-                android:text="@string/kenshi_performance"
+                android:text="@string/kenshi_mobile_hud"
                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/kenshi_performance_hint"
+                android:text="@string/kenshi_mobile_hud_hint"
                 android:textAppearance="?attr/textAppearanceBodySmall" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -940,6 +941,30 @@
               android:alpha="0.7"
               android:text="@string/compat_mode_hint" />
 
+          <!-- Kenshi only, and last in the card: a tool for bug reports, not a setting to play with. -->
+          <LinearLayout
+              android:id="@+id/ll_kenshi_performance"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="16dp"
+              android:orientation="vertical"
+              android:visibility="gone">
+
+            <Switch
+                android:id="@+id/sw_kenshi_performance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="@string/kenshi_performance" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:alpha="0.7"
+                android:text="@string/kenshi_performance_hint" />
+          </LinearLayout>
 
           <!-- Hidden dev/diagnostic elements — kept so SettingsFragment.findViewById() still resolves
                them (set GONE in code). Do not remove. -->
