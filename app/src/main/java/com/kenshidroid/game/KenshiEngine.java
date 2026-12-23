@@ -119,6 +119,11 @@ public final class KenshiEngine {
         return a;
     }
 
+    /** Whether a preset draws shadows, SSAO and the like (presetArgs): High and Ultra. */
+    public static boolean presetHasLight(int preset) {
+        return preset >= 2;
+    }
+
     /** The 3D resolution a preset gives, in percent of the screen (presetArgs' --render-scale; --low-end's 0.83). */
     public static int presetRenderScale(int preset) {
         return preset <= 1 ? 67 : 83;   // High keeps --low-end's 0.83, Ultra sets the same

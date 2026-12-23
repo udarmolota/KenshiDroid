@@ -575,7 +575,7 @@ public class LauncherFragment extends Fragment {
                     .show();
             return;
         }
-        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi) && warnOldVulkan(gi)) return;
+        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi) && (warnOldVulkan(gi) || warnLightOnOwnDriver(gi))) return;
         com.kenshidroid.InstanceSettings instSettings = gi.settings();
         // An instance that stayed on box64 while this APK carries the native engine: say so once.
         if (instSettings.getEngine() != com.kenshidroid.InstanceSettings.ENGINE_NATIVE
@@ -620,6 +620,41 @@ public class LauncherFragment extends Fragment {
                         .setNegativeButton(android.R.string.cancel, null);
         if (advice != 0) dialog.setPositiveButton(R.string.below_min_driver, (d, w) -> openInstanceSettings(gi, true));
         dialog.show();
+        return true;
+    }
+
+    /**
+     * High or Ultra on an Adreno 8xx's own driver: an Adreno 840's (512.842.53) lost the device while the world loaded, every time
+     * with High's light and never without it, and the built-in Turnip loaded the same save. The player is offered that driver
+     * before the start. True when the dialog took over the launch.
+     */
+    private boolean warnLightOnOwnDriver(GameInstance gi) {
+        android.content.Context context = requireContext();
+        com.kenshidroid.InstanceSettings settings = gi.settings();
+        if (settings.isOwnDriverWarningOff() || !com.kenshidroid.game.KenshiEngine.presetHasLight(settings.getKenshiPreset())
+                || com.kenshidroid.game.KenshiDrivers.find(context, settings.getKenshiVkDriver()) != null
+                || com.kenshidroid.GpuInfo.query().adrenoSeries != 8) return false;
+
+        android.widget.CheckBox dontShow = new android.widget.CheckBox(context);
+        dontShow.setText(R.string.own_driver_dont_show);
+        android.widget.FrameLayout box = new android.widget.FrameLayout(context);
+        int side = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(side, 0, side, 0);
+        box.addView(dontShow);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.own_driver_title)
+                .setMessage(R.string.own_driver_msg)
+                .setView(box)
+                .setPositiveButton(R.string.own_driver_turnip, (d, w) -> {
+                    settings.setKenshiVkDriver(com.kenshidroid.game.KenshiDrivers.BUILTIN_ID);
+                    startGame(gi);
+                })
+                .setNeutralButton(R.string.own_driver_start, (d, w) -> {
+                    if (dontShow.isChecked()) settings.setOwnDriverWarningOff();
+                    startGame(gi);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
         return true;
     }
 

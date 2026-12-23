@@ -265,6 +265,15 @@ public class InstanceSettings {
         p.edit().putString(pfx + "kenshi_vk_driver", id == null ? "" : id).apply();
     }
 
+    /** Whether the player asked not to see the warning about this phone's own driver and the presets with light again. */
+    public boolean isOwnDriverWarningOff() {
+        return p.getBoolean(pfx + "kenshi_own_driver_warning_off", false);
+    }
+
+    public void setOwnDriverWarningOff() {
+        p.edit().putBoolean(pfx + "kenshi_own_driver_warning_off", true).apply();
+    }
+
     // --- Text size, RimWorld 1.7: the game's text in percent (100 / 120 / 130 / 140), windows keep
     // their size. 120 by default: at 100 the text is hard to read on a phone. ---
     public static final int[] TEXT_SCALES = { 100, 120, 130, 140 };
