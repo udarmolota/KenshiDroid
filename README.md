@@ -8,7 +8,7 @@
 [MeitouClient](https://github.com/VlcekM/MeitouClient), an open-source reimplementation of Kenshi's engine,
 using **your own copy of the game**.
 
-> **KenshiDroid is still in early testing.** It plays, but expect rough edges: tell us how it runs on your phone
+> **KenshiDroid is in beta.** It plays, but expect rough edges: tell us how it runs on your phone
 > (see [Feedback](#feedback)).
 
 ## Features

@@ -342,6 +342,21 @@ public final class IconPacks {
         return changed;
     }
 
+    /** The RimDroid pack's icons that the Mobile Meitou pack draws anew, as layouts name them. */
+    private static final java.util.regex.Pattern REDRAWN = java.util.regex.Pattern.compile(
+            "pack_rimdroid_default_(camera_left|camera_right|click|inventory|keyboard|menu|middle_click|pause|queue|right_click"
+                    + "|rotate_left|rotate_right|speed_[123]|toggle_controls|zoom_in|zoom_out)\\.png");
+
+    /**
+     * A layout saved before the Mobile Meitou pack (2026-12-23) with its RimDroid icons changed to that pack's; the ones it has no
+     * picture for stay. Done once per instance ({@link com.kenshidroid.InstanceSettings#getControlsJson}): the RimDroid pack chosen
+     * afterwards is kept.
+     */
+    @NonNull
+    public static String withMeitouIcons(@NonNull String layoutJson) {
+        return REDRAWN.matcher(layoutJson).replaceAll("pack_mobile_meitou_$1.png");
+    }
+
     /** Copies one pack icon into control_icons/ and shows it on the button. */
     public static boolean setIcon(@NonNull Context context, @NonNull Pack pack, @NonNull String icon,
                                   @NonNull ButtonElement button) {

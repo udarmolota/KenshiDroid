@@ -373,7 +373,7 @@
     <string name="vk_compat_off">关闭</string>
     <string name="vk_compat_hint">如果画面在标志或菜单处卡住而游戏仍在运行，请开启。画面相同，只是 Unity 构建每一帧的方式不同。下次启动生效。</string>
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>图形</b>\nFPS 上限现已生效。内置 Turnip 驱动在 Adreno 7xx 上默认启用（尚未在 6xx 上测试）。驱动无法编译草地着色器的手机不会再退回启动器。\n\n<b>操作</b>\n新增 R 按钮，放置建筑时可旋转建筑（在控件编辑器中点击“重置”即可获得新布局）。为按钮选择的图标现在会保留。手柄：镜头俯仰现为 B + LB/RB。\n\n<b>Android 13 掌机</b>\n游戏不再卡在菜单之前，导入的驱动现在可以加载。\n\n<b>性能诊断</b>\n在设置中开启，游玩 3–5 分钟，然后在再次启动前发送错误报告。可能会略微降低 FPS。</string>
+    <string name="release_notes_body"><b>移动界面（测试）</b>\n为手机重新布局的 Kenshi 界面：两侧是按键栏和菜单栏，窗口和文字更大，角色遭到攻击时会有提示。请先选择 Meitou 界面风格，再在实例设置中开启。\n\n<b>修复</b>\n切换到其他应用再返回时，游戏不再关闭。鼠标摇杆更容易按中。\n\n<b>新外观与颜色</b>\n全新的屏幕按钮。游戏内的界面设置（Meitou 风格）新增：物品价格边框、技能颜色和彩色身体状态条。拖动过的窗口会在原来的位置打开。\n\n<b>Steam</b>\n侧边菜单 → Steam 账号：Steam 可以统计你的游戏时长（仅限 Steam 版）。\n\n<b>更新的引擎</b>\nMeitouClient 0.44.1：寻路更好，战斗更接近原版，全新的海洋与光照。请备份存档：旧版本可能无法打开。</string>
     <string name="nav_mods">模组</string>
     <string name="mods_active">已启用（%1$d）— 按加载顺序</string>
     <string name="mods_inactive">未启用（%1$d）</string>

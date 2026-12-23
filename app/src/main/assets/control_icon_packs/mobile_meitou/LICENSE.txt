@@ -1,0 +1,4 @@
+Mobile Meitou Icon Pack artwork
+
+Made for KenshiDroid with the help of AI tools, to match the phone layout of MeitouClient's interface: white 256-pixel PNGs.
+No Kenshi artwork or third-party icon set was used.

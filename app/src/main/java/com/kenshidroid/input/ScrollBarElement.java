@@ -22,7 +22,7 @@ public class ScrollBarElement extends ControlElement {
     private float lastY;
 
     /** The arrow, from the built-in icon pack. */
-    private static final String ARROWS = "pack_rimdroid_default_scroll.png";
+    private static final String ARROWS = "pack_mobile_meitou_scroll.png";
 
     private final RectF rect = new RectF();
     private final RectF arrowRect = new RectF();

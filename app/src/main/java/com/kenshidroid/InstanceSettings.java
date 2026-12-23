@@ -421,11 +421,16 @@ public class InstanceSettings {
 
     // --- On-screen controls layout (per-instance JSON) ---
     public String getControlsJson() {
-        return real.getString(pfx + "controls", global.getControlsJson());
+        String json = real.getString(pfx + "controls", global.getControlsJson());
+        if (json == null || real.getBoolean(pfx + "meitou_icons", false)) return json;
+        String renewed = com.kenshidroid.input.IconPacks.withMeitouIcons(json);
+        if (!renewed.equals(json)) setControlsJson(renewed);
+        return renewed;
     }
 
     public void setControlsJson(String json) {
-        real.edit().putString(pfx + "controls", json).apply();
+        // A layout saved from now on keeps the icon pack chosen for it (see getControlsJson).
+        real.edit().putString(pfx + "controls", json).putBoolean(pfx + "meitou_icons", true).apply();
     }
 
     public void clearControlsJson() {
