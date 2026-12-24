@@ -12,9 +12,13 @@ $assets = Join-Path $root 'app\src\dotnet\assets\dotnet'
 $work = Join-Path $root 'app\build\kenshi'
 
 # MeitouClient: published without an app host or a runtime identifier (plain IL, the runtime is the app's).
+# The commit goes into the assembly: a multiplayer server refuses a client whose tag and commit differ from its own,
+# and the .revision file a plain build writes is not among the files copied below. Seven digits, as in a shallow clone.
+$commit = & git -C (Join-Path $root 'meitou') rev-parse --short=7 HEAD
+if ($LASTEXITCODE -ne 0 -or -not $commit) { throw 'cannot read the commit of meitou/' }
 $publish = Join-Path $work 'publish'
 if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
-& $Dotnet publish (Join-Path $root 'meitou\src\Meitou.Game\Meitou.Game.csproj') -c Release -o $publish -p:UseAppHost=false -nologo -v:m
+& $Dotnet publish (Join-Path $root 'meitou\src\Meitou.Game\Meitou.Game.csproj') -c Release -o $publish -p:UseAppHost=false "-p:BuildGitCommit=$commit" -nologo -v:m
 if ($LASTEXITCODE -ne 0) { throw 'publishing MeitouClient failed' }
 $meitou = Join-Path $assets 'meitou'
 if (Test-Path $meitou) { Remove-Item -Recurse -Force $meitou }

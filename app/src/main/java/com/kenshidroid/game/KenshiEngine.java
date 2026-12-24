@@ -217,12 +217,15 @@ public final class KenshiEngine {
      * around the system loader (vulkan_wrapper.c: the FPS counter, BC re-encoding for GPUs without BC).
      * Without a file named libvulkan.so here, Silk.NET's Android name went to the linker, which answers with
      * the system's libvulkan.so, a public library: the wrapper was never loaded.
+     * libzstd.so is for ZstdNet, which unpacks what a multiplayer server sends: the zstd of the Steam download
+     * (zstd-jni in app/build.gradle, its version is in the file name) exports the plain ZSTD_ functions as well.
      */
     private static final String[][] DESKTOP_NAMES = {
             { "libglfw.so.3", "libglfw.so" },
             { "libvulkan.so.1", "libvulkan.so" },
             { "libvulkan.so", "libvulkan.so" },
             { "libopenal.so.1", "libopenal.so" },
+            { "libzstd.so", "libzstd-jni-1.5.7-6.so" },
     };
 
     private static void linkDesktopNames(File meitou, String nativeLibs) {
