@@ -236,7 +236,8 @@ public class TransferFragment extends Fragment {
         final Context app = requireContext().getApplicationContext();
         new Thread(() -> {
             String msg;
-            try (OutputStream out = app.getContentResolver().openOutputStream(uri)) {
+            // "wt": plain "w" leaves the tail of a longer file the player chose to overwrite.
+            try (OutputStream out = app.getContentResolver().openOutputStream(uri, "wt")) {
                 if (out == null) throw new java.io.IOException("cannot open the file");
                 if (what == CONTROLS) {
                     // An instance with no layout of its own plays the bundled default: export that.

@@ -86,7 +86,10 @@ public final class GameDataTransfer {
             if (f.isDirectory()) {
                 zipDir(f, name, zos, buf, r);
             } else {
-                zos.putNextEntry(new ZipEntry(name));
+                // The file's own date: the game's Continue takes the save written last.
+                ZipEntry entry = new ZipEntry(name);
+                entry.setLastModifiedTime(java.nio.file.attribute.FileTime.fromMillis(f.lastModified()));
+                zos.putNextEntry(entry);
                 try (InputStream in = new BufferedInputStream(new FileInputStream(f))) {
                     int n;
                     while ((n = in.read(buf)) > 0) { zos.write(buf, 0, n); r.bytes += n; }
@@ -133,6 +136,7 @@ public final class GameDataTransfer {
                         int n;
                         while ((n = zis.read(buf)) > 0) { os.write(buf, 0, n); r.bytes += n; }
                     }
+                    if (e.getLastModifiedTime() != null) out.setLastModified(e.getLastModifiedTime().toMillis());
                 }
                 parts.add(top);
                 zis.closeEntry();
