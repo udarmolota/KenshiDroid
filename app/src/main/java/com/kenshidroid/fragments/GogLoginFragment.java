@@ -24,8 +24,6 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.kenshidroid.AppStorage;
 import com.kenshidroid.GogAuth;
-import com.kenshidroid.GogDownloadQueue;
-import com.kenshidroid.GogDownloader;
 import com.kenshidroid.GogLibrary;
 import com.kenshidroid.R;
 import com.kenshidroid.StorageAccess;
@@ -42,13 +40,10 @@ import java.util.List;
  * redirect target and take the authorisation code out of it; the cookies the page leaves behind in
  * Android's store are the other half of the credentials (see {@link GogAuth}).
  *
- * <p>When a session already exists the WebView is skipped and the screen lists what the account owns
- * that RimDroid can install: one card per installer, a game's expansions indented beneath it. A
- * card's button follows its file — download, queued, percentage, then the next step: create an
- * instance from a game, install an expansion into one. The transfers belong to
- * {@link GogDownloadQueue}, not to this screen, so leaving it and coming back loses nothing.
+ * <p>When a session already exists the WebView is skipped and the screen looks for Kenshi in the
+ * account: when found, one button downloads it through GOG Galaxy straight into a new instance.
  */
-public class GogLoginFragment extends Fragment implements GogDownloadQueue.Listener {
+public class GogLoginFragment extends Fragment {
     private static final String TAG = "KenshiDroid/GOG";
 
     /**
@@ -59,8 +54,7 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
 
     /**
      * The last scan's result, kept for the life of the process: coming back to this screen then
-     * shows the cards — and any download still running — straight away, instead of an empty list
-     * and another round of requests.
+     * shows the download button straight away, instead of an empty list and another round of requests.
      */
     private static volatile GogLibrary.Product lastScan;
 
@@ -74,39 +68,15 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
     private boolean codeTaken = false;
     /** True while we are loading www.gog.com purely to make GOG hand us a www session cookie. */
     private boolean establishingSession = false;
-    /** Holds one item_gog_game card per installer. */
+    /** Holds the Kenshi download button (renderKenshi). */
     private ViewGroup gameList;
     /** The scroll around gameList; visible only while signed in (see showSignedIn). */
     private View gameScroll;
-    /** The cards on screen, so that a queue update can restyle them in place. */
-    private final List<Card> cards = new ArrayList<>();
     /**
      * Worker threads reach the UI only through this (see {@link #onUi}). requireActivity() and
      * getString() both throw once the user has left the screen, and a scan can easily outlive it.
      */
     private final Handler main = new Handler(Looper.getMainLooper());
-
-    /** One card on screen and the installer behind it. */
-    private static final class Card {
-        /** The game this card belongs to — for an expansion, the game it expands. */
-        final GogLibrary.Product game;
-        final GogLibrary.File file;
-        final boolean dlc;
-        final TextView subtitle;
-        final Button button;
-        /** Size and version: what the subtitle says whenever there is no error to report. */
-        final String details;
-
-        Card(GogLibrary.Product game, GogLibrary.File file, boolean dlc,
-             TextView subtitle, Button button, String details) {
-            this.game = game;
-            this.file = file;
-            this.dlc = dlc;
-            this.subtitle = subtitle;
-            this.button = button;
-            this.details = details;
-        }
-    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -147,8 +117,6 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
             codeTaken = false;
             web.loadUrl(GogAuth.authUrl());
         });
-
-        GogDownloadQueue.get().setListener(this);
 
         if (GogAuth.isSignedIn()) {
             showSignedIn(true);
@@ -311,115 +279,8 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
         }, "rd-gog-probe").start();
     }
 
-    private void addCard(GogLibrary.Product game, String title, GogLibrary.File f, boolean dlc) {
-        View row = getLayoutInflater().inflate(R.layout.item_gog_game, gameList, false);
-        if (dlc) {
-            // Indented under its game, so the list reads as "this game, and what expands it".
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) row.getLayoutParams();
-            lp.setMarginStart(Math.round(24 * getResources().getDisplayMetrics().density));
-            row.setLayoutParams(lp);
-        }
-        TextView titleView = row.findViewById(R.id.gog_item_title);
-        titleView.setText(title == null || title.isEmpty() ? f.name : title);
-
-        String version = f.version == null ? "" : f.version.trim();
-        String details = version.isEmpty()
-                ? f.size : getString(R.string.gog_item_installer, f.size, version);
-        if (dlc) details = getString(R.string.gog_item_dlc, details);
-
-        Card card = new Card(game, f, dlc, row.findViewById(R.id.gog_item_subtitle),
-                row.findViewById(R.id.gog_item_download), details);
-        card.button.setOnClickListener(x -> onCardButton(card));
-        cards.add(card);
-        gameList.addView(row);
-    }
-
     private void clearCards() {
-        cards.clear();
         gameList.removeAllViews();
-    }
-
-    @Override
-    public void onQueueChanged() {
-        if (getView() != null) refreshCards();
-    }
-
-    /** Bring every card's button and subtitle in line with the state of its file. */
-    private void refreshCards() {
-        File destDir = AppStorage.requireSingleton().getDownloadsDir();
-        GogDownloadQueue queue = GogDownloadQueue.get();
-        for (Card c : cards) {
-            GogDownloadQueue.Entry e = queue.entryFor(c.file, destDir);
-            GogDownloadQueue.Phase phase = e == null ? null : e.phase;
-            c.subtitle.setText(c.details);
-            if (phase == GogDownloadQueue.Phase.QUEUED) {
-                c.button.setText(R.string.gog_queued);
-                c.button.setEnabled(false);
-            } else if (phase == GogDownloadQueue.Phase.RUNNING) {
-                c.button.setText(e.percent < 0
-                        ? getString(R.string.gog_downloading)
-                        : getString(R.string.gog_percent, e.percent));
-                c.button.setEnabled(false);
-            } else if (GogDownloader.completed(c.file, destDir) != null) {
-                c.button.setText(c.dlc ? R.string.gog_install_dlc : R.string.gog_create_instance);
-                // Only RimWorld goes further. Another game is listed when the account has no
-                // RimWorld, so downloads can still be tried, but its next step stays shut: the
-                // installer would reject the game, and the DLC screen cannot tell whose expansion
-                // it is given — it would unpack it into a RimWorld instance.
-                c.button.setEnabled(isRimWorld(c.game.title));
-            } else {
-                // Never asked for, downloaded and since deleted, or failed: offer it (again).
-                if (phase == GogDownloadQueue.Phase.FAILED) c.subtitle.setText(failureText(e.failure));
-                c.button.setText(R.string.gog_download);
-                c.button.setEnabled(true);
-            }
-        }
-    }
-
-    /** A card's button: the next step for a file already on the phone, otherwise download it. */
-    private void onCardButton(Card c) {
-        File destDir = AppStorage.requireSingleton().getDownloadsDir();
-        File done = GogDownloader.completed(c.file, destDir);
-        if (done != null) {
-            if (!isRimWorld(c.game.title)) return;   // shut for other games — see refreshCards
-            if (c.dlc) openInstallDlc(done);
-            else openNewInstance(c.game, done, destDir);
-            return;
-        }
-        // The public Download/RimDroid folder is the point (the user can see and reuse the file),
-        // and writing raw paths there needs All-files access on Android 11+.
-        if (!StorageAccess.hasAllFilesAccess()) {
-            status.setText(R.string.gog_needs_all_files);
-            StorageAccess.requestAllFilesAccess(requireContext());
-            return;
-        }
-        GogDownloadQueue.get().enqueue(requireContext(), c.file, destDir);
-    }
-
-    /**
-     * Hand the game — and every expansion of it already on the phone — to the instance-creation
-     * screen, so a new instance comes up complete in one step rather than one trip through the
-     * install screen per expansion. The path goes over directly: that screen's own picker is
-     * ZIP-only, and most file explorers will not show it a bare .sh anyway.
-     */
-    private void openNewInstance(GogLibrary.Product game, File gameFile, File destDir) {
-        ArrayList<String> extras = new ArrayList<>();
-        for (Card c : cards) {
-            if (!c.dlc || c.game != game) continue;
-            File dlc = GogDownloader.completed(c.file, destDir);
-            if (dlc != null) extras.add(dlc.getAbsolutePath());
-        }
-        Bundle args = new Bundle();
-        args.putString(NewInstanceFragment.ARG_PRESELECTED_FILE, gameFile.getAbsolutePath());
-        args.putStringArrayList(NewInstanceFragment.ARG_EXTRA_FILES, extras);
-        NavHostFragment.findNavController(this).navigate(R.id.action_install_instance, args);
-    }
-
-    /** Hand an expansion to the install screen. Which instance it goes into stays the user's call. */
-    private void openInstallDlc(File dlcFile) {
-        Bundle args = new Bundle();
-        args.putString(InstallContentFragment.ARG_PRESELECTED_FILE, dlcFile.getAbsolutePath());
-        NavHostFragment.findNavController(this).navigate(R.id.action_open_install, args);
     }
 
     private static boolean isKenshi(String title) {
@@ -478,52 +339,6 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
         }
     }
 
-    /**
-     * Matches the game by title, loosely about spacing and suffixes: GOG's titles carry edition
-     * names, and missing the game over one is worse than showing a card the user can ignore.
-     */
-    private static boolean isRimWorld(String title) {
-        return title != null
-                && title.toLowerCase(java.util.Locale.US).replace(" ", "").contains("rimworld");
-    }
-
-    /**
-     * GOG lists the same installer once per language, which would put a dozen identical cards on
-     * screen. Keep a single language — English when the account has it, otherwise whichever came
-     * first — so that a multi-part installer still shows every one of its parts.
-     */
-    private static List<GogLibrary.File> oneLanguage(List<GogLibrary.File> installers) {
-        String want = null;
-        for (GogLibrary.File f : installers)
-            if ("English".equalsIgnoreCase(f.language)) { want = f.language; break; }
-        if (want == null && !installers.isEmpty()) want = installers.get(0).language;
-
-        List<GogLibrary.File> out = new ArrayList<>();
-        for (GogLibrary.File f : installers)
-            if (want == null || want.equals(f.language)) out.add(f);
-        return out;
-    }
-
-    /**
-     * The line to show when a download stops early. A dropped connection gets its own message: it
-     * is the everyday failure on a phone, and a recoverable one — what already arrived stays in the
-     * part file for the next attempt — so the user is told to tap again rather than shown a socket
-     * error. The exception itself is in the log either way. UI thread only: it reads the fragment's
-     * resources.
-     */
-    private String failureText(Throwable t) {
-        for (Throwable c = t; c != null; c = c.getCause()) {
-            boolean dropped = c instanceof java.net.SocketException           // incl. refused connects
-                    || c instanceof java.net.SocketTimeoutException
-                    || c instanceof java.net.UnknownHostException             // no network at all
-                    || (c instanceof javax.net.ssl.SSLException
-                        && !(c instanceof javax.net.ssl.SSLHandshakeException));
-            if (dropped)
-                return getString(R.string.gog_download_interrupted, getString(R.string.gog_download));
-        }
-        return getString(R.string.gog_download_failed, t == null ? "?" : String.valueOf(t.getMessage()));
-    }
-
     /** Run {@code r} on the UI thread — or drop it, if the screen is gone by the time it gets there. */
     private void onUi(Runnable r) {
         main.post(() -> { if (isAdded()) r.run(); });
@@ -531,8 +346,6 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
 
     @Override
     public void onDestroyView() {
-        GogDownloadQueue.get().clearListener(this);
-        cards.clear();
         if (web != null) {
             web.stopLoading();
             web.setWebViewClient(new WebViewClient());

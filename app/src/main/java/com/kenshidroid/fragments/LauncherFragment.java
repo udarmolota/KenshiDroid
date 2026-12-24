@@ -7,12 +7,9 @@ import android.content.Intent;
 import com.kenshidroid.InstanceShortcuts;
 import com.kenshidroid.LauncherActivity;
 import android.content.IntentFilter;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.DocumentsContract;
-import android.system.ErrnoException;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,8 +19,6 @@ import android.widget.ImageButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
@@ -31,8 +26,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.kenshidroid.AppStorage;
-import com.kenshidroid.GameActivity;
-import com.kenshidroid.GameLauncher;
 import com.kenshidroid.InstallerService;
 import com.kenshidroid.LauncherPreferences;
 import com.kenshidroid.R;
@@ -40,8 +33,6 @@ import com.kenshidroid.game.GameInstance;
 import com.kenshidroid.game.GameInstanceManager;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,7 +43,6 @@ public class LauncherFragment extends Fragment {
 
     private RecyclerView rvInstances;
     private View emptyCard;
-    private volatile String pendingInstallName;   // ZIP instance being installed → GPU driver advisor
     private Button btnClearLog;
     private TextView tvLog;
     private ScrollView scrollLog;
@@ -64,10 +54,6 @@ public class LauncherFragment extends Fragment {
     private int logLineCount = 0;
     private boolean receiverRegistered = false;
 
-    private final ActivityResultLauncher<String[]> zipPicker =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(),
-                    uri -> { if (uri != null) onZipSelected(uri); });
-
     /** A copy not signed with the release key: says so in red at the top, with a link to the original. */
     private void showRepackWarning(View view) {
         if (!com.kenshidroid.ReportSummary.isRepacked(requireContext())) return;
@@ -75,7 +61,7 @@ public class LauncherFragment extends Fragment {
         String url = getString(R.string.url_github_repo);
         warning.setText(getString(R.string.not_original_warning) + "\n" + getString(R.string.not_original_link, url));
         warning.setVisibility(View.VISIBLE);
-        warning.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
+        warning.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))));
     }
 
     @Override
@@ -111,14 +97,6 @@ public class LauncherFragment extends Fragment {
         // and refuses to overwrite). The launcher's name-less install button was a redundant subset.
         btnClearLog.setOnClickListener(v -> clearLog());
 
-        // Hook up the log callback from GameLauncher
-        GameLauncher.setLogCallback(line -> appendLog(line));
-
-        if (!LauncherPreferences.requireSingleton().areDependenciesInstalled()) {
-            appendLog("Installing renderer libraries...");
-            InstallerService.startInstallDeps(requireContext());
-        }
-
         maybeShowReleaseNotes();
         showNews(view);
     }
@@ -127,7 +105,7 @@ public class LauncherFragment extends Fragment {
     private static boolean newsFetched;
 
     /**
-     * RimWorld news under the instances: the cached posts at once, then fresh ones from Steam once
+     * Kenshi news under the instances: the cached posts at once, then fresh ones from Steam once
      * per app start (SteamNews). A tap opens the post on Steam.
      */
     private void showNews(View view) {
@@ -205,7 +183,6 @@ public class LauncherFragment extends Fragment {
         // was restarted (no onResume = no refresh on return from other screens).
         registerInstallerReceiver();
         refreshInstances();
-        settleSafeStarts();
         // A home-screen shortcut: start its instance as a tap on Play would.
         if (getActivity() instanceof LauncherActivity) {
             String name = ((LauncherActivity) getActivity()).takeLaunchRequest();
@@ -230,7 +207,6 @@ public class LauncherFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        GameLauncher.setLogCallback(null);
         unregisterInstallerReceiver();
     }
 
@@ -266,16 +242,15 @@ public class LauncherFragment extends Fragment {
                 ImageButton settings = v.findViewById(R.id.instance_item_settings);
                 ImageButton launch = v.findViewById(R.id.instance_item_launch);
 
-                // Flag an incomplete game copy (missing Data/Core etc.) right in the list, so the user
+                // Flag an incomplete game copy (missing data/gamedata.base etc.) right in the list, so the user
                 // sees it before tapping Launch. Cheap (a few File.isFile checks). launchInstance()
                 // still explains what's missing if they tap it.
                 name.setText(gi.isComplete() ? gi.getName() : gi.getName() + "  ⚠ incomplete");
                 // (renderer subtitle is commented out in the layout — keep the binding out too)
-                // The game build under the name ("1.7.5021" from "1.7.5021 rev1365"), hidden if unknown.
+                // The game build under the name ("1.0.68", or "GOG"), hidden if unknown.
                 TextView version = v.findViewById(R.id.instance_item_version);
-                String build = com.kenshidroid.InstanceUpdater.versionOf(new java.io.File(gi.getGamePath()));
-                int rev = build.indexOf(' ');
-                if (rev > 0) build = build.substring(0, rev);
+                String build = com.kenshidroid.game.KenshiEngine.versionOf(new java.io.File(gi.getGamePath()));
+                if (build == null) build = "";
                 version.setText(getString(R.string.instance_version, build));
                 version.setVisibility(build.isEmpty() ? View.GONE : View.VISIBLE);
 
@@ -294,12 +269,6 @@ public class LauncherFragment extends Fragment {
     private void showInstanceMenu(View anchor, GameInstance gi) {
         android.widget.PopupMenu pm = new android.widget.PopupMenu(requireContext(), anchor);
         pm.getMenuInflater().inflate(R.menu.menu_game_instance, pm.getMenu());
-        // Updating in place is for RimWorld 1.7 only (InstanceUpdater).
-        pm.getMenu().findItem(R.id.action_instance_update)
-                .setVisible(com.kenshidroid.InstanceUpdater.canUpdate(new File(gi.getGamePath())));
-        // Safe start is RimWorld's (an empty data folder, the game's -savedatafolder): Kenshi's launch does not read it.
-        pm.getMenu().findItem(R.id.action_instance_safe_start)
-                .setVisible(!com.kenshidroid.game.KenshiEngine.isKenshi(gi));
         // Delete is destructive: its title in the theme's error red, as a warning.
         android.view.MenuItem del = pm.getMenu().findItem(R.id.action_instance_delete);
         android.text.SpannableString delTitle = new android.text.SpannableString(del.getTitle());
@@ -310,10 +279,8 @@ public class LauncherFragment extends Fragment {
         pm.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_instance_storage)  { openInstanceStorage(gi); return true; }
-            if (id == R.id.action_instance_update)   { openUpdate(gi); return true; }
             if (id == R.id.action_instance_shortcut) { InstanceShortcuts.pin(requireContext(), gi); return true; }
             if (id == R.id.action_instance_backup)   { backupInstance(gi); return true; }
-            if (id == R.id.action_instance_safe_start) { confirmSafeStart(gi); return true; }
             if (id == R.id.action_instance_delete)   { confirmDeleteInstance(gi); return true; }
             return false;
         });
@@ -403,42 +370,6 @@ public class LauncherFragment extends Fragment {
         }, "kd-backup").start();
     }
 
-    // ---- Safe start (game.SafeStart) -----------------------------------------
-
-    /** Explains the safe start, then launches it: no mods, default settings, nothing of the player's touched. */
-    private void confirmSafeStart(GameInstance gi) {
-        if (InstanceShortcuts.bringRunningGameToFront(requireContext())) return;   // one game at a time
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_RimDroid_ButtonDialog)
-                .setTitle(getString(R.string.safe_start_title, gi.getName()))
-                .setMessage(R.string.safe_start_message)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.safe_start_go, (d, w) -> {
-                    com.kenshidroid.game.SafeStart.begin(new File(gi.getGamePath()));
-                    startGame(gi);
-                })
-                .show();
-    }
-
-    /** A safe start that ended since the launcher last looked: say how it went, once. */
-    private void settleSafeStarts() {
-        for (GameInstance gi : instances) {
-            String outcome = com.kenshidroid.game.SafeStart.settle(requireContext(), new File(gi.getGamePath()));
-            if (outcome == null) continue;
-            boolean passed = com.kenshidroid.game.SafeStart.PASSED.equals(outcome);
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_RimDroid_ButtonDialog)
-                    .setTitle(passed ? R.string.safe_start_passed_title : R.string.safe_start_failed_title)
-                    .setMessage(passed ? R.string.safe_start_passed : R.string.safe_start_failed)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-        }
-    }
-
-    private void openUpdate(GameInstance gi) {
-        Bundle b = new Bundle();
-        b.putString(UpdateInstanceFragment.ARG_INSTANCE, gi.getName());
-        Navigation.findNavController(requireView()).navigate(R.id.action_update_instance, b);
-    }
-
     private void openInstanceSettings(GameInstance gi) { openInstanceSettings(gi, false); }
 
     /** The instance's settings, with the list of Vulkan drivers open right away when {@code pickDriver}. */
@@ -496,7 +427,6 @@ public class LauncherFragment extends Fragment {
             deleteRecursive(dir, failed);
             final boolean gone = !dir.exists();
             com.kenshidroid.InstanceSettings.delete(name);   // drop its per-instance settings keys
-            com.kenshidroid.InstanceUpdater.deleteBackup(name);   // and the backup of its previous build
             LauncherPreferences lp = LauncherPreferences.requireSingleton();
             if (name.equals(lp.getLastInstanceName())) lp.setLastInstanceName("");
             mainHandler.post(() -> {
@@ -516,9 +446,8 @@ public class LauncherFragment extends Fragment {
 
     /**
      * Recursively delete {@code f}, collecting paths that could not be removed into {@code failed}.
-     * Symlinks are deleted as links (we never follow them into their target — RimWorld depots
-     * contain symlinks, and following them both wastes work and could touch files outside the
-     * instance). Read-only entries are force-made-writable first. We attempt EVERY entry even if
+     * Symlinks are deleted as links (we never follow them into their target — following them both
+     * wastes work and could touch files outside the instance). Read-only entries are force-made-writable first. We attempt EVERY entry even if
      * some fail, so one stubborn file no longer strands its whole parent subtree.
      */
     private static void deleteRecursive(java.io.File f, java.util.List<String> failed) {
@@ -559,11 +488,9 @@ public class LauncherFragment extends Fragment {
 
     private void launchInstance(GameInstance gi) {
         if (gi == null) return;
-        // A safe start that died unnoticed must not carry its defaults into this normal launch.
-        com.kenshidroid.game.SafeStart.settle(requireContext(), new File(gi.getGamePath()));
-        // Block launching a game copy that's missing base content (Data/Core etc.) — it would just
-        // reach RimWorld's ModLister and crash to a black screen, looking like an app bug. Tell the
-        // user it's their files. isInstalled() stays lenient so the instance still shows in the list.
+        // Block launching a game copy that's missing files MeitouClient reads (GameInstance.missingCoreFiles):
+        // it would fail at startup, looking like an app bug. Tell the user it's their files. isInstalled()
+        // stays lenient so the instance still shows in the list.
         java.util.List<String> missing = gi.missingCoreFiles();
         if (!missing.isEmpty()) {
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
@@ -575,23 +502,7 @@ public class LauncherFragment extends Fragment {
                     .show();
             return;
         }
-        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi) && (warnOldVulkan(gi) || warnLightOnOwnDriver(gi))) return;
-        com.kenshidroid.InstanceSettings instSettings = gi.settings();
-        // An instance that stayed on box64 while this APK carries the native engine: say so once.
-        if (instSettings.getEngine() != com.kenshidroid.InstanceSettings.ENGINE_NATIVE
-                && !instSettings.isEngineNoticeShown() && com.kenshidroid.game.NativeEngine.isSupported(gi)) {
-            instSettings.setEngineNoticeShown();
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.engine_notice_title)
-                    .setMessage(R.string.engine_notice_msg)
-                    .setPositiveButton(R.string.engine_notice_switch, (d, w) -> {
-                        instSettings.setEngine(com.kenshidroid.InstanceSettings.ENGINE_NATIVE);
-                        startGame(gi);
-                    })
-                    .setNegativeButton(R.string.engine_notice_keep, (d, w) -> startGame(gi))
-                    .show();
-            return;
-        }
+        if (warnOldVulkan(gi) || warnLightOnOwnDriver(gi)) return;
         startGame(gi);
     }
 
@@ -658,145 +569,23 @@ public class LauncherFragment extends Fragment {
         return true;
     }
 
-    /**
-     * Encodes new or changed textures (TextureCache) before the native engine starts: a progress
-     * dialog with Skip while it runs, nothing shown when the cache is current. Called on the launch
-     * thread; returns when the cache is built or skipped (what is missing loads the old way).
-     */
-    private void buildTextureCache(GameInstance gi) {
-        List<File> todo = com.kenshidroid.game.TextureCache.stale(gi);
-        boolean convert = com.kenshidroid.game.TextureCache.assetsNeedConversion(gi);
-        if (!com.kenshidroid.game.TextureCache.assetsWanted()) com.kenshidroid.game.TextureCache.clearConverted(gi);
-        if (todo.isEmpty() && !convert) return;
-        Log.i(TAG, "Texture cache: " + todo.size() + " texture(s) to encode" + (convert ? ", game assets to convert" : ""));
-        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
-        Handler ui = new Handler(Looper.getMainLooper());
-        androidx.appcompat.app.AlertDialog[] dialog = new androidx.appcompat.app.AlertDialog[1];
-        TextView[] label = new TextView[1];
-        android.widget.ProgressBar[] bar = new android.widget.ProgressBar[1];
-        ui.post(() -> {
-            if (!isAdded()) return;
-            View v = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_texcache_progress, null);
-            label[0] = v.findViewById(R.id.tv_texcache_progress);
-            bar[0] = v.findViewById(R.id.pb_texcache);
-            bar[0].setMax(todo.size());
-            label[0].setText(getString(R.string.texcache_progress, 0, todo.size()));
-            dialog[0] = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.texcache_title)
-                    .setMessage(R.string.texcache_message)
-                    .setView(v)
-                    .setCancelable(false)
-                    .setNegativeButton(R.string.texcache_skip, (d, w) -> stop.set(true))
-                    .show();
-        });
-        com.kenshidroid.game.TextureCache.Progress show = (done, total) -> ui.post(() -> {
-            if (label[0] != null) label[0].setText(getString(R.string.texcache_progress, done, total));
-            if (bar[0] != null) { bar[0].setMax(total); bar[0].setProgress(done); }
-        });
-        if (!todo.isEmpty()) com.kenshidroid.game.TextureCache.build(gi, todo, show, stop);
-        // The game's own Core/DLC textures (resources.assets): one pass, not interruptible per
-        // texture, so Skip only prevents it from starting.
-        if (convert && !stop.get()) {
-            ui.post(() -> { if (label[0] != null) label[0].setText(R.string.texcache_game_assets); });
-            com.kenshidroid.game.TextureCache.convertAssets(gi, show);
-        }
-        ui.post(() -> { if (dialog[0] != null && dialog[0].isShowing()) dialog[0].dismiss(); });
-    }
-
     private void startGame(GameInstance gi) {
         LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
         clearLog();
-
-        // RimWorld 1.7 (Waylith on .NET, experimental): no Unity, no box64 — .NET in its own process.
-        if (com.kenshidroid.game.DotnetEngine.isWaylith(gi)) {
-            boolean kenshi = com.kenshidroid.game.KenshiEngine.isKenshi(gi);   // Kenshi runs on .NET through this path too
-            if (!com.kenshidroid.game.DotnetEngine.isAvailable(requireContext())) {
-                appendLog(kenshi ? "Kenshi needs MeitouClient, which is not in this build of KenshiDroid."
-                        : "RimWorld 1.7 needs the .NET engine, which is not in this build of RimDroid.");
-                return;
-            }
-            // With "Count play time on Steam" on, a Steam sign-in first; the game's process then keeps the
-            // session up (SteamPlaytime). Off, or "Play without Steam": straight to the game.
-            android.content.Context app = requireContext().getApplicationContext();
-            SteamPlaytimeLaunch.start(this, login -> {
-                appendLog(kenshi ? "Starting Kenshi on MeitouClient..." : "Starting RimWorld 1.7 on .NET (experimental)...");
-                android.content.Intent intent = com.kenshidroid.game.DotnetEngine.launchIntent(app, gi);
-                com.kenshidroid.steam.SteamPlaytime.putExtras(intent, login);
-                app.startActivity(intent);
-            });
+        // Kenshi runs on MeitouClient on .NET, in ClrActivity's own process.
+        if (!com.kenshidroid.game.DotnetEngine.isAvailable(requireContext())) {
+            appendLog("Kenshi needs MeitouClient, which is not in this build of KenshiDroid.");
             return;
         }
-
-        // Native engine (experimental): Unity's Android player in its own process instead of box64.
-        // Preparing writes the data archive (first launch: a few seconds), so off the UI thread.
-        if (gi.settings().getEngine() == com.kenshidroid.InstanceSettings.ENGINE_NATIVE
-                && com.kenshidroid.game.NativeEngine.isSupported(gi)) {
-            android.content.Context app = requireContext().getApplicationContext();
-            appendLog("Starting the native engine...");
-            new Thread(() -> {
-                try {
-                    if (gi.settings().isTexCache()) buildTextureCache(gi);
-                    app.startActivity(com.kenshidroid.game.NativeEngine.prepare(app, gi));
-                } catch (java.io.IOException | RuntimeException e) {
-                    Log.e(TAG, "Native engine launch failed", e);
-                    appendLog(app.getString(R.string.native_engine_failed, e.getMessage()));
-                }
-            }).start();
-            return;
-        }
-
-        android.content.Intent gameIntent = new android.content.Intent(requireContext(), GameActivity.class);
-        gameIntent.putExtra(GameActivity.EXTRA_INSTANCE_NAME, gi.getName());   // per-instance scale + controls
-        requireContext().startActivity(gameIntent);
-
-        new Thread(() -> {
-            try {
-                GameLauncher.launch(gi);
-            } catch (ErrnoException e) {
-                Log.e(TAG, "Launch failed", e);
-                appendLog("ERROR: " + e.getMessage());
-            }
-        }).start();
-    }
-
-    // ---- Install from ZIP ---------------------------------------------------
-
-    private void onZipSelected(Uri uri) {
-        new Thread(() -> {
-            try {
-                File cacheZip = new File(requireContext().getCacheDir(), "instance.zip");
-                try (InputStream in = requireContext().getContentResolver().openInputStream(uri);
-                     FileOutputStream out = new FileOutputStream(cacheZip)) {
-                    byte[] buf = new byte[65536];
-                    int len;
-                    while ((len = in.read(buf)) > 0) out.write(buf, 0, len);
-                }
-                String instanceName = guessInstanceName(uri);
-                pendingInstallName = instanceName;
-                mainHandler.post(() -> appendLog("Installing: " + instanceName + "..."));
-                InstallerService.startInstallInstance(requireContext(),
-                        cacheZip.getAbsolutePath(), instanceName);
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to copy zip", e);
-                appendLog("ERROR: " + e.getMessage());
-            }
-        }).start();
-    }
-
-    private String guessInstanceName(Uri uri) {
-        try (android.database.Cursor c = requireContext().getContentResolver().query(
-                uri, new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME},
-                null, null, null)) {
-            if (c != null && c.moveToFirst()) {
-                String name = c.getString(0);
-                if (name != null) {
-                    if (name.toLowerCase().endsWith(".zip"))
-                        name = name.substring(0, name.length() - 4);
-                    return name;
-                }
-            }
-        } catch (Exception ignored) {}
-        return "rimworld";
+        // With "Count play time on Steam" on, a Steam sign-in first; the game's process then keeps the
+        // session up (SteamPlaytime). Off, or "Play without Steam": straight to the game.
+        android.content.Context app = requireContext().getApplicationContext();
+        SteamPlaytimeLaunch.start(this, login -> {
+            appendLog("Starting Kenshi on MeitouClient...");
+            android.content.Intent intent = com.kenshidroid.game.DotnetEngine.launchIntent(app, gi);
+            com.kenshidroid.steam.SteamPlaytime.putExtras(intent, login);
+            app.startActivity(intent);
+        });
     }
 
     // ---- Install progress card (InstallerService.STATE) -----------------------
@@ -814,10 +603,9 @@ public class LauncherFragment extends Fragment {
         InstallerService.STATE.observe(getViewLifecycleOwner(), st -> {
             if (st == null || !st.running) {
                 card.setVisibility(View.GONE);
-                if (installWasRunning) {   // just finished: the new instance, the driver dialog
+                if (installWasRunning) {   // just finished: the new instance
                     installWasRunning = false;
                     refreshInstances();
-                    InstallerService.takeDriverAdvice();   // the driver is set quietly, no notice (her call, 2026-12-02)
                 }
                 return;
             }
@@ -855,9 +643,6 @@ public class LauncherFragment extends Fragment {
             } else if (InstallerService.BROADCAST_DONE.equals(action)) {
                 appendLog(msg);
                 refreshInstances();
-                // The driver is now set by InstallerService and announced by the progress card's
-                // observer (no notice any more); doing it here too showed the dialog twice.
-                pendingInstallName = null;
             } else if (InstallerService.BROADCAST_ERROR.equals(action)) {
                 appendLog("ERROR: " + msg);
             }

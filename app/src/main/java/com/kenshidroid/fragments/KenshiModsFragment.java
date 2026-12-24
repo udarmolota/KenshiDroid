@@ -39,7 +39,7 @@ import java.util.Map;
  * few dozen mods a game has.
  */
 public class KenshiModsFragment extends Fragment {
-    public static final String ARG_INSTANCE = ModsFragment.ARG_INSTANCE;
+    public static final String ARG_INSTANCE = "instance";
 
     private final List<GameInstance> instances = new ArrayList<>();
     private Spinner spinner;

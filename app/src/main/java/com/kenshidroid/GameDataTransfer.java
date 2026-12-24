@@ -17,10 +17,8 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Backup / restore of a RimWorld instance's user data — game saves ({@code Saves/}) and
- * settings ({@code Config/}: Prefs.xml, ModsConfig.xml, KeyPrefs.xml, mod settings).
- * Both live under the instance's persistentDataPath
- * ({@code <instance>/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/}).
+ * Backup / restore of an instance's user data — game saves and settings (where they are for Kenshi:
+ * TransferFragment.dataRoot / dataParts).
  *
  * Export zips the requested folders; import extracts them back (restricted to the allowed
  * top-level folders, zip-slip guarded). Mirrors the mod importer's zip handling. Saves and

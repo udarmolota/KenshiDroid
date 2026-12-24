@@ -12,7 +12,6 @@ import android.view.View;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.kenshidroid.GameActivity;
 import com.kenshidroid.LauncherPreferences;
 
 import java.io.InputStream;
@@ -208,7 +207,7 @@ public class InputControlsView extends View {
 
     // ====================== injection (called by elements) =====================
 
-    /** Called by GameActivity with the letterbox game rect (screen px). */
+    /** Called by the game screen (ClrActivity) with the game rect (screen px). */
     /** Game pixels per view pixel (the game may render smaller than the screen and be scaled up). */
     public void setRenderScale(float scale) {
         if (scale > 0f) renderScale = scale;
@@ -326,8 +325,7 @@ public class InputControlsView extends View {
                 if (pressed) { inject(Binding.KEY_LSHIFT, true); inject(Binding.KEY_F5, true); }
                 else { inject(Binding.KEY_F5, false); inject(Binding.KEY_LSHIFT, false); }
             } else if (pressed && b == Binding.TOGGLE_KEYBOARD) {
-                if (getContext() instanceof GameActivity) ((GameActivity) getContext()).toggleSoftKeyboard();
-                else InputSink.toggleKeyboard();   // the native engine's overlay
+                InputSink.toggleKeyboard();
             }
             return;
         }

@@ -80,17 +80,6 @@
                 android:alpha="0.8"
                 android:layout_marginBottom="12dp" />
 
-            <!-- Two tabs rather than radio buttons: it is a choice between two whole modes, and a
-                 tab row says that more plainly than a pair of ticks. Added in code so the labels
-                 stay in one place with everything else. -->
-            <com.google.android.material.tabs.TabLayout
-                android:id="@+id/tabs_install_type"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:tabGravity="fill"
-                app:tabMode="fixed" />
-
             <Button
                 android:id="@+id/btn_install_pick"
                 style="@style/Widget.Material3.Button.OutlinedButton"

@@ -17,128 +17,29 @@ import java.io.RandomAccessFile;
 import java.util.List;
 
 /**
- * RimWorld 1.7 on .NET (experimental): runs the game's RimWorld.dll on the stock .NET 10 runtime for
- * Android in this own process (":clr"). The SurfaceView is the game's window: our libglfw.so hands
- * its surface to the engine for Vulkan, and touches, keys and the Back button go through it as
- * GLFW events. The log grows in a strip on top and in the instance's dotnet.log, for reports.
- *
- * RimWorld 1.7.5013+ has no GLFW: its engine opens the window through its own Android backend, which
- * talks to this activity as a {@link com.ludeon.waylith.WaylithActivity} (see there). The game's
- * startup hook sets that backend up and calls {@link #onWaylithReady()}; from then on the surface,
- * lifecycle and input go to the engine's natives instead of libglfw.so (the in* methods below pick).
+ * Kenshi on .NET: runs MeitouClient (KenshiEngine) on the stock .NET runtime for Android in this own
+ * process (":clr"). The SurfaceView is the game's window: our libglfw.so hands its surface to the engine
+ * for Vulkan, and touches, keys and the Back button go through it as GLFW events. The log grows in a strip
+ * on top and in the instance's dotnet.log, for reports.
  */
-public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
+public class ClrActivity extends Activity {
     public static final String EXTRA_INSTANCE = "rimdroid.instance";
     private static final String TAG = "RimDroid/clr";
     private static boolean started;   // one runtime per process
 
-    // ---- RimWorld 1.7.5013+: the engine's own Android backend ----
-
-    private static volatile ClrActivity current;
-    /** nativeCreate has been sent: the engine knows this activity. */
-    private static volatile boolean waylithCreated;
-    private int displayW, displayH, displayHz;   // what the engine is told about the display
-
-    /** From libclrhost (rd_clr_waylith_ready), on the runtime's thread: AndroidHost.Initialize ran. */
-    @SuppressWarnings("unused")
-    static void onWaylithReady() {
-        markEngineReady();
-        Log.i(TAG, "Waylith Android backend ready");
-        ClrActivity a = current;
-        if (a != null) a.ui.post(a::startWaylith);
-    }
-
-    /** Introduces this activity to the engine, which then starts the game's Main on its own thread. */
-    private void startWaylith() {
-        if (waylithCreated || !engineReady()) return;
-        android.content.res.Configuration c = getResources().getConfiguration();
-        android.view.ViewConfiguration vc = android.view.ViewConfiguration.get(this);
-        // Density 1: the game works in its buffer's pixels, as it did with GLFW (the UI scale is
-        // RimDroid's, DotnetEngine.defaultUiScale).
-        nativeConfiguration(1f, displayHz, displayW, displayH,
-                (c.uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES,
-                c.fontScale, 0, true, android.view.ViewConfiguration.getDoubleTapTimeout(), vc.getScaledTouchSlop(),
-                c.getLocales().toLanguageTags());
-        nativeCreate(this, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-        waylithCreated = true;
-        nativeLifecycle(0);
-        if (resumed) nativeLifecycle(1);
-        nativeFocus(hasWindowFocus());
-        nativeInsets(0, 0, 0, 0);
-        if (surface != null && surface.getHolder().getSurface().isValid() && bufferW > 0)
-            nativeSurfaceChanged(surface.getHolder().getSurface(), bufferW, bufferH);
-        Log.i(TAG, "Waylith: activity created, display " + displayW + "x" + displayH + " @ " + displayHz + " Hz");
-    }
-
-    private boolean resumed;
-
-    @Override protected void onStart() { super.onStart(); if (waylithCreated) nativeLifecycle(0); }
-    @Override protected void onStop() { if (waylithCreated) nativeLifecycle(3); super.onStop(); }
-    @Override public void onWindowFocusChanged(boolean focus) {
-        super.onWindowFocusChanged(focus);
-        if (waylithCreated) nativeFocus(focus);
-    }
-    @Override public void onTrimMemory(int level) {
-        super.onTrimMemory(level);
-        if (waylithCreated) nativeTrimMemory(level);
-    }
-
-    // The game's pointer and keys: libglfw.so up to 1.7.5005, the engine's natives from 5013.
-    // Positions are the game's buffer pixels.
-    private static float wx, wy;          // the pointer, last position sent
-    private static int wButtons;          // MotionEvent.BUTTON_* bits held
-    private static int wMeta;             // KeyEvent.META_* of the modifier keys held
-
-    static void inTouch(int action, float x, float y) {
-        if (!waylithCreated) { glfwTouch(action, x, y); return; }
-        wx = x; wy = y;
-        nativePointer(wButtons != 0 ? 2 : 5, 0, 3, x, y, wButtons != 0 ? 1f : 0f, 0f, 0f, wButtons, wMeta,
-                android.os.SystemClock.uptimeMillis());
-    }
+    // The game's pointer and keys, through libglfw.so. Positions are the game's buffer pixels.
+    static void inTouch(int action, float x, float y) { glfwTouch(action, x, y); }
 
     /** button: 0 left, 1 right, 2 middle. */
-    static void inMouse(int button, int down, float x, float y) {
-        if (!waylithCreated) { glfwMouse(button, down, x, y); return; }
-        int bit = button == 0 ? 1 : button == 1 ? 2 : 4;
-        wButtons = down != 0 ? wButtons | bit : wButtons & ~bit;
-        wx = x; wy = y;
-        nativePointer(down != 0 ? 0 : 1, 0, 3, x, y, wButtons != 0 ? 1f : 0f, 0f, 0f, wButtons, wMeta,
-                android.os.SystemClock.uptimeMillis());
-    }
+    static void inMouse(int button, int down, float x, float y) { glfwMouse(button, down, x, y); }
 
-    static void inScroll(float dx, float dy) {
-        if (!waylithCreated) { glfwScroll(dx, dy); return; }
-        nativeScroll(wx, wy, dx, dy, wMeta, android.os.SystemClock.uptimeMillis());
-    }
+    static void inScroll(float dx, float dy) { glfwScroll(dx, dy); }
 
-    /** A GLFW key code (ClrInput's tables), as before. */
-    static void inKey(int glfwKey, int pressed, int codepoint) {
-        if (!waylithCreated) { glfwKey(glfwKey, pressed, codepoint); return; }
-        int kc = ClrInput.glfwToAndroid(glfwKey);
-        if (kc == 0) return;
-        int meta = ClrInput.metaOf(kc);
-        if (meta != 0) wMeta = pressed != 0 ? wMeta | meta : wMeta & ~meta;
-        nativeKey(pressed != 0, kc, 0, wMeta, 0, android.os.SystemClock.uptimeMillis());
-    }
+    /** A GLFW key code (ClrInput's tables). */
+    static void inKey(int glfwKey, int pressed, int codepoint) { glfwKey(glfwKey, pressed, codepoint); }
 
     /** One typed character (the soft keyboard, the controls' text keys). */
-    static void inChar(int codepoint) {
-        if (!waylithCreated) { glfwChar(codepoint); return; }
-        long t = android.os.SystemClock.uptimeMillis();
-        nativeKey(true, 0, 0, wMeta, codepoint, t);
-        nativeKey(false, 0, 0, wMeta, 0, t);
-    }
-
-    /** A physical key as Android reports it, straight to the engine; false before 1.7.5013 is up. */
-    static boolean inAndroidKey(android.view.KeyEvent e) {
-        if (!waylithCreated) return false;
-        int a = e.getAction();
-        if (a != android.view.KeyEvent.ACTION_DOWN && a != android.view.KeyEvent.ACTION_UP) return false;
-        boolean down = a == android.view.KeyEvent.ACTION_DOWN;
-        int uc = down ? e.getUnicodeChar(e.getMetaState()) : 0;
-        nativeKey(down, e.getKeyCode(), e.getScanCode(), e.getMetaState(), uc, e.getEventTime());
-        return true;
-    }
+    static void inChar(int codepoint) { glfwChar(codepoint); }
 
     private TextView text;
     private android.view.View logStrip;
@@ -191,7 +92,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        current = this;
         // Steam play time, when the launcher signed in for it: a session in this process, for as long as it runs.
         if (savedInstanceState == null) com.kenshidroid.steam.SteamPlaytime.startInGame(this, getIntent());
         System.loadLibrary("glfw");
@@ -209,8 +109,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.graphics.Point real = new android.graphics.Point();
         getWindowManager().getDefaultDisplay().getRealSize(real);
         int sw = Math.max(real.x, real.y), sh = Math.min(real.x, real.y);
-        int[] renderSize = settings != null ? com.kenshidroid.game.NativeEngine.renderSize(this, settings) : null;
-        float boxAspect = settings != null ? com.kenshidroid.game.NativeEngine.boxAspect(settings) : 0f;
+        int[] renderSize = settings != null ? renderSize(this, settings) : null;
+        float boxAspect = settings != null ? boxAspect(settings) : 0f;
         int boxW = sw, boxH = sh;
         if (boxAspect > 0f) {
             boxW = Math.round(sh * boxAspect);
@@ -231,11 +131,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 bufferW = w; bufferH = hh;
                 updateInputGeometry();
                 glfwSurface(h.getSurface(), w, hh);
-                if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
             }
             @Override public void surfaceDestroyed(android.view.SurfaceHolder h) {
                 glfwSurface(null, 0, 0);
-                if (waylithCreated) nativeSurfaceDestroyed();
             }
         });
         TouchInput touch = new TouchInput();
@@ -312,8 +210,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         GameInstance gi = name != null ? new GameInstance(name) : null;
         if (gi == null) { finish(); return; }
         logFile = new File(gi.getGamePath(), "dotnet.log");
-        text.setText((com.kenshidroid.game.KenshiEngine.isKenshi(gi) ? "Kenshi on MeitouClient" : "RimWorld 1.7 on .NET (experimental)")
-                + "\n" + gi.getGamePath() + "\n\n");
+        text.setText("Kenshi on MeitouClient\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
         new Thread(() -> run(gi), "rd-clr").start();
@@ -326,25 +223,19 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // .NET's Android crypto goes through Java (JNI): its JNI_OnLoad must see the VM, which only
             // happens when Java loads it. Loaded by .NET alone it crashed on the first hash (null JavaVM).
             System.loadLibrary("System.Security.Cryptography.Native.Android");
-            DotnetEngine.setGpuBc(getIntent().getIntExtra(DotnetEngine.EXTRA_GPU_BC, -1));
             List<String[]> props = DotnetEngine.propertiesFor(this, gi);
             String[] keys = new String[props.size()], values = new String[props.size()];
             for (int i = 0; i < props.size(); i++) { keys[i] = props.get(i)[0]; values[i] = props.get(i)[1]; }
             String coreclr = DotnetEngine.coreclrPath(this);
             // Canonical game path, like DotnetEngine.propertiesFor (the engine compares paths as strings).
             String gamePath = new File(gi.getGamePath()).getCanonicalPath();
-            boolean kenshi = com.kenshidroid.game.KenshiEngine.isKenshi(gi);
-            if (kenshi) {
-                // Our libvulkan.so (vulkan_wrapper.c: the FPS counter, BC re-encoding for GPUs without BC) must be
-                // the Vulkan the game gets. Silk.NET first loads "libvulkan.so" by its bare name, which Android
-                // answers with the system's public library; a library already loaded in the app's namespace under
-                // that name wins over it, so the wrapper is loaded here by its full path, before the runtime.
-                System.load(new File(getApplicationInfo().nativeLibraryDir, "libvulkan.so").getAbsolutePath());
-            }
-            String assembly = kenshi ? com.kenshidroid.game.KenshiEngine.mainAssembly(this).getAbsolutePath()
-                    : new File(gamePath, "RimWorld.dll").getAbsolutePath();
-            // The game keeps its saves and settings where Linux does, under $XDG_CONFIG_HOME
-            // (~/.config): the instance folder, as for 1.6 (unity3d/Ludeon Studios/...). Unset, it
+            // Our libvulkan.so (vulkan_wrapper.c: the FPS counter, BC re-encoding for GPUs without BC) must be
+            // the Vulkan the game gets. Silk.NET first loads "libvulkan.so" by its bare name, which Android
+            // answers with the system's public library; a library already loaded in the app's namespace under
+            // that name wins over it, so the wrapper is loaded here by its full path, before the runtime.
+            System.load(new File(getApplicationInfo().nativeLibraryDir, "libvulkan.so").getAbsolutePath());
+            String assembly = com.kenshidroid.game.KenshiEngine.mainAssembly(this).getAbsolutePath();
+            // HOME and the XDG folders point at the instance folder, as on Linux; unset, .NET
             // tried /data/.config.
             android.system.Os.setenv("HOME", gamePath, true);
             android.system.Os.setenv("XDG_CONFIG_HOME", gamePath, true);
@@ -364,61 +255,49 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // that libvulkan.so's shrink takes (see vulkan_wrapper.c): No = only the giants, the
             // 8192 atlas pages and such; Low = the 1024 sprites too; Ultra low = from 512.
             int tier = gi.settings().getTexTier();
-            // Kenshi: MeitouClient lowers texture resolution itself (its texture quality, mip levels dropped as
-            // the textures load); the wrapper's shrink, which hides a dropped top level from the engine, would
-            // come on top of it and works behind the back of MeitouClient's bindless texture table.
-            android.system.Os.setenv("RIMDROID_TEX_SHRINK", kenshi ? "0" : "1", true);
-            // Text size (Settings, 120 % by default; libimgui.so, see imgui_brutal.h): at phone size the
-            // game's text was too small to read; windows and boxes keep their size.
-            android.system.Os.setenv("RIMDROID_TEXT_SCALE", String.valueOf(gi.settings().getTextScale() / 100f), true);
+            // MeitouClient lowers texture resolution itself (its texture quality, mip levels dropped as the
+            // textures load); the wrapper's shrink, which hides a dropped top level from the engine, would come
+            // on top of it and works behind the back of MeitouClient's bindless texture table.
+            android.system.Os.setenv("RIMDROID_TEX_SHRINK", "0", true);
             android.system.Os.setenv("RIMDROID_TEX_SHRINK_MIN", tier == com.kenshidroid.InstanceSettings.TEX_ULTRA ? "512"
                     : tier == com.kenshidroid.InstanceSettings.TEX_LOW ? "1024" : "2048", true);
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
             // turned the engine's GPU encoder off for it (propertiesFor, above).
             if (DotnetEngine.bcConversion(gi)) android.system.Os.setenv("RIMDROID_BC_CONVERT", "1", true);
-            String[] args;
-            if (kenshi) {
-                // MeitouClient finds the player's files and its own data folder as on desktop (its
-                // docs/launch-options.md); the startup hook makes the data folder the working directory.
-                File data = com.kenshidroid.game.KenshiEngine.dataDir(gi);
-                if (!data.isDirectory()) data.mkdirs();
-                android.system.Os.setenv("KENSHI_PATH", gamePath, true);
-                android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
-                // An imported Vulkan driver (Turnip, PanVK): libvulkan.so opens it through its private loader, which
-                // needs libvkdriverhook.so from the app's native libraries.
-                com.kenshidroid.game.KenshiDrivers.Driver driver =
-                        com.kenshidroid.game.KenshiDrivers.find(this, gi.settings().getKenshiVkDriver());
-                if (driver != null) com.kenshidroid.game.KenshiDrivers.ready(this, driver);
-                if (driver != null) {
-                    android.system.Os.setenv("KENSHIDROID_VK_DRIVER", driver.library.getCanonicalPath(), true);
-                } else {
-                    android.system.Os.unsetenv("KENSHIDROID_VK_DRIVER");
-                }
-                // Always: MeitouClient loads libvulkan.so and libglfw.so from here by their full paths
-                // (NativeLibraryPaths.cs). By a bare name, Android 13 handed it the system's libvulkan.so, so the
-                // wrapper, an imported driver and the FPS counter were all left out (AYN Thor, 2026-12-19).
-                android.system.Os.setenv("KENSHIDROID_NATIVE_LIB_DIR", getApplicationInfo().nativeLibraryDir, true);
-                // libvulkan.so's disk cache of textures it re-encodes for GPUs without BC (Mali): shared by every
-                // instance, as its files are named by their content. Unused on a GPU that reads BC.
-                android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
-                        new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
-                args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
-                        gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
-                        gi.settings().getKenshiPerformanceDiagnostics(), gi.settings().getKenshiMobileHud());
-                PerformanceReport.begin(getFilesDir(), gi.getName(), java.util.Arrays.asList(args).contains("--log-spikes"));
-                // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
-                // crash's backtrace stays for the report after the logcat buffer has moved on.
-                com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
-                        + ", MeitouClient " + String.join(" ", args));
-                // The phone's heat and memory every 30 s into the same log, for a report of a crash (game.StateLog).
-                com.kenshidroid.game.StateLog.start(this);
+            // MeitouClient finds the player's files and its own data folder as on desktop (its
+            // docs/launch-options.md); the startup hook makes the data folder the working directory.
+            File data = com.kenshidroid.game.KenshiEngine.dataDir(gi);
+            if (!data.isDirectory()) data.mkdirs();
+            android.system.Os.setenv("KENSHI_PATH", gamePath, true);
+            android.system.Os.setenv("MEITOU_DATA_DIR", data.getCanonicalPath(), true);
+            // An imported Vulkan driver (Turnip, PanVK): libvulkan.so opens it through its private loader, which
+            // needs libvkdriverhook.so from the app's native libraries.
+            com.kenshidroid.game.KenshiDrivers.Driver driver =
+                    com.kenshidroid.game.KenshiDrivers.find(this, gi.settings().getKenshiVkDriver());
+            if (driver != null) com.kenshidroid.game.KenshiDrivers.ready(this, driver);
+            if (driver != null) {
+                android.system.Os.setenv("KENSHIDROID_VK_DRIVER", driver.library.getCanonicalPath(), true);
             } else {
-                DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
-                // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
-                com.kenshidroid.BuiltinControllerUiMod.setActive(new File(gamePath), false);
-                String safe = com.kenshidroid.game.SafeStart.gameArgument(new File(gamePath));   // a safe start's own data folder
-                args = safe != null ? new String[] { safe } : new String[0];
+                android.system.Os.unsetenv("KENSHIDROID_VK_DRIVER");
             }
+            // Always: MeitouClient loads libvulkan.so and libglfw.so from here by their full paths
+            // (NativeLibraryPaths.cs). By a bare name, Android 13 handed it the system's libvulkan.so, so the
+            // wrapper, an imported driver and the FPS counter were all left out (AYN Thor, 2026-12-19).
+            android.system.Os.setenv("KENSHIDROID_NATIVE_LIB_DIR", getApplicationInfo().nativeLibraryDir, true);
+            // libvulkan.so's disk cache of textures it re-encodes for GPUs without BC (Mali): shared by every
+            // instance, as its files are named by their content. Unused on a GPU that reads BC.
+            android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
+                    new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
+            String[] args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
+                    gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
+                    gi.settings().getKenshiPerformanceDiagnostics(), gi.settings().getKenshiMobileHud());
+            PerformanceReport.begin(getFilesDir(), gi.getName(), java.util.Arrays.asList(args).contains("--log-spikes"));
+            // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
+            // crash's backtrace stays for the report after the logcat buffer has moved on.
+            com.kenshidroid.game.NativeLog.start(new File(gamePath), "KenshiDroid " + BuildConfig.VERSION_NAME
+                    + ", MeitouClient " + String.join(" ", args));
+            // The phone's heat and memory every 30 s into the same log, for a report of a crash (game.StateLog).
+            com.kenshidroid.game.StateLog.start(this);
             int code = runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values, args);
             Log.i(TAG, "runClr returned " + code);
             append("\n=== finished: " + code + " ===\n");
@@ -548,7 +427,37 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }, 500);
     }
 
-    private int renderW, renderH;   // the size the game renders at (for the UI scale default)
+    private int renderW, renderH;   // the size the game renders at
+
+    /**
+     * The size the game renders at, {width, height} in landscape, or null for the screen's own.
+     * A black-margin preset: 768 lines (1366x768 or 1024x768), in a box of that shape. Otherwise the
+     * render-scale percentage of the screen, raised to the per-device floor; 100% means no override.
+     */
+    static int[] renderSize(android.content.Context context, InstanceSettings is) {
+        android.hardware.display.DisplayManager dm =
+                (android.hardware.display.DisplayManager) context.getSystemService(android.content.Context.DISPLAY_SERVICE);
+        android.view.Display display = dm != null ? dm.getDisplay(android.view.Display.DEFAULT_DISPLAY) : null;
+        if (display == null) return null;
+        android.graphics.Point size = new android.graphics.Point();
+        display.getRealSize(size);
+        int sw = Math.max(size.x, size.y), sh = Math.min(size.x, size.y);   // landscape
+        if (sw <= 0 || sh <= 0) return null;
+        int mode = is.getFixedResMode();
+        if (mode == InstanceSettings.FIXED_720_16_9) return new int[] { 1366, 768 };
+        if (mode == InstanceSettings.FIXED_720_4_3) return new int[] { 1024, 768 };
+        float scale = is.getEffectiveRenderScale(sw, sh);
+        if (scale >= 0.995f) return null;
+        return new int[] { Math.round(sw * scale), Math.round(sh * scale) };
+    }
+
+    /** The shape of the black-margin box for the 768-line presets (16:9 or 4:3), 0 = fill the screen. */
+    static float boxAspect(InstanceSettings is) {
+        int mode = is.getFixedResMode();
+        if (mode == InstanceSettings.FIXED_720_16_9) return 16f / 9f;
+        if (mode == InstanceSettings.FIXED_720_4_3) return 4f / 3f;
+        return 0f;
+    }
 
     /**
      * Where the game is on screen and how big its pixels are: the on-screen controls hand the game
@@ -581,7 +490,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // own frame limit to it.
         int hz = Math.round(best.getRefreshRate());
         glfwDisplayMode(w, h, fpsCap > 0 ? Math.min(fpsCap, hz) : hz);
-        displayW = w; displayH = h; displayHz = fpsCap > 0 ? Math.min(fpsCap, hz) : hz;
         Log.i(TAG, "display mode " + w + "x" + h + " @ " + best.getRefreshRate() + " Hz (was " + current.getRefreshRate() + ")");
         return best.getRefreshRate();
     }
@@ -658,8 +566,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        resumed = true;
-        if (waylithCreated) nativeLifecycle(1);
         if (fpsText != null) { fpsLastTimeMs = 0; ui.removeCallbacks(fpsTextTick); ui.postDelayed(fpsTextTick, 1000); }
         if (perfHandler != null) { perfHandler.removeCallbacks(perfTick); perfHandler.post(perfTick); }
         if (gamepad != null) gamepad.start();
@@ -671,8 +577,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     @Override protected void onPause() {
-        resumed = false;
-        if (waylithCreated) nativeLifecycle(2);
         super.onPause();
         if (gamepad != null) gamepad.stop();
         android.view.Choreographer.getInstance().removeFrameCallback(cursorWarp);
@@ -684,8 +588,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override protected void onDestroy() {
         if (isFinishing()) com.kenshidroid.steam.SteamPlaytime.stop();
-        if (waylithCreated) nativeDestroy(isFinishing());
-        if (current == this) current = null;
         super.onDestroy();
         if (perfThread != null) perfThread.quitSafely();
     }
@@ -714,7 +616,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private boolean dragPan = true;
     /** Kenshi (MeitouClient): a long press holds the right button until the finger lifts (see longPress). */
     private boolean kenshiGame;
-    /** Two-finger pan on every engine (ClrActivity, GameActivity, NativeGameOverlay). */
+    /** Two-finger pan. */
     static final boolean TWO_FINGER_PAN = true;
     /**
      * RimWorld's Linux build moves the camera on a middle-button drag by how far the pointer went since

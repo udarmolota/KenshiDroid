@@ -46,18 +46,12 @@ public final class ReportSummary {
 
     /** Signatures in the logs and what each means. Add a rule whenever a report is worked out by hand. */
     private static final Rule[] LOG_RULES = {
-            new Rule("No windowing backend could start",
-                    "This RimWorld 1.7 build needs a newer RimDroid (it opens its window through the engine's own Android backend)."),
             new Rule("VK_ERROR_DEVICE_LOST|DEVICE LOST|DeviceLost",
                     "The Vulkan driver crashed (device lost): try another driver or renderer in the instance settings."),
             new Rule("OutOfMemoryException|OutOfMemoryError|Out of memory",
                     "The game ran out of memory: fewer texture-heavy mods, texture compression Low or Ultra low."),
             new Rule("ReflectionTypeLoadException|Could not load file or assembly|TypeLoadException|MissingMethodException",
                     "A mod's code does not fit this game version (assembly load / missing method): check the mod versions."),
-            new Rule("HarmonyLib[^\\n]*Exception|Harmony[^\\n]*[Pp]atch[^\\n]*(failed|error)|Exception from patch",
-                    "A mod's Harmony patch failed: the mod named next to it in Player.log is the first suspect."),
-            new Rule("XML error|Error in Xml|XmlException",
-                    "A mod has broken XML (defs or patches): Player.log names the file."),
             new Rule("the game needs 1\\.3|No Vulkan 1\\.3 device",
                     "The phone's GPU driver offers an older Vulkan than 1.3, which MeitouClient needs: the phone is most likely"
                     + " below the minimum (Snapdragon 865 or Dimensity 1000, Vulkan 1.3). Another driver may start Kenshi"
@@ -66,8 +60,6 @@ public final class ReportSummary {
                     "The phone's GPU driver offers Vulkan 1.3 but lacks features MeitouClient needs (named in game_log.txt"
                     + " after \"lacks Vulkan features\"): Kenshi cannot run on this driver. Another driver (settings,"
                     + " Vulkan driver) may have them."),
-            new Rule("Could not find think node",
-                    "The save was made with another mod list (\"Could not find think node\"): usually harmless."),
     };
 
     /** The whole report.txt. Never throws: a part that fails says so and the rest goes on. */
@@ -94,7 +86,6 @@ public final class ReportSummary {
             sb.append("Instance : (none)\n");
         }
         sb.append("RAM      : ").append(ram(ctx)).append('\n');
-        if (gamePath != null) sb.append("Safe start: ").append(com.kenshidroid.game.SafeStart.describe(gamePath)).append('\n');
         sb.append("Last exits:\n");
         if (exits.isEmpty()) sb.append("           (none recorded)\n");
         SimpleDateFormat fmt = new SimpleDateFormat("dd.MM HH:mm:ss", Locale.US);
@@ -113,55 +104,13 @@ public final class ReportSummary {
     private static String instanceLines(GameInstance gi, File gamePath) {
         InstanceSettings s = gi.settings();
         StringBuilder sb = new StringBuilder();
-        String version = InstanceUpdater.versionOf(gamePath);
-        boolean waylith = com.kenshidroid.game.DotnetEngine.isWaylith(gi);
+        String version = com.kenshidroid.game.KenshiEngine.versionOf(gamePath);
+        if (version == null) version = "";
         sb.append("Instance : ").append(gi.getName()).append(" (")
           .append(version.isEmpty() ? "version unknown" : version)
           .append(gi.isComplete() ? "" : ", INCOMPLETE game files").append(")\n");
-        if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) {
-            currentKenshi = gi;
-            return sb.append(kenshiLines(s, gamePath)).toString();
-        }
-        String engine;
-        if (waylith) engine = ".NET (RimWorld 1.7)";
-        else switch (s.getEngine()) {
-            case InstanceSettings.ENGINE_NATIVE: engine = "native engine"; break;
-            case InstanceSettings.ENGINE_BOX64_MONO: engine = "box64 + native ARM64 Mono"; break;
-            default: engine = "box64"; break;
-        }
-        sb.append("Engine   : ").append(engine);
-        if (!waylith && s.getEngine() != InstanceSettings.ENGINE_NATIVE) {
-            String so = s.getVulkanDriverSo();
-            sb.append(", renderer ").append(s.getRenderer().name())
-              .append(", driver ").append(so == null || so.isEmpty() ? "system" : so);
-            if (s.isCompatibilityMode()) sb.append(", compatibility mode ON");
-        }
-        sb.append('\n');
-        int tier = s.getTexTier();
-        sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
-          .append(s.getFixedResMode() != InstanceSettings.FIXED_NONE ? " (black margins)" : "")
-          .append(", textures ").append(tier == InstanceSettings.TEX_ULTRA ? "Ultra low"
-                  : tier == InstanceSettings.TEX_LOW ? "Low" : "No compression")
-          .append(", FPS cap ").append(s.getFpsCap() > 0 ? String.valueOf(s.getFpsCap()) : "off");
-        if (waylith) sb.append(", text ").append(s.getTextScale()).append(" %");
-        sb.append('\n');
-        String env = s.getEnvVars();
-        if (env != null && !env.trim().isEmpty()) sb.append("Env vars : ").append(env.trim()).append('\n');
-        List<String> active = com.kenshidroid.mods.ModList.activeOrder(gamePath);
-        if (active == null) {
-            sb.append("Mods     : no ModsConfig.xml yet (the game was never started)\n");
-        } else {
-            List<String> mods = new ArrayList<>();
-            for (String id : active) if (!id.startsWith("ludeon.rimworld")) mods.add(id);
-            sb.append("Mods     : ").append(mods.size()).append(" active");
-            List<String> dlc = new ArrayList<>();
-            for (String id : active) if (id.startsWith("ludeon.rimworld.")) dlc.add(id.substring("ludeon.rimworld.".length()));
-            sb.append(dlc.isEmpty() ? ", no DLC" : ", DLC " + String.join(", ", dlc)).append('\n');
-            int shown = Math.min(20, mods.size());
-            for (int i = 0; i < shown; i++) sb.append("           ").append(mods.get(i)).append('\n');
-            if (mods.size() > shown) sb.append("           ... and ").append(mods.size() - shown).append(" more (ModsConfig.xml)\n");
-        }
-        return sb.toString();
+        currentKenshi = gi;
+        return sb.append(kenshiLines(s, gamePath)).toString();
     }
 
     /** The engine, video settings, language and mods of a Kenshi instance (MeitouClient). */
@@ -454,21 +403,11 @@ public final class ReportSummary {
                 findings.add("It was not the first memory kill: " + kills + " in the last " + exits.size() + " exits.");
         }
         if (gi != null && gamePath != null) {
-            // An active DLC missing from the game folder: the world loads grey, with nothing on it.
-            List<String> active = com.kenshidroid.mods.ModList.activeOrder(gamePath);
-            if (active != null) for (String id : active) {
-                if (!id.startsWith("ludeon.rimworld.")) continue;
-                String name = id.substring("ludeon.rimworld.".length());
-                String folder = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-                if (!new File(gamePath, "Data/" + folder).isDirectory())
-                    findings.add("DLC " + folder + " is active but not in the game folder (Data/" + folder
-                            + "): add it to the instance or turn it off, or the world loads grey.");
-            }
             if (com.kenshidroid.game.KenshiEngine.isKenshi(gi))
                 for (String mod : kenshiDllMods(gamePath))
                     findings.add("Mod " + mod + " is an RE_Kenshi plugin (it has a .dll): MeitouClient does not run its"
                             + " code. Look for its \"[Meitou Client]\" port on the Workshop.");
-            String text = logText(gi, gamePath);
+            String text = logText(gamePath);
             if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) text += kenshiLog();
             for (Rule rule : LOG_RULES) if (rule.pattern.matcher(text).find()) findings.add(rule.finding);
             // A driver below Vulkan 1.3 is the whole story: the abort after it is MeitouClient giving up, not a crash.
@@ -481,14 +420,10 @@ public final class ReportSummary {
         return sb.toString();
     }
 
-    /** The end of the logs of the latest run, every engine's. */
-    private static String logText(GameInstance gi, File gamePath) {
-        File user = gi.getUserDataDir();
+    /** The end of the logs of the latest run. */
+    private static String logText(File gamePath) {
         File[] logs = {
-                new File(user, "Player.log"),                       // box64 / native engine
-                new File(new File(user, "Logs"), "Player.log"),     // RimWorld 1.7
                 new File(gamePath, "dotnet.log"),
-                new File(gamePath, "rimdroid.log"),
                 new File(gamePath, com.kenshidroid.game.NativeLog.FILE),
         };
         StringBuilder sb = new StringBuilder();
@@ -520,11 +455,10 @@ public final class ReportSummary {
         }
     }
 
-    /** The game's process: the 1.7 (:clr) or native (:unity) one, or the main one when it was big (box64 runs
-     *  the game in the launcher's process). A launcher idling in the background is killed for memory all the time. */
+    /** The game's process (:clr). A launcher idling in the background is killed for memory all the time. */
     private static boolean isGameExit(ApplicationExitInfo e) {
         String p = e.getProcessName();
-        return p != null && (p.endsWith(":clr") || p.endsWith(":unity") || e.getRss() > 500 * 1024);
+        return p != null && p.endsWith(":clr");
     }
 
     private static String exitLine(ApplicationExitInfo e) {

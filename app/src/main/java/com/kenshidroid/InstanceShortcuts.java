@@ -32,50 +32,25 @@ public final class InstanceShortcuts {
         return i;
     }
 
-    /** Process name suffixes of the engines that run in a process of their own. */
-    private static final String UNITY_PROCESS = ":unity", CLR_PROCESS = ":clr";
+    /** Process name suffix of ClrActivity, where the game runs (":clr"). */
+    private static final String CLR_PROCESS = ":clr";
 
-    /** A game process is alive: the box64 game screen (GameActivity), the native engine's
-     *  ":unity" process (1.6) or the .NET engine's ":clr" process (1.7). */
+    /** The game's process (":clr") is alive. */
     public static boolean isGameRunning(Context context) {
-        return GameActivity.running || gameProcess(context) != null;
-    }
-
-    /** ":unity" or ":clr" when that engine's process is alive, else null. */
-    private static String gameProcess(Context context) {
         android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         List<android.app.ActivityManager.RunningAppProcessInfo> procs = am != null ? am.getRunningAppProcesses() : null;
-        if (procs == null) return null;
-        for (android.app.ActivityManager.RunningAppProcessInfo p : procs) {
-            if (p.processName == null) continue;
-            if (p.processName.endsWith(UNITY_PROCESS)) return UNITY_PROCESS;
-            if (p.processName.endsWith(CLR_PROCESS)) return CLR_PROCESS;
-        }
-        return null;
+        if (procs == null) return false;
+        for (android.app.ActivityManager.RunningAppProcessInfo p : procs)
+            if (p.processName != null && p.processName.endsWith(CLR_PROCESS)) return true;
+        return false;
     }
 
     /**
-     * A game already running comes back to the front instead of starting again: the box64 game
-     * screen (GameActivity) and the .NET engine (ClrActivity, one runtime per process) by
-     * reordering them forward, the native engine (its own ":unity" process, a singleTask activity)
-     * by starting it. Returns false when no game is running.
+     * A game already running comes back to the front instead of starting again (ClrActivity, one runtime
+     * per process), by reordering it forward. Returns false when no game is running.
      */
     public static boolean bringRunningGameToFront(Context context) {
-        if (GameActivity.running) return reorderToFront(context, GameActivity.class);
-        String process = gameProcess(context);
-        if (CLR_PROCESS.equals(process)) return reorderToFront(context, ClrActivity.class);
-        if (UNITY_PROCESS.equals(process)) {
-            Intent i = new Intent();
-            i.setClassName(context.getPackageName(), "com.kenshidroid.nativeunity.NativeUnityActivity");
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try {
-                context.startActivity(i);
-                return true;
-            } catch (RuntimeException e) {
-                return false;
-            }
-        }
-        return false;
+        return isGameRunning(context) && reorderToFront(context, ClrActivity.class);
     }
 
     private static boolean reorderToFront(Context context, Class<?> activity) {

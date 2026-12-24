@@ -126,9 +126,7 @@
         android:paddingBottom="4dp"
         android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-    <!-- One item_gog_game card per installer: RimWorld and its expansions, a handful at most, so a
-         plain container inside a ScrollView is the right weight — a RecyclerView would be machinery
-         for nothing. Each card carries its own next-step button, so there is no shared one here.
+    <!-- The Kenshi download button (GogLoginFragment.renderKenshi) inside a ScrollView.
          Shown only once signed in: it and the WebView share the leftover height, and both visible at
          once split the screen in half — an empty list above a sign-in page pushed to the bottom. -->
     <ScrollView

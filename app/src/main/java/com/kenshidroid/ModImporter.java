@@ -12,16 +12,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Smart RimWorld mod importer. Takes any .zip and finds each mod root by its
- * {@code About/About.xml} marker, then extracts that root (stripping any wrapping
- * folders, e.g. a zip that double-wraps as {@code Wrapper/RealMod/About/About.xml})
- * into the instance's {@code Mods} folder. Supports multiple mods in one zip, and zips inside the
- * zip: players pack the mods they downloaded one by one, each its own .zip, into one archive and got
- * "No RimWorld mod found" (2026-10-18). Each inner zip is installed like a zip of its own (one level).
+ * Smart Kenshi mod importer. Takes any .zip and finds each mod root by its {@code <Name>.mod} file,
+ * then extracts that root (stripping any wrapping folders) into the instance's mods folder as
+ * {@code mods/<Name>} (the game needs the folder to be named after the file). Supports multiple mods
+ * in one zip, and zips inside the zip: players pack the mods they downloaded one by one, each its own
+ * .zip, into one archive. Each inner zip is installed like a zip of its own (one level).
  */
 public final class ModImporter {
-
-    private static final String MARKER = "about/about.xml"; // matched case-insensitively
 
     public static final class Result {
         public final List<String> imported = new ArrayList<>();
@@ -46,19 +43,13 @@ public final class ModImporter {
         try {
             zf = new ZipFile(zipFile);
 
-            // 1. Find every mod root: the prefix before an "About/About.xml" entry.
+            // 1. Find every mod root: the folder holding a <Name>.mod file, installed as mods/<Name>.
             List<String> roots = new ArrayList<>();
-            // A Kenshi mod is the folder holding its <Name>.mod file, installed as mods/<Name> (the game needs the
-            // folder to be named after the file); a RimWorld mod is the folder above About/About.xml.
             java.util.Map<String, String> kenshiNames = new java.util.HashMap<>();
             Enumeration<? extends ZipEntry> e = zf.entries();
             while (e.hasMoreElements()) {
                 String name = e.nextElement().getName().replace('\\', '/');
-                String lower = name.toLowerCase();
-                if (lower.endsWith(MARKER)) {
-                    String prefix = name.substring(0, lower.length() - MARKER.length()); // keeps original case, ends with '/' or ""
-                    if (!roots.contains(prefix)) roots.add(prefix);
-                } else if (name.endsWith(".mod")) {
+                if (name.endsWith(".mod")) {
                     int slash = name.lastIndexOf('/');
                     String prefix = name.substring(0, slash + 1);
                     String stem = name.substring(slash + 1, name.length() - 4);
@@ -68,9 +59,8 @@ public final class ModImporter {
                     }
                 }
             }
-            // Zips inside the zip that are not part of a mod found above: a mod may ship its own, like a
-            // 1.7 mod's Assets.zip. A mod at the zip root ("" prefix) owns every zip in it; 0.3.0v2 took
-            // that Assets.zip for a mod of its own and reported the install as failed (2026-10-19).
+            // Zips inside the zip that are not part of a mod found above: a mod may ship its own. A mod at
+            // the zip root ("" prefix) owns every zip in it.
             List<String> innerZips = new ArrayList<>();
             if (openInnerZips) {
                 Enumeration<? extends ZipEntry> ez = zf.entries();
@@ -127,8 +117,6 @@ public final class ModImporter {
                         }
                     }
                 }
-                // Which Workshop version this is, and when it came: the mods screen's update check.
-                com.kenshidroid.mods.ModUpdates.writeMarker(destDir, zf.getComment());
                 r.imported.add(destName);
             }
 

@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -31,9 +30,6 @@ public class SettingsFragment extends Fragment {
     private final androidx.activity.result.ActivityResultLauncher<String[]> pickDriver =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
                     this::importDriver);
-    // While the native engine is chosen the renderer group shows Vulkan and ignores its own checks.
-    private boolean rendererLocked;
-    private boolean waylithInstance;   // RimWorld 1.7: its own Vulkan renderer, none of the box64 video options
 
     /** Pass the instance name via arguments so this page edits THAT instance's settings. */
     public static final String ARG_INSTANCE = "instance";
@@ -96,7 +92,6 @@ public class SettingsFragment extends Fragment {
                 break;
         }
         rgRenderer.setOnCheckedChangeListener((group, checkedId) -> {
-            if (rendererLocked) return;   // shown for the native engine, not the player's choice
             if (checkedId == R.id.rb_zink_zfa) {
                 inst.setRenderer(LauncherPreferences.Renderer.ZINK_ZFA);
             } else if (checkedId == R.id.rb_mobileglues) {
@@ -117,61 +112,10 @@ public class SettingsFragment extends Fragment {
         // the save bug that mod worked around is fixed at the root (box64 qsort). The switch's own
         // hint already says it is slower and only helps some devices.
         swCompat.setOnCheckedChangeListener((btn, checked) -> inst.setCompatibilityMode(checked));
-        // Engine: full emulation / box64 + native Mono / native engine. An option this APK or instance
-        // cannot run is hidden: native Mono needs the runtime packaged and a 1.6 instance
-        // (NativeMono.isSupported), the native engine the player module and 1.6 (NativeEngine.isSupported).
-        // With only one left there is nothing to choose.
         GameInstance engineInstance = null;
         for (GameInstance candidate : GameInstanceManager.requireSingleton().getInstances()) {
             if (candidate.getName().equals(instanceName)) engineInstance = candidate;
         }
-        boolean nativeMonoOffered = com.kenshidroid.game.NativeMono.isSupported(engineInstance);
-        boolean nativeEngineOffered = com.kenshidroid.game.NativeEngine.isSupported(engineInstance);
-        waylithInstance = engineInstance != null && com.kenshidroid.game.DotnetEngine.isWaylith(engineInstance);
-        RadioGroup rgEngine = view.findViewById(R.id.rg_engine);
-        view.findViewById(R.id.rb_engine_box64_mono).setVisibility(nativeMonoOffered ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.tv_engine_box64_mono_hint).setVisibility(nativeMonoOffered ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.rb_engine_native).setVisibility(nativeEngineOffered ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.tv_engine_native_hint).setVisibility(nativeEngineOffered ? View.VISIBLE : View.GONE);
-        // Full emulation only where native Mono cannot run (RimWorld 1.5): on 1.6 it was the slow
-        // leftover of the engine choice (removed 2026-10-26; InstanceSettings moves such instances on).
-        view.findViewById(R.id.rb_engine_box64).setVisibility(nativeMonoOffered ? View.GONE : View.VISIBLE);
-        view.findViewById(R.id.tv_engine_box64_hint).setVisibility(nativeMonoOffered ? View.GONE : View.VISIBLE);
-        int engineChoices = 1 + (nativeEngineOffered ? 1 : 0);
-        view.findViewById(R.id.card_engine).setVisibility(engineChoices > 1 ? View.VISIBLE : View.GONE);
-        int engine = inst.getEngine();
-        if (engine == InstanceSettings.ENGINE_NATIVE && !nativeEngineOffered) engine = InstanceSettings.ENGINE_BOX64_MONO;
-        if (engine == InstanceSettings.ENGINE_BOX64_MONO && !nativeMonoOffered) engine = InstanceSettings.ENGINE_BOX64;
-        rgEngine.check(engine == InstanceSettings.ENGINE_NATIVE ? R.id.rb_engine_native
-                : engine == InstanceSettings.ENGINE_BOX64_MONO ? R.id.rb_engine_box64_mono : R.id.rb_engine_box64);
-        applyEngineState(view, engine);
-        rgEngine.setOnCheckedChangeListener((group, checkedId) -> {
-            int chosen = checkedId == R.id.rb_engine_native ? InstanceSettings.ENGINE_NATIVE
-                    : checkedId == R.id.rb_engine_box64_mono ? InstanceSettings.ENGINE_BOX64_MONO
-                    : InstanceSettings.ENGINE_BOX64;
-            inst.setEngine(chosen);
-            applyEngineState(view, chosen);
-        });
-        // Vulkan compatibility (native engine): Auto / On / Off, in the order of the VK_COMPAT_ values.
-        // Auto says what it comes to on this phone.
-        Spinner spVkCompat = view.findViewById(R.id.sp_vk_compat);
-        ArrayAdapter<String> vkCompatAdapter = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_item, new String[]{
-                        getString(com.kenshidroid.game.NativeEngine.needsVulkanCompat()
-                                ? R.string.vk_compat_auto_on : R.string.vk_compat_auto_off),
-                        getString(R.string.vk_compat_on), getString(R.string.vk_compat_off) });
-        vkCompatAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spVkCompat.setAdapter(vkCompatAdapter);
-        spVkCompat.setSelection(inst.getVulkanCompat());
-        spVkCompat.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
-                inst.setVulkanCompat(position);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
         swHaptic.setChecked(inst.isHapticFeedback());
         swHaptic.setOnCheckedChangeListener((btn, checked) -> inst.setHapticFeedback(checked));
         // In-game overlay — GLOBAL: off / classic FPS counter / full performance bar (ported from
@@ -385,33 +329,6 @@ public class SettingsFragment extends Fragment {
 
         bindLanguage(view, engineInstance);
 
-        // Text size (RimWorld 1.7 only): 100 / 120 / 130 / 140 %. Takes effect on the next launch. Not Kenshi's:
-        // MeitouClient does not read it.
-        boolean waylith = engineInstance != null && com.kenshidroid.game.DotnetEngine.isWaylith(engineInstance)
-                && !com.kenshidroid.game.KenshiEngine.isKenshi(engineInstance);
-        view.findViewById(R.id.card_text_scale).setVisibility(waylith ? View.VISIBLE : View.GONE);
-        Spinner spText = view.findViewById(R.id.sp_text_scale);
-        final int[] textScales = com.kenshidroid.InstanceSettings.TEXT_SCALES;
-        String[] textLabels = new String[textScales.length];
-        int textSel = 0;
-        for (int i = 0; i < textScales.length; i++) {
-            textLabels[i] = textScales[i] + " %";
-            if (textScales[i] == inst.getTextScale()) textSel = i;
-        }
-        ArrayAdapter<String> textAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, textLabels);
-        textAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spText.setAdapter(textAdapter);
-        spText.setSelection(textSel);
-        spText.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
-                inst.setTextScale(textScales[position]);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
-
         // FPS cap: three radio buttons — 30 / 60 / No limit (0 = off). Takes effect on next launch.
         android.widget.RadioGroup rgFps = view.findViewById(R.id.rg_fps_cap);
         int curCap = inst.getFpsCap();
@@ -423,33 +340,6 @@ public class SettingsFragment extends Fragment {
                     : (checkedId == R.id.rb_fps_60) ? 60 : 0;
             inst.setFpsCap(cap);
         });
-    }
-
-    /**
-     * What the engine choice decides below it: the native engine always renders with Vulkan directly,
-     * so the renderer, the Vulkan driver and box64's compatibility mode are of no use to it and go
-     * grey, with a note in their place; its own Vulkan compatibility setting shows instead.
-     * RimWorld 1.7 is the same: its engine renders with Vulkan itself, whatever these say (a Mali
-     * tester switched to MobileGlues to fix broken icons, 2026-10-17).
-     */
-    private void applyEngineState(View view, int engine) {
-        boolean nativeEngine = engine == InstanceSettings.ENGINE_NATIVE && !waylithInstance;
-        boolean vulkanOnly = nativeEngine || waylithInstance;
-        RadioGroup rgRenderer = view.findViewById(R.id.rg_renderer);
-        rendererLocked = true;
-        if (vulkanOnly) rgRenderer.check(R.id.rb_zink_zfa);
-        else rgRenderer.check(inst.getRenderer() == LauncherPreferences.Renderer.MOBILEGLUES
-                ? R.id.rb_mobileglues : R.id.rb_zink_zfa);
-        rendererLocked = false;
-        for (int i = 0; i < rgRenderer.getChildCount(); i++) rgRenderer.getChildAt(i).setEnabled(!vulkanOnly);
-        for (int id : new int[]{ R.id.spinner_vulkan_driver, R.id.btn_recommend_driver, R.id.sw_compat_mode }) {
-            View v = view.findViewById(id);
-            if (v != null) v.setEnabled(!vulkanOnly);
-        }
-        android.widget.TextView note = view.findViewById(R.id.tv_native_renderer_note);
-        note.setText(waylithInstance ? R.string.waylith_renderer_note : R.string.engine_native_renderer_note);
-        note.setVisibility(vulkanOnly ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.ll_vk_compat).setVisibility(nativeEngine ? View.VISIBLE : View.GONE);
     }
 
     /** The toolbar's second, smaller line; null clears it (on leaving: other screens have none). */
