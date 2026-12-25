@@ -257,7 +257,7 @@
 
     <!-- Engine card (instance settings) -->
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>移动界面（测试）</b>\n为手机重新布局的 Kenshi 界面：两侧是按键栏和菜单栏，窗口和文字更大，角色遭到攻击时会有提示。请先选择 Meitou 界面风格，再在实例设置中开启。\n\n<b>修复</b>\n切换到其他应用再返回时，游戏不再关闭。鼠标摇杆更容易按中。\n\n<b>新外观与颜色</b>\n全新的屏幕按钮。游戏内的界面设置（Meitou 风格）新增：物品价格边框、技能颜色和彩色身体状态条。拖动过的窗口会在原来的位置打开。\n\n<b>Steam</b>\n侧边菜单 → Steam 账号：Steam 可以统计你的游戏时长（仅限 Steam 版）。\n\n<b>更新的引擎</b>\nMeitouClient 0.44.1：寻路更好，战斗更接近原版，全新的海洋与光照。请备份存档：旧版本可能无法打开。</string>
+    <string name="release_notes_body"><b>补丁 v4</b>\n饥饿的角色现在会从仓库取食物（已修复引擎错误）。移动界面中的小队头像不再被挤压。转移后的存档会保留日期，“继续”会载入正确的存档。在非 Adreno 手机上选择 Turnip 时会有提示。\n\n<b>移动界面（测试）</b>\n为手机重新布局的 Kenshi 界面：两侧是按键栏和菜单栏，窗口和文字更大，角色遭到攻击时会有提示。请先选择 Meitou 界面风格，再在实例设置中开启。\n\n<b>修复</b>\n切换到其他应用再返回时，游戏不再关闭。鼠标摇杆更容易按中。\n\n<b>新外观与颜色</b>\n全新的屏幕按钮。游戏内的界面设置（Meitou 风格）新增：物品价格边框、技能颜色和彩色身体状态条。拖动过的窗口会在原来的位置打开。\n\n<b>Steam</b>\n侧边菜单 → Steam 账号：Steam 可以统计你的游戏时长（仅限 Steam 版）。\n\n<b>更新的引擎</b>\nMeitouClient 0.44.1：寻路更好，战斗更接近原版，全新的海洋与光照。请备份存档：旧版本可能无法打开。</string>
     <string name="nav_mods">模组</string>
     <string name="nav_saves_transfer">导入 / 导出存档</string>
     <string name="nav_settings_transfer">导入 / 导出设置</string>
