@@ -22,6 +22,7 @@ using **your own copy of the game**.
 - ✔️ **Texture quality** per instance: MeitouClient's five levels, from Maximum to Lowest (**Low** by default)
 - ✔️ **On-screen controls** made for Kenshi: a mouse cursor, left and right buttons, camera stick, pause,
   inventory and keys, with a layout editor and icon packs
+- ✔️ **Gamepad support** with a [layout made for Kenshi](#gamepad), and your own action on any button
 - ✔️ **Context menu by long press**, as holding the right button on a PC: it stays open, tap an order to pick it
 - ✔️ **Camera**: hold **Ctrl** and move the right stick to turn it; **zoom** with a two-finger pinch or the
   on-screen scroll bar
@@ -37,10 +38,33 @@ Tested so far on a Snapdragon phone (Adreno GPU): the game plays smoothly in tow
   load: it works, but it costs memory and loading time, and it is being tested with this release.
 - **RE_Kenshi plugin mods** (mods with a `.dll`) do not run in MeitouClient. Many have ports made for it on the
   Workshop, marked "[Meitou Client]": install the port instead of the original.
-- **Gamepads** are not supported yet.
 
 The load grows with the game: a big squad, a large base and big towns and fights weigh on the processor more
 than graphics do, and on memory more than anything.
+
+## Gamepad
+
+Connect a gamepad and play: the default layout is made for Kenshi.
+
+| Button | Action |
+|---|---|
+| **Left stick** | Move the camera |
+| **Right stick** | Move the cursor |
+| **LT** | Left click |
+| **RT** | Right click |
+| **LB / RB** | Rotate the camera left / right |
+| **B + LB / RB** | Tilt the camera down / up |
+| **Y / X** | Zoom in / out |
+| **A** | Tap: map. Hold: Shift |
+| **B** (hold) | Ctrl |
+| **D-pad ↓** | Pause |
+| **D-pad ← / ↑ / →** | Game speed 1x / 2x / 5x |
+| **L3** | Next squad |
+| **R3** | Hide the interface |
+| **Select** | Inventory |
+| **Start** | Game menu (Esc) |
+
+You can choose your own action for any button in the launcher: side menu → **Gamepad**.
 
 ## System requirements
 
