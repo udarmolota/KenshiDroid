@@ -394,6 +394,9 @@
     <string name="below_min_panvk">换用其他驱动后游戏也许能启动，但帧率会很低。请在网上查找适合您 Mali 的新版 PanVK 驱动并导入。</string>
     <string name="below_min_driver">选择驱动</string>
     <string name="below_min_start">仍然启动</string>
+    <string name="wrong_driver_title">该驱动不适用于此手机</string>
+    <string name="wrong_driver_msg">所选驱动“%1$s”是 Turnip，仅支持 Adreno GPU，而本机为 %2$s。游戏会在启动时关闭。\n\n要改用手机自带的驱动吗？</string>
+    <string name="wrong_driver_system">使用自带驱动</string>
     <string name="own_driver_title">游戏可能会闪退</string>
     <string name="own_driver_msg">本机自带的显卡驱动可能无法处理“高”和“超高”预设的光照：加载世界时游戏会闪退。\n\n请试试内置的 Turnip 驱动。之后可以在实例设置中换回手机自带的驱动。</string>
     <string name="own_driver_dont_show">不再显示</string>

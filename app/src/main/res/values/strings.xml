@@ -412,6 +412,9 @@
     <string name="below_min_panvk">With another driver the game may start, but the frame rate will be low. Look for a recent PanVK driver for your Mali on the web and import it.</string>
     <string name="below_min_driver">Choose a driver</string>
     <string name="below_min_start">Start anyway</string>
+    <string name="wrong_driver_title">This driver is not for this phone</string>
+    <string name="wrong_driver_msg">The chosen driver, %1$s, is Turnip: it works only on Adreno GPUs, and this phone has %2$s. The game will close at the start.\n\nSwitch to the phone\'s own driver?</string>
+    <string name="wrong_driver_system">Use the phone\'s own</string>
     <string name="own_driver_title">The game may crash</string>
     <string name="own_driver_msg">This phone\'s own graphics driver may not cope with the lighting of the High and Ultra presets: the game then crashes while the world loads.\n\nTry the built-in Turnip driver. You can go back to the phone\'s driver in the instance settings.</string>
     <string name="own_driver_dont_show">Don\'t show again</string>

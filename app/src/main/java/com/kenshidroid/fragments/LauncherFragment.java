@@ -502,8 +502,30 @@ public class LauncherFragment extends Fragment {
                     .show();
             return;
         }
-        if (warnOldVulkan(gi) || warnLightOnOwnDriver(gi)) return;
+        if (warnTurnipOnOtherGpu(gi) || warnOldVulkan(gi) || warnLightOnOwnDriver(gi)) return;
         startGame(gi);
+    }
+
+    /**
+     * A Turnip chosen on a Mali or another GPU that is not an Adreno: the game would close at once, so the player is offered the
+     * phone's own driver. True when the dialog took over the launch.
+     */
+    private boolean warnTurnipOnOtherGpu(GameInstance gi) {
+        com.kenshidroid.game.KenshiDrivers.Driver driver =
+                com.kenshidroid.game.KenshiDrivers.find(requireContext(), gi.settings().getKenshiVkDriver());
+        if (!com.kenshidroid.game.KenshiDrivers.isTurnipOnOtherGpu(driver)) return false;
+
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.wrong_driver_title)
+                .setMessage(getString(R.string.wrong_driver_msg, driver.name, com.kenshidroid.GpuInfo.query().displayName()))
+                .setPositiveButton(R.string.wrong_driver_system, (d, w) -> {
+                    gi.settings().setKenshiVkDriver("");
+                    launchInstance(gi);   // the phone's own driver has its own checks
+                })
+                .setNeutralButton(R.string.own_driver_start, (d, w) -> startGame(gi))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        return true;
     }
 
     /**

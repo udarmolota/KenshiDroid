@@ -125,6 +125,11 @@ public final class GpuInfo {
         return adrenoModel > 0;
     }
 
+    /** A GPU known not to be an Adreno, so Turnip cannot drive it. False when the GPU could not be read. */
+    public boolean isKnownNotAdreno() {
+        return isKnownGpu() && !renderer.toLowerCase(java.util.Locale.ROOT).contains("adreno");
+    }
+
     /** An ARM Mali or Immortalis: PanVK is the open driver for it, as Turnip is for Adreno. */
     public boolean isMali() {
         String name = renderer == null ? "" : renderer.toLowerCase(java.util.Locale.ROOT);

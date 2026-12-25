@@ -445,11 +445,13 @@ public class SettingsFragment extends Fragment {
                 com.kenshidroid.game.KenshiDrivers.find(requireContext(), gi.settings().getKenshiVkDriver());
         button.setText(current != null ? current.name : getString(R.string.kd_system));
         button.setOnClickListener(b -> {
-            // The choices: the phone's, the built-in Turnip, then the imported ones; only imported ones can be removed.
+            // The choices: the phone's, the built-in Turnip (not on a Mali or another GPU it cannot drive), then the imported
+            // ones; only imported ones can be removed.
             List<com.kenshidroid.game.KenshiDrivers.Driver> imported =
                     com.kenshidroid.game.KenshiDrivers.list(requireContext());
             List<com.kenshidroid.game.KenshiDrivers.Driver> drivers = new java.util.ArrayList<>();
-            drivers.add(com.kenshidroid.game.KenshiDrivers.builtin(requireContext()));
+            com.kenshidroid.game.KenshiDrivers.Driver builtin = com.kenshidroid.game.KenshiDrivers.builtin(requireContext());
+            if (!com.kenshidroid.game.KenshiDrivers.isTurnipOnOtherGpu(builtin)) drivers.add(builtin);
             drivers.addAll(imported);
             List<String> items = new java.util.ArrayList<>();
             items.add(getString(R.string.kd_system));

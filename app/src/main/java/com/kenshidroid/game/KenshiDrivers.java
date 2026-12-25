@@ -63,6 +63,17 @@ public final class KenshiDrivers {
         return new Driver(BUILTIN_ID, context.getString(com.kenshidroid.R.string.kd_builtin), library);
     }
 
+    /**
+     * Whether the driver is a Turnip (the built-in one, or an imported one by its library's or its own name) on a phone whose GPU
+     * is not an Adreno: it finds no GPU there and the game closes with "No Vulkan physical devices".
+     */
+    public static boolean isTurnipOnOtherGpu(@Nullable Driver driver) {
+        if (driver == null) return false;
+        String names = (driver.library.getName() + " " + driver.name).toLowerCase(java.util.Locale.ROOT);
+        boolean turnip = BUILTIN_ID.equals(driver.id) || names.contains("freedreno") || names.contains("turnip");
+        return turnip && com.kenshidroid.GpuInfo.query().isKnownNotAdreno();
+    }
+
     /** The Vulkan version MeitouClient needs, 1.3, packed as Android declares it. */
     private static final int NEEDED_VULKAN = 1 << 22 | 3 << 12;
 

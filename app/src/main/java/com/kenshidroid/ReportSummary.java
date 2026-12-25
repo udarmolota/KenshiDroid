@@ -36,6 +36,12 @@ public final class ReportSummary {
     private static final String RELEASE_CERT_SHA256 =
             "F85A437A5090FB84B9EB2A4CBFF5ABC07E4D3BA2D5C4BE0259636F3A624ED2C6";
 
+    /** MeitouClient's error when the Vulkan driver of a run offers no GPU at all. */
+    private static final String NO_GPU = "No Vulkan physical devices";
+    private static final String NO_GPU_FINDING =
+            "The game found no GPU through the Vulkan driver of that run (\"No Vulkan physical devices\") and closed: the driver"
+            + " does not fit this phone's GPU. Choose the phone's own driver (settings, Vulkan driver).";
+
     private ReportSummary() {}
 
     private static final class Rule {
@@ -60,6 +66,7 @@ public final class ReportSummary {
                     "The phone's GPU driver offers Vulkan 1.3 but lacks features MeitouClient needs (named in game_log.txt"
                     + " after \"lacks Vulkan features\"): Kenshi cannot run on this driver. Another driver (settings,"
                     + " Vulkan driver) may have them."),
+            new Rule(NO_GPU, NO_GPU_FINDING),
     };
 
     /** The whole report.txt. Never throws: a part that fails says so and the rest goes on. */
@@ -75,6 +82,8 @@ public final class ReportSummary {
         }
         sb.append("Device   : ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n');
         sb.append("Android  : ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+        sb.append("Processor: ").append(processor()).append('\n');
+        sb.append("Phone GPU: ").append(phoneGpu(ctx)).append('\n');
         sb.append("KenshiDroid: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE)
                 .append(BuildConfig.DEBUG ? ", debug build" : "").append(")\n");
         sb.append("Signed   : ").append(signature(ctx)).append('\n');
@@ -410,6 +419,7 @@ public final class ReportSummary {
             String text = logText(gamePath);
             if (com.kenshidroid.game.KenshiEngine.isKenshi(gi)) text += kenshiLog();
             for (Rule rule : LOG_RULES) if (rule.pattern.matcher(text).find()) findings.add(rule.finding);
+            addDriverFindings(gi, findings);
             // A driver below Vulkan 1.3 is the whole story: the abort after it is MeitouClient giving up, not a crash.
             if (findings.stream().anyMatch(f -> f.startsWith("The phone's GPU driver offers")))
                 findings.removeIf(f -> f.startsWith("The last exit was a native crash"));
@@ -418,6 +428,25 @@ public final class ReportSummary {
         StringBuilder sb = new StringBuilder("Diagnosis:\n");
         for (String f : findings) sb.append("  - ").append(f).append('\n');
         return sb.toString();
+    }
+
+    /** What the chosen driver and the phone's own Vulkan version say, also when no log does. */
+    private static void addDriverFindings(GameInstance gi, Set<String> findings) {
+        Context ctx = RimDroidApplication.APP;
+        com.kenshidroid.game.KenshiDrivers.Driver driver =
+                com.kenshidroid.game.KenshiDrivers.find(ctx, gi.settings().getKenshiVkDriver());
+        boolean wrongTurnip = com.kenshidroid.game.KenshiDrivers.isTurnipOnOtherGpu(driver);
+        if (wrongTurnip) {
+            findings.remove(NO_GPU_FINDING);   // the same failure, with its cause
+            findings.add("The chosen Vulkan driver (" + driver.name + ") is Turnip, which works only on Adreno, and this phone has "
+                    + GpuInfo.query().displayName() + ": the game closes at the start. Choose the phone's own driver (settings,"
+                    + " Vulkan driver).");
+        }
+        // An imported or built-in driver that fits the GPU brings its own Vulkan version.
+        if ((driver == null || wrongTurnip) && com.kenshidroid.game.KenshiDrivers.systemTooOld(ctx)
+                && findings.stream().noneMatch(f -> f.startsWith("The phone's GPU driver offers")))
+            findings.add("The phone's own driver has Vulkan " + GpuInfo.vulkanName(GpuInfo.systemVulkan(ctx)) + " and Kenshi needs"
+                    + " 1.3: the phone is most likely below the minimum (Snapdragon 865 or Dimensity 1000, Vulkan 1.3).");
     }
 
     /** The end of the logs of the latest run. */
@@ -488,6 +517,25 @@ public final class ReportSummary {
             case 9: return " SIGKILL (9)";
             case 11: return " SIGSEGV (11)";
             default: return status != 0 ? " (" + status + ")" : "";
+        }
+    }
+
+    /** The processor's maker and model as Android names them (from Android 12), else the board's name. */
+    private static String processor() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !Build.UNKNOWN.equals(Build.SOC_MODEL))
+            return Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL;
+        return Build.HARDWARE;
+    }
+
+    /** The phone's GPU and its own driver's Vulkan version, read by the launcher: known without a run of the game. */
+    private static String phoneGpu(Context ctx) {
+        try {
+            GpuInfo gpu = GpuInfo.query();
+            int vulkan = GpuInfo.systemVulkan(ctx);
+            return (gpu.isKnownGpu() ? gpu.displayName() : "unknown") + ", own driver: "
+                    + (vulkan > 0 ? "Vulkan " + GpuInfo.vulkanName(vulkan) : "Vulkan version unknown");
+        } catch (Throwable t) {
+            return "unknown (" + t + ")";
         }
     }
 

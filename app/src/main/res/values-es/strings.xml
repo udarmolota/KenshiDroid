@@ -395,6 +395,9 @@
     <string name="below_min_panvk">Con otro controlador el juego quizá arranque, pero con pocos FPS. Busca en la red un controlador PanVK reciente para tu Mali e impórtalo.</string>
     <string name="below_min_driver">Elegir controlador</string>
     <string name="below_min_start">Iniciar de todos modos</string>
+    <string name="wrong_driver_title">Este controlador no es para este teléfono</string>
+    <string name="wrong_driver_msg">El controlador elegido, %1$s, es Turnip: solo funciona con GPU Adreno, y este teléfono tiene %2$s. El juego se cerrará al iniciar.\n\n¿Cambiar al controlador del teléfono?</string>
+    <string name="wrong_driver_system">Usar el del teléfono</string>
     <string name="own_driver_title">El juego puede cerrarse</string>
     <string name="own_driver_msg">El controlador gráfico propio de este teléfono puede no soportar la iluminación de los ajustes Alto y Ultra: el juego se cierra al cargar el mundo.\n\nPrueba el controlador Turnip integrado. Puedes volver al del teléfono en los ajustes de la instancia.</string>
     <string name="own_driver_dont_show">No volver a mostrar</string>

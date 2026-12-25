@@ -390,6 +390,9 @@
     <string name="below_min_panvk">С другим драйвером игра, возможно, запустится, но FPS будет низким. Поищите в сети свежий драйвер PanVK для вашего Mali и импортируйте его.</string>
     <string name="below_min_driver">Выбрать драйвер</string>
     <string name="below_min_start">Всё равно запустить</string>
+    <string name="wrong_driver_title">Драйвер не подходит телефону</string>
+    <string name="wrong_driver_msg">Выбранный драйвер «%1$s» — это Turnip: он работает только на Adreno, а у вас %2$s. Игра закроется при запуске.\n\nВключить системный драйвер?</string>
+    <string name="wrong_driver_system">Включить системный</string>
     <string name="own_driver_title">Игра может вылететь</string>
     <string name="own_driver_msg">Родной драйвер этого телефона может не справиться с освещением пресетов «Высокий» и «Ультра»: игра вылетит при загрузке мира.\n\nПопробуйте встроенный драйвер Turnip. Вернуть родной можно в настройках игры.</string>
     <string name="own_driver_dont_show">Больше не показывать</string>

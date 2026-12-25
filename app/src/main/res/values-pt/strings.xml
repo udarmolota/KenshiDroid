@@ -397,6 +397,9 @@
     <string name="below_min_panvk">Com outro driver o jogo talvez inicie, mas com FPS baixo. Procure na internet um driver PanVK recente para o seu Mali e importe-o.</string>
     <string name="below_min_driver">Escolher driver</string>
     <string name="below_min_start">Iniciar mesmo assim</string>
+    <string name="wrong_driver_title">Este driver não é para este celular</string>
+    <string name="wrong_driver_msg">O driver escolhido, %1$s, é o Turnip: só funciona em GPUs Adreno, e este celular tem %2$s. O jogo vai fechar ao iniciar.\n\nMudar para o driver do celular?</string>
+    <string name="wrong_driver_system">Usar o do celular</string>
     <string name="own_driver_title">O jogo pode fechar</string>
     <string name="own_driver_msg">O driver gráfico próprio deste celular pode não dar conta da iluminação das predefinições Alta e Ultra: o jogo fecha ao carregar o mundo.\n\nExperimente o driver Turnip integrado. Você pode voltar ao driver do celular nas configurações da instância.</string>
     <string name="own_driver_dont_show">Não mostrar novamente</string>

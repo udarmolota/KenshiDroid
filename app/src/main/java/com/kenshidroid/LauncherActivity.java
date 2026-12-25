@@ -381,9 +381,12 @@ public class LauncherActivity extends AppCompatActivity {
         return compareVersions(tag.replaceFirst("^[vV]", ""), installedVersion()) > 0;
     }
 
-    /** Compare dotted version strings numerically ("0.2.10" > "0.2.3"). >0 if a is newer than b. */
+    /**
+     * Compare dotted version strings numerically ("0.2.10" > "0.2.3"). >0 if a is newer than b. The "v" of a test build
+     * separates like a dot: 0.1.4v2 is newer than 0.1.4 (before 0.1.4.4 its "4v2" was read as 0).
+     */
     private static int compareVersions(String a, String b) {
-        String[] pa = a.split("[.\\-+ ]"), pb = b.split("[.\\-+ ]");
+        String[] pa = a.split("[.\\-+ vV]"), pb = b.split("[.\\-+ vV]");
         int n = Math.max(pa.length, pb.length);
         for (int i = 0; i < n; i++) {
             int x = i < pa.length ? parseIntSafe(pa[i]) : 0;
@@ -449,7 +452,7 @@ public class LauncherActivity extends AppCompatActivity {
 
     private void showUpdateDialog(String installed, String latest, String err) {
         String norm = latest != null ? latest.replaceFirst("^[vV]", "") : null;
-        boolean upToDate = norm != null && norm.equals(installed);
+        boolean upToDate = norm != null && compareVersions(norm, installed) <= 0;
         String msg;
         if (latest == null) {
             msg = "Installed: " + installed + "\n\nCouldn't check the latest version"
