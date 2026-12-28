@@ -380,12 +380,7 @@ public class SettingsFragment extends Fragment {
         Switch mobileHud = view.findViewById(R.id.sw_kenshi_mobile_hud);
         mobileHud.setChecked(inst.getKenshiMobileHud());
         mobileHud.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiMobileHud(enabled));
-        // The Christmas event's own switch, shown on its days only: where its scenes end the game the player cannot reach the game's.
-        view.findViewById(R.id.card_kenshi_christmas).setVisibility(
-                com.kenshidroid.InstanceSettings.kenshiChristmasDays() ? View.VISIBLE : View.GONE);
-        Switch christmas = view.findViewById(R.id.sw_kenshi_christmas);
-        christmas.setChecked(inst.getKenshiChristmas());
-        christmas.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiChristmas(enabled));
+        bindKenshiMali(view, gi);
         foldable(view.findViewById(R.id.tv_kq_header), view.findViewById(R.id.ll_kq_body), R.string.kq_label);
         foldable(view.findViewById(R.id.tv_k3_header), view.findViewById(R.id.ll_k3_body), R.string.k3_label);
         foldable(view.findViewById(R.id.tv_kd_header), view.findViewById(R.id.ll_kd_body), R.string.kd_label);
@@ -462,6 +457,30 @@ public class SettingsFragment extends Fragment {
             unfoldable(row.findViewById(R.id.ll_choice_header), row.findViewById(R.id.iv_choice_expand), text);
         }
         list.addView(row);
+    }
+
+    /**
+     * On a Mali phone, the switches of what faults there, off from the start, each with its explanation folded away beside it. The first shows
+     * what the game's settings hold, as the presets do. The Christmas event's is shown on its days only.
+     */
+    private void bindKenshiMali(View view, GameInstance gi) {
+        if (!com.kenshidroid.GpuInfo.query().isMali()) return;
+        view.findViewById(R.id.card_kenshi_mali).setVisibility(View.VISIBLE);
+
+        Switch groundRain = view.findViewById(R.id.sw_kenshi_ground_rain);
+        groundRain.setChecked(new com.kenshidroid.game.KenshiGraphics(gi).groundRain());
+        groundRain.setOnCheckedChangeListener((button, enabled) -> new com.kenshidroid.game.KenshiGraphics(gi).chooseGroundRain(enabled));
+        android.widget.ImageView groundRainArrow = view.findViewById(R.id.iv_kenshi_ground_rain);
+        unfoldable(groundRainArrow, groundRainArrow, view.findViewById(R.id.tv_kenshi_ground_rain));
+
+        if (!com.kenshidroid.InstanceSettings.kenshiChristmasDays()) return;
+        view.findViewById(R.id.ll_kenshi_christmas).setVisibility(View.VISIBLE);
+        com.kenshidroid.InstanceSettings inst = gi.settings();
+        Switch christmas = view.findViewById(R.id.sw_kenshi_christmas);
+        christmas.setChecked(inst.getKenshiChristmas());
+        christmas.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiChristmas(enabled));
+        android.widget.ImageView christmasArrow = view.findViewById(R.id.iv_kenshi_christmas);
+        unfoldable(christmasArrow, christmasArrow, view.findViewById(R.id.tv_kenshi_christmas));
     }
 
     /** Shows {@code arrow}; a tap on {@code header} opens or closes {@code details}. */

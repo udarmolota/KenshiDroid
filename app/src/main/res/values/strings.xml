@@ -66,7 +66,7 @@
          only, like the release notes it is cut from. Read with getText, so <b>/<i> are kept; keep it on
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in v%1$s</string>
-    <string name="release_notes_body"><b>Happy holidays!</b>\nThe Santa hats and beards are on purpose, until December 31. You can turn them off in the game: Settings → Extras.\n\n<b>Your graphics settings stay yours</b>\nA preset is now written into the game once. Whatever you change in the game\'s own menu after that stays. Presets and texture quality are buttons now, with a description and a light that shows whether they suit your phone.\n\n<b>Less memory</b>\nOn phones with less than 12 GB of RAM the game keeps less in memory, so Android should close it less often. It can still happen: save before long trips.\n\n<b>Faster starts</b>\nCompiled shaders are kept between runs. The first start after the update is still slow.\n\n<b>Mobile interface</b>\nThe buttons on the left are bigger, and the side buttons are easier to hit. Quick save (F5) is now next to Esc.\n\n<b>New engine: MeitouClient 0.53</b>\nCrafting orders, less stutter while traveling, and many fixes for combat, guards, medics and animals. Back up your saves before you play.</string>
+    <string name="release_notes_body"><b>Patch 0.1.5.1</b>\nThe new Meitou engine brought Christmas decorations with snow and two new graphics effects. On phones with Mali graphics they made the game crash, so there they are now off by default in the launcher.\n\n<b>Happy holidays!</b>\nThe Santa hats and beards are on purpose, until December 31. You can turn them off in the game: Settings → Extras.\n\n<b>Your graphics settings stay yours</b>\nA preset is now written into the game once. Whatever you change in the game\'s own menu after that stays. Presets and texture quality are buttons now, with a description and a light that shows whether they suit your phone.\n\n<b>Less memory</b>\nOn phones with less than 12 GB of RAM the game keeps less in memory, so Android should close it less often. It can still happen: save before long trips.\n\n<b>Faster starts</b>\nCompiled shaders are kept between runs. The first start after the update is still slow.\n\n<b>Mobile interface</b>\nThe buttons on the left are bigger, and the side buttons are easier to hit. Quick save (F5) is now next to Esc.\n\n<b>New engine: MeitouClient 0.53</b>\nCrafting orders, less stutter while traveling, and many fixes for combat, guards, medics and animals. Back up your saves before you play.</string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">KenshiDroid on X</string>
     <string name="link_reddit">KenshiDroid on Reddit</string>
@@ -191,7 +191,7 @@
     <string name="download_game_title">Download Kenshi from Steam</string>
     <string name="download_user_hint">Steam username</string>
     <string name="download_pass_hint">Steam password</string>
-    <string name="download_login_note">Your login is sent to Steam (the same way DepotDownloader works) and is NOT stored. Approve the sign-in in your Steam Mobile app, or enter the Steam Guard code when asked.</string>
+    <string name="download_login_note">Your login is sent to Steam (the same way DepotDownloader works) and is NOT stored. The sign-in is approved only in the Steam mobile app: Steam Guard must be turned on.</string>
 
     <!-- GOG sign-in. Deliberately NOT the Steam wording: a WebView login cannot work without
          leaving cookies in this app\'s store, so promising that nothing is kept would be false. -->
@@ -462,8 +462,11 @@
     <string name="kenshi_performance_hint">Starting with the next launch, records slow frames and simulation timings. May lower FPS. Play for 3–5 minutes, then create a bug report before launching again.</string>
     <string name="kenshi_mobile_hud">Mobile interface (test)</string>
     <string name="kenshi_mobile_hud_hint"><b>Works only with the new Meitou interface style.</b> The game\'s interface laid out for a phone:\n• left bar: Esc, Shift, quick save, Alt, Ctrl and X, and your character\'s stats and body;\n• right bar: the game\'s menus, orders, building and zoom, opened one at a time;\n• larger time and speed bar, windows and menus;\n• a message with a sound when your characters are attacked.\nStill being built.</string>
+    <string name="kenshi_mali">Problem settings for Mali (Meitou)</string>
+    <string name="kenshi_ground_rain">Ground and rain effects</string>
+    <string name="kenshi_ground_rain_hint">Two of Meitou\'s graphics effects. On some Mali phones (Dimensity) they crash the game.\nTakes effect at the next start.</string>
     <string name="kenshi_christmas">Christmas event</string>
-    <string name="kenshi_christmas_hint">From December 23 to 31 the game has a Christmas scene on the main menu, hats and beards, lights, trees and snow.\n<b>Off:</b> the game starts without any of it, whatever is switched on inside the game. Turn it off if the game closes at the start.\nWith Mali graphics it is off from the start: on the phones we have reports from, the Christmas menu closed the game.</string>
+    <string name="kenshi_christmas_hint">From December 23 to 31 the game has a Christmas event. On some Mali phones (Dimensity) it crashes the game.\nThe event is made of many separate settings, and some of them, such as the hats or the beards, may work on your phone. Try them one at a time:\n1. Leave the event off here, start the game and in Settings → Extras leave only one effect on.\n2. Exit, turn the event on here and start the game again.\n3. If it does not crash, add the next effect.</string>
     <string name="kd_system">The phone\'s own (system)</string>
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3 (built-in)</string>
     <string name="kd_import">Import a driver (.zip or .so)…</string>

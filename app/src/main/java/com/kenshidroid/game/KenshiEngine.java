@@ -92,6 +92,9 @@ public final class KenshiEngine {
      * and an Adreno 840's own driver lost the device in Ultra's first seconds), shadows (2048, range 5000, a softer
      * filter), SSAO, temporal anti-aliasing, waves without water reflections (~11 ms on the Adreno 750), objects to
      * 8000 and large foliage to 10000, 0.3 of the grass, 8x anisotropic filtering.
+     * Only Ultra blends the ground into buildings and rocks (15 % of the GPU frame in a town and 4 % in a valley, on an RTX 3050 at
+     * MeitouClient's Low, and hard to see on a phone). Minimal and Medium leave out the rain's drops and puddles (4 % while it rains) and the
+     * blood on walls and objects too, as MeitouClient's own Low and Medium do.
      * The instance settings describe the presets from KenshiAdvice.OPTIONS: change the values there too.
      */
     public static java.util.List<String> presetArgs(int preset) {
@@ -112,14 +115,16 @@ public final class KenshiEngine {
                     "--anisotropy", "8");
         } else if (preset == 2) {
             java.util.Collections.addAll(a, "--meitou", "ao,shadows,shafts", "--shadow-range", "5000",
-                    "--shadow-quality", "0", "--shadow-filter", "0");
+                    "--shadow-quality", "0", "--shadow-filter", "0", "--faithful", "groundblend");
         } else if (preset == 1) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
-                    "--distant-range", "4", "--water-ocean", "128", "--material-distance", "10000");
+                    "--distant-range", "4", "--water-ocean", "128", "--material-distance", "10000",
+                    "--faithful", "groundblend,bloodsurfaces", "--wet-world", "off");
         } else if (preset <= 0) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "3000",
                     "--distant-range", "2", "--weather-particles", "0", "--water-grid", "256", "--water-ocean", "64",
-                    "--material-distance", "6000", "--terrain-error", "20");
+                    "--material-distance", "6000", "--terrain-error", "20",
+                    "--faithful", "groundblend,bloodsurfaces", "--wet-world", "off");
         }
         return a;
     }

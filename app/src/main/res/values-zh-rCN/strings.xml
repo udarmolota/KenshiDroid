@@ -174,7 +174,7 @@
     <string name="download_game_title">从 Steam 下载 RimWorld</string>
     <string name="download_user_hint">Steam 用户名</string>
     <string name="download_pass_hint">Steam 密码</string>
-    <string name="download_login_note">你的登录信息会发送给 Steam（和 DepotDownloader 的方式一样），不会被保存。请在 Steam 手机应用里确认登录，或在提示时输入 Steam 令牌验证码。</string>
+    <string name="download_login_note">你的登录信息会发送给 Steam（和 DepotDownloader 的方式一样），不会被保存。只能在 Steam 手机应用里确认登录：必须先启用 Steam 令牌。</string>
 
     <!-- GOG sign-in. -->
     <string name="nav_gog_login">登录 GOG</string>
@@ -257,7 +257,7 @@
 
     <!-- Engine card (instance settings) -->
     <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>节日快乐！</b>\n圣诞帽和白胡子是特意加的，持续到 12 月 31 日。可在游戏中关闭：设置 → 额外内容。\n\n<b>你的画面设置由你做主</b>\n预设现在只会写入游戏一次，之后你在游戏菜单中所做的更改都会保留。预设和纹理质量改为按钮，附有说明，并用指示灯显示是否适合你的手机。\n\n<b>占用更少内存</b>\n在内存小于 12 GB 的手机上，游戏占用的内存更少，被 Android 关闭的情况应会减少。但仍有可能发生：长途旅行前请先存档。\n\n<b>启动更快</b>\n编译好的着色器会保留到下次运行。更新后的首次启动仍然较慢。\n\n<b>移动界面</b>\n左侧按钮更大，两侧按钮更容易按中。快速存档（F5）现在位于 Esc 旁边。\n\n<b>新引擎：MeitouClient 0.53</b>\n新增制作订单，旅行时卡顿更少，并修复了战斗、守卫、医疗和动物方面的许多问题。开始游戏前请备份存档。</string>
+    <string name="release_notes_body"><b>补丁 0.1.5.1</b>\n新的 Meitou 引擎加入了圣诞装饰和雪，以及两种新的画面效果。在使用 Mali 显卡的手机上，它们会导致游戏崩溃，因此现在在启动器中默认关闭。\n\n<b>节日快乐！</b>\n圣诞帽和白胡子是特意加的，持续到 12 月 31 日。可在游戏中关闭：设置 → 额外内容。\n\n<b>你的画面设置由你做主</b>\n预设现在只会写入游戏一次，之后你在游戏菜单中所做的更改都会保留。预设和纹理质量改为按钮，附有说明，并用指示灯显示是否适合你的手机。\n\n<b>占用更少内存</b>\n在内存小于 12 GB 的手机上，游戏占用的内存更少，被 Android 关闭的情况应会减少。但仍有可能发生：长途旅行前请先存档。\n\n<b>启动更快</b>\n编译好的着色器会保留到下次运行。更新后的首次启动仍然较慢。\n\n<b>移动界面</b>\n左侧按钮更大，两侧按钮更容易按中。快速存档（F5）现在位于 Esc 旁边。\n\n<b>新引擎：MeitouClient 0.53</b>\n新增制作订单，旅行时卡顿更少，并修复了战斗、守卫、医疗和动物方面的许多问题。开始游戏前请备份存档。</string>
     <string name="nav_mods">模组</string>
     <string name="nav_saves_transfer">导入 / 导出存档</string>
     <string name="nav_settings_transfer">导入 / 导出设置</string>
@@ -444,8 +444,11 @@
     <string name="kenshi_performance_hint">下次启动游戏时开始记录耗时较长的帧和模拟耗时，可能会降低帧率。请游玩 3–5 分钟，退出后在再次启动游戏前生成错误报告。</string>
     <string name="kenshi_mobile_hud">移动界面（测试）</string>
     <string name="kenshi_mobile_hud_hint"><b>仅适用于新的 Meitou 界面风格。</b>为手机布置的游戏界面：\n• 左侧栏：Esc、Shift、快速保存、Alt、Ctrl 和 X，以及角色的属性和身体状态；\n• 右侧栏：游戏菜单、命令、建造和缩放，逐一打开；\n• 更大的时间和速度栏、窗口与菜单；\n• 角色遭到攻击时显示提示并播放声音。\n仍在开发中。</string>
+    <string name="kenshi_mali">Mali 上有问题的设置（Meitou）</string>
+    <string name="kenshi_ground_rain">地面与雨水效果</string>
+    <string name="kenshi_ground_rain_hint">Meitou 的两种画面效果。在部分 Mali（天玑）手机上，它们会导致游戏闪退。\n下次启动游戏时生效。</string>
     <string name="kenshi_christmas">圣诞活动</string>
-    <string name="kenshi_christmas_hint">12 月 23 日至 31 日，游戏主菜单会显示圣诞场景，角色戴圣诞帽和胡子，还有彩灯、圣诞树和雪。\n<b>关闭：</b>无论游戏内如何设置，游戏启动时都不带这些内容。如果游戏在启动时就关闭，请关掉它。\n使用 Mali 图形的手机默认关闭：在我们收到报告的手机上，圣诞主菜单会让游戏关闭。</string>
+    <string name="kenshi_christmas_hint">12 月 23 日至 31 日，游戏中有圣诞活动。在部分 Mali（天玑）手机上，它会导致游戏闪退。\n活动由多个单独的设置组成，其中一些（例如圣诞帽或胡子）也许能在你的手机上正常使用。可以逐个尝试：\n1. 先不要在这里开启活动，启动游戏，在“设置”→“额外内容”中只保留一个效果。\n2. 退出游戏，在这里开启活动，然后重新启动游戏。\n3. 如果没有闪退，再添加下一个效果。</string>
     <string name="kd_system">手机自带（系统）</string>
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3（内置）</string>
     <string name="kd_import">导入驱动（.zip 或 .so）…</string>

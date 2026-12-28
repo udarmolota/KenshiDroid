@@ -238,13 +238,30 @@ public class InstanceSettings {
         p.edit().putBoolean(pfx + "kenshi_mobile_hud", enabled).apply();
     }
 
+    // --- Kenshi: what faults on Mali GPUs (the card "Problem settings for Mali"), off there until the player switches it on. On any other GPU
+    // the card is not shown and the game's own settings decide. ---
+
     /**
-     * Kenshi: MeitouClient's Christmas event (23 to 31 December: a scene on the main menu, hats and beards, lights, trees, snow).
-     * Off, the game starts without any of it (MEITOU_CHRISTMAS=0), whatever its own switches say. Off by default on a Mali: there the
-     * menu scene ended the game at every start (reports 28122026_1207 and _1007), before the player could reach those switches.
+     * MeitouClient's Ground blend (sand and soil drawn up the foot of buildings and rocks) and its rain drops and puddles, as last chosen in the
+     * launcher; game.KenshiGraphics writes them into the game's settings and says what is in force. On a Mali-G720 the first made the GPU
+     * drop frames and ended the game (2775 faults in report 28122026_2259, none in _2349 with it off), the second froze it in the rain
+     * (29122026_0028; four rains without a fault in _0107 with it off).
+     */
+    public boolean getKenshiGroundRain() {
+        return p.getBoolean(pfx + "kenshi_ground_rain", false);
+    }
+
+    public void setKenshiGroundRain(boolean enabled) {
+        p.edit().putBoolean(pfx + "kenshi_ground_rain", enabled).apply();
+    }
+
+    /**
+     * MeitouClient's Christmas event (23 to 31 December: a scene on the main menu, hats and beards, lights, trees, snow). Off, the game runs
+     * without it whatever its own switches say (MEITOU_CHRISTMAS=0): on Mali the menu scene ended the game at every start, before the
+     * player could reach those (reports 28122026_1207 and _1007).
      */
     public boolean getKenshiChristmas() {
-        return p.getBoolean(pfx + "kenshi_christmas", !GpuInfo.query().isMali());
+        return !GpuInfo.query().isMali() || p.getBoolean(pfx + "kenshi_christmas", false);
     }
 
     public void setKenshiChristmas(boolean enabled) {

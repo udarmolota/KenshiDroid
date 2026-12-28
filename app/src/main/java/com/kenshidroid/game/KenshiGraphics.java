@@ -2,6 +2,7 @@ package com.kenshidroid.game;
 
 import android.util.Log;
 
+import com.kenshidroid.GpuInfo;
 import com.kenshidroid.InstanceSettings;
 
 import org.json.JSONException;
@@ -29,7 +30,7 @@ public final class KenshiGraphics {
     private static final String TAG = "KenshiDroid/graphics";
 
     /** What a choice covers, as bits (InstanceSettings.getKenshiGraphicsPending). */
-    private static final int PRESET = 1, TEXTURES = 2, SCALE = 4, FPS = 8;
+    private static final int PRESET = 1, TEXTURES = 2, SCALE = 4, FPS = 8, GROUND_RAIN = 16;
 
     /** The answer of preset(), textures(), scale() and fps() when the game's settings hold something the launcher does not offer. */
     public static final int CUSTOM = -1;
@@ -46,12 +47,24 @@ public final class KenshiGraphics {
     private static final String[] TEXTURE_ROWS =
             { "Character texture quality", "Terrain texture quality", "Object & foliage texture quality" };
 
+    /**
+     * The two effects that fault on Mali GPUs, as MeitouClient saves them. There the launcher switches them off once, with the next start,
+     * and offers one switch for both; from then on the game's settings decide, as for the rest.
+     */
+    private static final String GROUND_ROW = "Meitou: Ground blend", RAIN_ROW = "Meitou: Rain drops and puddles";
+
+    /** Ends the id of every choice written on a Mali: the two rows are among what is written. */
+    private static final String MALI_ID = "-mali";
+
     private final InstanceSettings settings;
     private final boolean ownArgs;
+    private final boolean mali = GpuInfo.query().isMali();
     /** The game's settings, its saved graphics, and those as the launcher's last choices left them; null without them. */
     private final JSONObject config, graphics, written;
     /** The id of the last choice the game has written into its settings; null for none. */
     private final String writtenId;
+    /** Whether the game has written GROUND_ROW and RAIN_ROW from the launcher (MALI_ID). */
+    private final boolean groundRainWritten;
 
     public KenshiGraphics(GameInstance gi) {
         this(gi.settings(), new File(gi.getGamePath()));
@@ -66,7 +79,9 @@ public final class KenshiGraphics {
         JSONObject done = read(new File(data, "launcher-graphics.json"));
         written = done == null ? null : done.optJSONObject("graphics");
         // A settings file that lost the values (deleted, or reset by the game) needs them written again.
-        writtenId = written == null || !holds(graphics, written) ? null : done.optString("id", null);
+        String id = written == null || !holds(graphics, written) ? null : done.optString("id", null);
+        groundRainWritten = id != null && id.endsWith(MALI_ID);
+        writtenId = groundRainWritten ? id.substring(0, id.length() - MALI_ID.length()) : id;
     }
 
     // ---- choices ----
@@ -100,6 +115,12 @@ public final class KenshiGraphics {
         request(FPS);
     }
 
+    /** On a Mali: Ground blend and the rain's drops and puddles, both on or both off. */
+    public void chooseGroundRain(boolean on) {
+        settings.setKenshiGroundRain(on);
+        request(GROUND_RAIN);
+    }
+
     private void request(int bits) {
         settings.setKenshiGraphicsRequest(pending() | bits, Long.toString(System.currentTimeMillis()));
     }
@@ -108,11 +129,15 @@ public final class KenshiGraphics {
 
     /** The bits of the choices the game has not written into its settings yet. */
     private int pending() {
+        int bits;
         if (writtenId == null) {   // never yet: all of them, but a 3D resolution or a cap only if chosen
-            return PRESET | TEXTURES | (settings.getKenshi3dScale() > 0 ? SCALE : 0)
+            bits = PRESET | TEXTURES | (settings.getKenshi3dScale() > 0 ? SCALE : 0)
                     | (settings.getFpsCap() > 0 ? FPS : 0) | settings.getKenshiGraphicsPending();
+        } else {
+            bits = writtenId.equals(requestId()) ? 0 : settings.getKenshiGraphicsPending();
         }
-        return writtenId.equals(requestId()) ? 0 : settings.getKenshiGraphicsPending();
+        if (!mali) return bits & ~GROUND_RAIN;
+        return groundRainWritten ? bits : bits | GROUND_RAIN;
     }
 
     /**
@@ -136,12 +161,17 @@ public final class KenshiGraphics {
             int cap = settings.getFpsCap();
             Collections.addAll(a, "--fps-limit", String.valueOf(cap > 0 ? cap : GAME_FPS_LIMIT));
         }
+        if (mali && (bits & (PRESET | GROUND_RAIN)) != 0) {   // a preset does not turn them on again, nor off
+            Collections.addAll(a, wanted(GROUND_ROW) ? "--meitou" : "--faithful", "groundblend");
+            Collections.addAll(a, "--wet-world", wanted(RAIN_ROW) ? "on" : "off");
+        }
 
         // Until 0.1.5 the game already kept what was changed in it on Ultra: the first start after the update keeps that too, and takes only
         // what the options override.
         boolean keepUltra = writtenId == null && preset >= 3 && settings.getKenshiGraphicsRequest().isEmpty()
                 && graphics != null && graphics.has(DISTANCE_ROW);
-        Collections.addAll(a, "--save-graphics", (bits & PRESET) != 0 && !keepUltra ? "preset" : "options", requestId());
+        Collections.addAll(a, "--save-graphics", (bits & PRESET) != 0 && !keepUltra ? "preset" : "options",
+                mali ? requestId() + MALI_ID : requestId());
         return a;
     }
 
@@ -209,6 +239,14 @@ public final class KenshiGraphics {
         }
         int s = settings.getKenshi3dScale();
         return s > 0 ? s : KenshiEngine.presetRenderScale(settings.getKenshiPreset());
+    }
+
+    /** On a Mali: whether Ground blend or the rain's drops and puddles are on, chosen here or in the game. */
+    public boolean groundRain() { return wanted(GROUND_ROW) || wanted(RAIN_ROW); }
+
+    private boolean wanted(String row) {
+        if (ownArgs || (pending() & GROUND_RAIN) != 0 || graphics == null) return settings.getKenshiGroundRain();
+        return graphics.optDouble(row, 0) > 0;
     }
 
     /** Whether the instance's args.txt sets the graphics instead of the launcher and the game. */
