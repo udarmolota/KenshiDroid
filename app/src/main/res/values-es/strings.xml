@@ -433,7 +433,7 @@
     <string name="below_min_driver">Elegir controlador</string>
     <string name="below_min_start">Iniciar de todos modos</string>
     <string name="wrong_driver_title">Este controlador no es para este teléfono</string>
-    <string name="wrong_driver_msg">El controlador elegido, %1$s, es Turnip: solo funciona con GPU Adreno, y este teléfono tiene %2$s. El juego se cerrará al iniciar.\n\n¿Cambiar al controlador del teléfono?</string>
+    <string name="wrong_driver_msg">El controlador elegido, %1$s, no es compatible con la GPU de este teléfono, %2$s. El juego se cerrará al iniciar.\n\n¿Cambiar al controlador del teléfono?</string>
     <string name="wrong_driver_system">Usar el del teléfono</string>
     <string name="own_driver_title">El juego puede cerrarse</string>
     <string name="own_driver_msg">El controlador gráfico propio de este teléfono puede no soportar la iluminación de los ajustes Alto y Ultra: el juego se cierra al cargar el mundo.\n\nPrueba el controlador Turnip integrado. Puedes volver al del teléfono en los ajustes de la instancia.</string>
@@ -454,7 +454,7 @@
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3 (integrado)</string>
     <string name="kd_import">Importar un controlador (.zip o .so)…</string>
     <string name="kd_remove">Quitar un controlador importado…</string>
-    <string name="kd_hint">Kenshi necesita Vulkan 1.3 o superior, pero un controlador del teléfono antiguo puede fallar incluso con 1.3. El Turnip integrado (Adreno 6xx, 7xx y 8xx) es el predeterminado en Adreno 7xx, y en Adreno 650 o superior con un controlador antiguo: si el juego vuelve al lanzador mientras carga el mundo, pruébalo. También puedes importar otro controlador: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so); puede subir la versión de Vulkan de un controlador antiguo, pero los FPS pueden seguir bajos. Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Ningún controlador sirve para todos los dispositivos: incluso con chips parecidos, el resultado depende del firmware y del propio dispositivo. Si ves franjas, fallos gráficos o bloqueos, prueba otro. Se aplica en el próximo inicio.</string>
+    <string name="kd_hint">Kenshi necesita Vulkan 1.3 o superior, pero un controlador del teléfono antiguo puede fallar incluso con 1.3. El Turnip integrado (Adreno 6xx, 7xx y 8xx, excepto 710–720) es el predeterminado en Adreno 7xx, y en Adreno 650 o superior con un controlador antiguo: si el juego vuelve al lanzador mientras carga el mundo, pruébalo. También puedes importar otro controlador: una compilación de Turnip para Adreno, PanVK para Mali (.zip de AdrenoTools o .so); puede subir la versión de Vulkan de un controlador antiguo, pero los FPS pueden seguir bajos. Si el controlador no carga, el juego usa el del teléfono; el informe de errores dice cuál se usó. Ningún controlador sirve para todos los dispositivos: incluso con chips parecidos, el resultado depende del firmware y del propio dispositivo. Si ves franjas, fallos gráficos o bloqueos, prueba otro. Se aplica en el próximo inicio.</string>
     <string name="kd_imported">Controlador importado: %1$s</string>
     <string name="kd_import_failed">No se pudo importar el controlador: %1$s</string>
     <string name="k3_label">Resolución 3D</string>

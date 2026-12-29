@@ -524,7 +524,7 @@ public final class ReportSummary {
         boolean wrongTurnip = com.kenshidroid.game.KenshiDrivers.isTurnipOnOtherGpu(driver);
         if (wrongTurnip) {
             findings.remove(NO_GPU_FINDING);   // the same failure, with its cause
-            findings.add("The chosen Vulkan driver (" + driver.name + ") is Turnip, which works only on Adreno, and this phone has "
+            findings.add("The chosen Vulkan driver (" + driver.name + ") does not support this phone's GPU, "
                     + GpuInfo.query().displayName() + ": the game closes at the start. Choose the phone's own driver (settings,"
                     + " Vulkan driver).");
         }

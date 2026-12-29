@@ -507,7 +507,7 @@ public class LauncherFragment extends Fragment {
     }
 
     /**
-     * A Turnip chosen on a Mali or another GPU that is not an Adreno: the game would close at once, so the player is offered the
+     * A Turnip chosen on a GPU it cannot drive (a Mali, or an Adreno 710 to 720 with the built-in one): the game would close at once, so the player is offered the
      * phone's own driver. True when the dialog took over the launch.
      */
     private boolean warnTurnipOnOtherGpu(GameInstance gi) {
@@ -541,8 +541,8 @@ public class LauncherFragment extends Fragment {
         com.kenshidroid.GpuInfo gpu = com.kenshidroid.GpuInfo.query();
         String vulkan = com.kenshidroid.GpuInfo.vulkanName(com.kenshidroid.GpuInfo.systemVulkan(context));
         String message = getString(R.string.below_min_msg, gpu.displayName(), vulkan);
-        // The built-in Turnip covers Adreno 6xx and newer; the drivers of other GPUs are the player's to find, if there are any.
-        int advice = gpu.adrenoSeries >= 6 ? R.string.below_min_turnip : gpu.isMali() ? R.string.below_min_panvk : 0;
+        // The built-in Turnip covers Adreno 6xx and newer, 710 to 720 aside; the drivers of other GPUs are the player's to find, if there are any.
+        int advice = gpu.adrenoSeries >= 6 && !com.kenshidroid.game.KenshiDrivers.builtinLacksAdreno() ? R.string.below_min_turnip : gpu.isMali() ? R.string.below_min_panvk : 0;
         if (advice != 0) message += "\n\n" + getString(advice);
 
         com.google.android.material.dialog.MaterialAlertDialogBuilder dialog =

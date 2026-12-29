@@ -64,11 +64,22 @@ public final class KenshiDrivers {
     }
 
     /**
-     * Whether the driver is a Turnip (the built-in one, or an imported one by its library's or its own name) on a phone whose GPU
-     * is not an Adreno: it finds no GPU there and the game closes with "No Vulkan physical devices".
+     * Whether the built-in Turnip does not know this Adreno: 710 to 720. On an Adreno 720 it refused the chip ("gpu_id = 6720 is
+     * unsupported"). Another Turnip build may know it, so imported ones are not judged by this.
+     */
+    public static boolean builtinLacksAdreno() {
+        int model = com.kenshidroid.GpuInfo.query().adrenoModel;
+        return model >= 710 && model <= 720;
+    }
+
+    /**
+     * Whether the driver is a Turnip that cannot drive this phone's GPU: any Turnip (the built-in one, or an imported one by its
+     * library's or its own name) on a GPU that is not an Adreno, or the built-in one on an Adreno it does not know
+     * (builtinLacksAdreno). It finds no GPU there and the game closes with "No Vulkan physical devices".
      */
     public static boolean isTurnipOnOtherGpu(@Nullable Driver driver) {
         if (driver == null) return false;
+        if (BUILTIN_ID.equals(driver.id) && builtinLacksAdreno()) return true;
         String names = (driver.library.getName() + " " + driver.name).toLowerCase(java.util.Locale.ROOT);
         boolean turnip = BUILTIN_ID.equals(driver.id) || names.contains("freedreno") || names.contains("turnip");
         return turnip && com.kenshidroid.GpuInfo.query().isKnownNotAdreno();
@@ -87,14 +98,14 @@ public final class KenshiDrivers {
     }
 
     /**
-     * The driver an instance uses until the player picks one: the built-in Turnip on Adreno 7xx, and on an Adreno 650 or newer 6xx
+     * The driver an instance uses until the player picks one: the built-in Turnip on Adreno 7xx (not 710 to 720), and on an Adreno 650 or newer 6xx
      * (Snapdragon 865, 870, 888) whose own driver is older than Vulkan 1.3; else the phone's ("").
      */
     @NonNull
     public static String defaultId() {
         com.kenshidroid.GpuInfo gpu = com.kenshidroid.GpuInfo.query();
         boolean strong6xx = gpu.adrenoSeries == 6 && gpu.adrenoModel >= MIN_ADRENO_6XX;
-        return gpu.adrenoSeries == 7 || strong6xx && systemTooOld(com.kenshidroid.RimDroidApplication.APP) ? BUILTIN_ID : "";
+        return gpu.adrenoSeries == 7 && !builtinLacksAdreno() || strong6xx && systemTooOld(com.kenshidroid.RimDroidApplication.APP) ? BUILTIN_ID : "";
     }
 
     /**

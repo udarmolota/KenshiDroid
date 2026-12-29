@@ -432,7 +432,7 @@
     <string name="below_min_driver">选择驱动</string>
     <string name="below_min_start">仍然启动</string>
     <string name="wrong_driver_title">该驱动不适用于此手机</string>
-    <string name="wrong_driver_msg">所选驱动“%1$s”是 Turnip，仅支持 Adreno GPU，而本机为 %2$s。游戏会在启动时关闭。\n\n要改用手机自带的驱动吗？</string>
+    <string name="wrong_driver_msg">所选驱动“%1$s”不支持本机的 GPU（%2$s）。游戏会在启动时关闭。\n\n要改用手机自带的驱动吗？</string>
     <string name="wrong_driver_system">使用自带驱动</string>
     <string name="own_driver_title">游戏可能会闪退</string>
     <string name="own_driver_msg">本机自带的显卡驱动可能无法处理“高”和“超高”预设的光照：加载世界时游戏会闪退。\n\n请试试内置的 Turnip 驱动。之后可以在实例设置中换回手机自带的驱动。</string>
@@ -453,7 +453,7 @@
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3（内置）</string>
     <string name="kd_import">导入驱动（.zip 或 .so）…</string>
     <string name="kd_remove">删除已导入的驱动…</string>
-    <string name="kd_hint">Kenshi 需要 Vulkan 1.3 或更高版本，但较旧的手机自带驱动即使是 1.3 也可能出错。内置的 Turnip（Adreno 6xx、7xx 和 8xx）是 Adreno 7xx 以及自带驱动较旧的 Adreno 650 及更新型号的默认驱动：如果游戏在加载世界时退回启动器，请试试它。也可以导入其他驱动：Adreno 用 Turnip，Mali 用 PanVK（AdrenoTools .zip 或 .so）；它能提升旧驱动的 Vulkan 版本，但帧率可能仍然很低。如果驱动无法加载，游戏会使用手机自带的驱动；错误报告会显示实际使用的是哪个。没有一款驱动适合所有设备：即使芯片相近，效果也取决于固件和设备本身。如果出现条纹、花屏或卡住，请换一个驱动试试。下次启动时生效。</string>
+    <string name="kd_hint">Kenshi 需要 Vulkan 1.3 或更高版本，但较旧的手机自带驱动即使是 1.3 也可能出错。内置的 Turnip（Adreno 6xx、7xx 和 8xx，710–720 除外）是 Adreno 7xx 以及自带驱动较旧的 Adreno 650 及更新型号的默认驱动：如果游戏在加载世界时退回启动器，请试试它。也可以导入其他驱动：Adreno 用 Turnip，Mali 用 PanVK（AdrenoTools .zip 或 .so）；它能提升旧驱动的 Vulkan 版本，但帧率可能仍然很低。如果驱动无法加载，游戏会使用手机自带的驱动；错误报告会显示实际使用的是哪个。没有一款驱动适合所有设备：即使芯片相近，效果也取决于固件和设备本身。如果出现条纹、花屏或卡住，请换一个驱动试试。下次启动时生效。</string>
     <string name="kd_imported">驱动已导入：%1$s</string>
     <string name="kd_import_failed">无法导入驱动：%1$s</string>
     <string name="k3_label">3D 分辨率</string>
