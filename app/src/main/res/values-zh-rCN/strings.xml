@@ -415,6 +415,8 @@
         <item>远处城镇范围</item>
         <item>精细地面距离</item>
         <item>树木距离</item>
+        <item>灌木和大石块距离</item>
+        <item>小石块和小植物距离</item>
         <item>草的密度</item>
         <item>阴影</item>
         <item>阴影质量</item>

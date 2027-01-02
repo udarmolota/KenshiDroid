@@ -418,6 +418,8 @@
         <item>Alcance das cidades distantes</item>
         <item>Distância do solo detalhado</item>
         <item>Distância das árvores</item>
+        <item>Distância dos arbustos e rochas</item>
+        <item>Distância das pedras e plantas pequenas</item>
         <item>Densidade da grama</item>
         <item>Sombras</item>
         <item>Qualidade das sombras</item>

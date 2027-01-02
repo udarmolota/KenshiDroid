@@ -433,6 +433,8 @@
         <item>Distant towns, range</item>
         <item>Detailed ground, distance</item>
         <item>Trees, distance</item>
+        <item>Bushes and boulders, distance</item>
+        <item>Small stones and plants, distance</item>
         <item>Grass density</item>
         <item>Shadows</item>
         <item>Shadow quality</item>

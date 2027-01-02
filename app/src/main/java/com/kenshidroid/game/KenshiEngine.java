@@ -91,7 +91,9 @@ public final class KenshiEngine {
      * 0.83 as on High, no ground parallax or tessellated ground (on an Adreno 750 Ultra's terrain cost ~27 ms a frame,
      * and an Adreno 840's own driver lost the device in Ultra's first seconds), shadows (2048, range 5000, a softer
      * filter), SSAO, temporal anti-aliasing, waves without water reflections (~11 ms on the Adreno 750), objects to
-     * 8000 and large foliage to 10000, 0.3 of the grass, 8x anisotropic filtering.
+     * 8000 and large foliage to 10000, 0.4 of the grass, 8x anisotropic filtering.
+     * High and Ultra draw the small and medium foliage further than --low-end (350 and 1200) and than what follows Ultra's large range
+     * (700 and 2400): with the camera zoomed out, stones and plants appeared right by the character.
      * Only Ultra blends the ground into buildings and rocks (15 % of the GPU frame in a town and 4 % in a valley, on an RTX 3050 at
      * MeitouClient's Low, and hard to see on a phone). Minimal and Medium leave out the rain's drops and puddles (4 % while it rains) and the
      * blood on walls and objects too, as MeitouClient's own Low and Medium do.
@@ -111,11 +113,12 @@ public final class KenshiEngine {
         if (preset >= 3) {
             java.util.Collections.addAll(a, "--meitou", "ao,aa,water", "--faithful", "parallax,displace",
                     "--shadow-range", "5000", "--shadow-quality", "1", "--shadow-filter", "1", "--water-reflection", "0",
-                    "--object-distance", "8000", "--range-large", "10000", "--grass-density", "0.3",
-                    "--anisotropy", "8");
+                    "--object-distance", "8000", "--range-large", "10000", "--range-medium", "3000",
+                    "--range-small", "1500", "--grass-density", "0.4", "--anisotropy", "8");
         } else if (preset == 2) {
             java.util.Collections.addAll(a, "--meitou", "ao,shadows,shafts", "--shadow-range", "5000",
-                    "--shadow-quality", "0", "--shadow-filter", "0", "--faithful", "groundblend");
+                    "--shadow-quality", "0", "--shadow-filter", "0", "--range-medium", "2250",
+                    "--range-small", "1200", "--grass-density", "0.4", "--faithful", "groundblend");
         } else if (preset == 1) {
             java.util.Collections.addAll(a, "--render-scale", "0.67", "--object-distance", "4000",
                     "--distant-range", "4", "--water-ocean", "128", "--material-distance", "10000",

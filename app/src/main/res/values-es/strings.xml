@@ -416,6 +416,8 @@
         <item>Alcance de las ciudades lejanas</item>
         <item>Distancia del suelo detallado</item>
         <item>Distancia de los árboles</item>
+        <item>Distancia de los arbustos y rocas</item>
+        <item>Distancia de las piedras y plantas pequeñas</item>
         <item>Densidad de la hierba</item>
         <item>Sombras</item>
         <item>Calidad de las sombras</item>
